@@ -1,5 +1,7 @@
 /** A small, inspectable contract between creative planning and frame rendering. */
-export type SceneKind = "type" | "orbit" | "signal" | "image" | "split";
+import type {BrandProfile} from "./brand";
+
+export type SceneKind = "type" | "orbit" | "signal" | "image" | "split" | "logo" | "stack";
 export type SceneMotion = "rise" | "wipe" | "scale" | "drift";
 export type MotionScene = {
   id: string;
@@ -18,7 +20,7 @@ export type MotionPlan = {
   scenes: MotionScene[];
 };
 
-const kinds: SceneKind[] = ["type", "orbit", "signal", "image", "split"];
+const kinds: SceneKind[] = ["type", "orbit", "signal", "image", "split", "logo", "stack"];
 const motions: SceneMotion[] = ["rise", "wipe", "scale", "drift"];
 const textField = (value: unknown, name: string, max: number, required = false) => {
   if (typeof value !== "string" || value.length > max || (required && !value.trim())) throw new Error(`${name} must be ${required ? "nonempty and " : ""}under ${max} characters.`);
@@ -45,7 +47,7 @@ export const parseMotionPlan = (raw: string, assets: string[]): MotionPlan => {
     if (!Number.isInteger(scene.beats) || (scene.beats as number) < 2 || (scene.beats as number) > 32) throw new Error(`Scene ${id} needs 2 to 32 beats.`);
     const asset = scene.asset === undefined || scene.asset === "" ? undefined : textField(scene.asset, `Scene ${id} asset`, 120);
     if (asset && !assets.includes(asset)) throw new Error(`Scene ${id} refers to missing asset ${asset}.`);
-    if (scene.kind === "image" && !asset) throw new Error(`Image scene ${id} needs an attached asset.`);
+    if ((scene.kind === "image" || scene.kind === "logo") && !asset) throw new Error(`${scene.kind === "logo" ? "Logo" : "Image"} scene ${id} needs an attached asset.`);
     return { id, kind: scene.kind as SceneKind, motion: scene.motion as SceneMotion,
       beats: scene.beats as number, kicker: textField(scene.kicker, `Scene ${id} kicker`, 36),
       headline: textField(scene.headline, `Scene ${id} headline`, 80, true),
@@ -56,7 +58,7 @@ export const parseMotionPlan = (raw: string, assets: string[]): MotionPlan => {
   return { title: textField(item.title, "Title", 80, true), thesis: textField(item.thesis, "Visual thesis", 200, true), format: item.format as MotionPlan["format"], scenes };
 };
 
-export const planSystemPrompt = `You are a motion design director. Return only a valid JSON object, no prose or markdown. Create a specific visual thesis and a sequence of 2 to 8 scenes. Schema: {"title":"short name","thesis":"one visual idea carried through the film","format":"vertical|square|wide","scenes":[{"id":"unique-slug","kind":"type|orbit|signal|image|split","motion":"rise|wipe|scale|drift","beats":4,"kicker":"short label","headline":"short on-screen phrase","detail":"one short support line","asset":"optional exact filename"}]}. Beats are at the selected direction's BPM; total beats should match the requested duration as closely as possible. Use at least two kinds, varied scale and pacing, and a final scene with a clear action if the brief has a CTA. Treat supplied facts and exact copy as binding. Never invent claims, URLs, or assets. Choose image only when an attached filename exists. type is expressive typography; orbit is a large focal sphere and satellites; signal is a flowing network of lines and nodes; split is a two-part contrast or transformation. The visual kinds are ingredients, not a formula; pick what fits the subject.`;
+export const planSystemPrompt = `You are a motion design director. Return only a valid JSON object, no prose or markdown. Create a specific visual thesis and a sequence of 2 to 8 scenes. Schema: {"title":"short name","thesis":"one visual idea carried through the film","format":"vertical|square|wide","scenes":[{"id":"unique-slug","kind":"type|orbit|signal|image|split|logo|stack","motion":"rise|wipe|scale|drift","beats":4,"kicker":"short label","headline":"short on-screen phrase","detail":"one short support line","asset":"optional exact filename"}]}. Beats are at the selected direction's BPM; total beats should match the requested duration as closely as possible. Use at least three visual arrangements when the scene count allows it, varied scale and pacing, and a final scene with a clear action if the brief has a CTA. Treat supplied facts and exact copy as binding. Never invent claims, URLs, or assets. Choose image only when an attached filename exists; choose logo only for the exact logo filename. type is expressive kinetic typography; orbit is a large focal sphere and satellites; signal is a flowing network of lines and nodes; split is a two-part contrast or transformation; stack is dimensional cards moving through depth; logo is a restrained final brand reveal. Carry one subject-specific visual metaphor across the film instead of making unrelated title cards.`;
 
 export const requestedBeats = (request: string, bpm: number): number | null => {
   const seconds = /\b(\d+(?:\.\d+)?)\s*(?:-\s*)?(?:seconds?|secs?|s)\b/i.exec(request);
@@ -84,8 +86,8 @@ export const fitPlanToBeats = (plan: MotionPlan, target: number | null): MotionP
   return {...plan, scenes};
 };
 
-export const planPrompt = (request: string, bpm: number, assets: string[], previous?: MotionPlan) =>
-  `${previous ? `Revise this scene plan while preserving its useful decisions:\n${JSON.stringify(previous)}\n\nRequested change: ` : "Create a scene plan for: "}${request}\n\nTempo: ${bpm} BPM.${requestedBeats(request,bpm) ? ` Total exactly ${requestedBeats(request,bpm)} beats.` : ""} Attached filenames: ${assets.length ? assets.join(", ") : "none"}.`;
+export const planPrompt = (request: string, bpm: number, assets: string[], brand: BrandProfile, previous?: MotionPlan) =>
+  `${previous ? `Revise this scene plan while preserving its useful decisions:\n${JSON.stringify(previous)}\n\nRequested change: ` : "Create a scene plan for: "}${request}\n\nBrand: ${brand.name}.${brand.description ? ` What it does: ${brand.description}.` : ""}${brand.audience ? ` Audience: ${brand.audience}.` : ""}${brand.personality ? ` Personality: ${brand.personality}.` : ""}${brand.callToAction ? ` Preferred CTA: ${brand.callToAction}.` : ""}\nTempo: ${bpm} BPM.${requestedBeats(request,bpm) ? ` Total exactly ${requestedBeats(request,bpm)} beats.` : ""} Attached filenames: ${assets.length ? assets.join(", ") : "none"}.${brand.logoAsset ? ` The exact logo filename is ${brand.logoAsset}; reserve it for a final logo scene.` : " No logo is available."}`;
 
 export const sourceFromPlan = (plan: MotionPlan, beatFrames: number) => {
   const dimensions = plan.format === "wide" ? [1920, 1080] : plan.format === "square" ? [1080, 1080] : [1080, 1920];

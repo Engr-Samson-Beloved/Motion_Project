@@ -239,7 +239,7 @@ leaves a viewer guessing whether the piece or the page is broken.
 
 Authoring, without a terminal. Describe a piece, a model writes the
 composition, it compiles and plays in the page, and it exports an MP4 — all in
-the browser, with your own API key.
+the browser, with Included AI or the creator's own API key.
 
 **This is not Remotion Studio, and it cannot be.** `remotion studio` is a Node
 server: it bundles `src/`, watches the filesystem, and writes your source files
@@ -281,16 +281,28 @@ error and the model's own output go back to it automatically. Most first-attempt
 failures — a stray import, a missing export — are fixed without anyone reading a
 stack trace.
 
-**No backend.** The key goes straight from the page to the provider and is held
-in `sessionStorage`, so it is gone when the tab closes. Compositions live in
-IndexedDB. Nothing is stored on a server, and the app can never pay for anyone's
-inference. Anthropic goes through the official SDK; OpenAI, Google and any
-OpenAI-compatible endpoint (OpenRouter, Groq, a local server) go over REST.
+**A deliberately small backend.** Included AI uses `/api/ai`, which keeps the
+deployment's OpenRouter key on the server and streams the answer back. Creators
+can instead choose a personal provider; those credentials go directly from the
+page to that provider and are cleared when Studio opens. Compositions and their
+assets live in IndexedDB, so no project is uploaded to this server. Anthropic
+goes through the official SDK; OpenAI, Google and OpenAI-compatible endpoints
+(OpenRouter, Groq, a local server) use their REST APIs.
 
 #### Brand × Direction
 
 The composer takes two orthogonal inputs, and the split is the reason one
 composition can serve every client.
+
+The quickest onboarding path is **Logo → brand kit**. A PNG, JPEG or WebP logo
+is inspected locally in the browser; transparent/background pixels are ignored,
+the dominant usable colour becomes the accent, and readable ground, ink, muted
+and line roles are derived around it. The original logo stays in the project's
+local asset library and is reserved for the final brand reveal. The creator then
+adds only four strategic facts: what the brand does, who it serves, how it should
+feel, and its preferred call to action. These facts steer both the structured
+scene planner and advanced code generation; every detected colour remains
+editable and still passes through the contrast checks below.
 
 **Brand** is data — `web/lib/brand.ts`. Colours carry *roles* (`ground`, `ink`,
 `muted`, `accent`, `line`, `warn`, `stop`) rather than names, because six hex

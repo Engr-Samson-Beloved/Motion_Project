@@ -35,16 +35,22 @@ export const assetMap = (assets: readonly UserAsset[]): AssetMap =>
 
 /** Keep multimodal requests bounded while preserving the full local render asset. */
 export const prepareImageReference = async (asset: UserAsset) => {
-  const image = await createImageBitmap(await (await fetch(asset.dataUrl)).blob());
-  const scale = Math.min(1, 1600 / Math.max(image.width, image.height));
+  const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const element = new Image();
+    element.onload = () => resolve(element);
+    element.onerror = () => reject(new Error(`Could not prepare ${asset.name} for AI review.`));
+    element.src = asset.dataUrl;
+  });
+  // Six images still need to fit through Vercel's request-body ceiling after
+  // base64 expansion. The original, full-resolution asset remains local.
+  const scale = Math.min(1, 1024 / Math.max(image.naturalWidth, image.naturalHeight));
   const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(image.width * scale));
-  canvas.height = Math.max(1, Math.round(image.height * scale));
+  canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+  canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
   const context = canvas.getContext("2d");
   if (!context) throw new Error(`Could not prepare ${asset.name} for visual reference.`);
   context.fillStyle = "#ffffff";
   context.fillRect(0, 0, canvas.width, canvas.height);
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
-  image.close();
-  return {name: asset.name, type: "image/jpeg", dataUrl: canvas.toDataURL("image/jpeg", 0.84)};
+  return {name: asset.name, type: "image/jpeg", dataUrl: canvas.toDataURL("image/jpeg", 0.74)};
 };

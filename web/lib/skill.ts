@@ -29,6 +29,11 @@ export const brandCard = (brand: BrandProfile) => `
 # This brand
 
 You are working for ${brand.name}. Its ground is ${isDark(brand) ? "dark" : "light"}.
+${brand.description ? `What it does: ${brand.description}` : ""}
+${brand.audience ? `Primary audience: ${brand.audience}` : ""}
+${brand.personality ? `Brand personality: ${brand.personality}` : ""}
+${brand.callToAction ? `Preferred call to action: ${brand.callToAction}` : ""}
+${brand.logoAsset ? `A real logo is available as LOGO_SRC. Use it for the final brand lockup, not as repeated decoration.` : "No logo is attached; create a typographic brand lockup instead."}
 
 Never write a colour literal. Every colour comes from \`@/brand\`:
 

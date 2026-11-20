@@ -1,7 +1,9 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 const UPSTREAM = "https://openrouter.ai/api/v1/chat/completions";
-const MAX_BODY_BYTES = 15 * 1024 * 1024;
+// Stay below Vercel's platform request ceiling; the browser compresses visual
+// references before they reach this endpoint.
+const MAX_BODY_BYTES = 4 * 1024 * 1024;
 const MAX_OUTPUT_TOKENS = 12000;
 const DEFAULT_MODEL = "openrouter/free";
 const WINDOW_MS = 60_000;

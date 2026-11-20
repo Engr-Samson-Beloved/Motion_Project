@@ -19,6 +19,12 @@ export type BrandProfile = {
   /** Optional filename from the user's private asset library. */
   logoAsset?: string;
 
+  /** A few strategic facts are enough to stop generic brand films. */
+  description?: string;
+  audience?: string;
+  personality?: string;
+  callToAction?: string;
+
   /** The field everything sits on. Decides light vs dark treatment. */
   ground: string;
   /** Primary type. Must clear contrast against `ground`. */
@@ -210,6 +216,10 @@ export const brandModule = (
 ) => ({
   BRAND: {
     name: brand.name,
+    description: brand.description ?? "",
+    audience: brand.audience ?? "",
+    personality: brand.personality ?? "",
+    callToAction: brand.callToAction ?? "",
     ground: brand.ground,
     ink: brand.ink,
     muted: brand.muted,

@@ -14,6 +14,7 @@ import {
   type BrandProfile,
 } from "./lib/brand";
 import {assetMap, prepareImageReference, readUserImage, type UserAsset} from "./lib/assets";
+import {detectPalette} from "./lib/palette";
 import { DIRECTIONS, findDirection, type Direction } from "./lib/direction";
 import { EXAMPLE_NAME, EXAMPLE_SOURCE } from "./lib/example";
 import {
@@ -396,6 +397,38 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
     } catch (thrown) {setError(thrown instanceof Error?thrown.message:String(thrown));}
   }, [assets.length]);
 
+  const createBrandFromLogo = useCallback(async (file?: File) => {
+    if (!file) return;
+    try {
+      if (assets.length >= 6) throw new Error("Remove one reference image before adding a logo.");
+      let logo = await readUserImage(file);
+      if (assets.some((asset) => asset.name === logo.name)) {
+        const dot = logo.name.lastIndexOf(".");
+        const stem = dot > 0 ? logo.name.slice(0, dot) : logo.name;
+        const extension = dot > 0 ? logo.name.slice(dot) : "";
+        logo = {...logo, name: `${stem}-logo-${Date.now().toString(36)}${extension}`};
+      }
+      const palette = await detectPalette(logo);
+      const rawName = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim();
+      const next: BrandProfile = {
+        ...NEUTRAL,
+        ...palette,
+        id: `custom-${newId()}`,
+        name: rawName || "My brand",
+        logoAsset: logo.name,
+        voice: "sentence",
+        forbid: [],
+      };
+      setAssets((prior) => [...prior, logo]);
+      setCustomBrands((prior) => [...prior, next]);
+      setBrand(next);
+      setSaveNotice("Brand kit created from the logo. Add the four essentials, then generate.");
+      setError(null);
+    } catch (thrown) {
+      setError(thrown instanceof Error ? thrown.message : String(thrown));
+    }
+  }, [assets]);
+
   const run = useCallback(
     async (userPrompt: string, mode: "create" | "edit") => {
       setError(null);
@@ -413,7 +446,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
           const response = await generateComposition({
             credentials,
             system: planSystemPrompt,
-            prompt: planPrompt(userPrompt, direction.bpm, assets.map((asset) => asset.name), mode === "edit" ? plan ?? undefined : undefined),
+            prompt: planPrompt(userPrompt, direction.bpm, assets.map((asset) => asset.name), brand, mode === "edit" ? plan ?? undefined : undefined),
             images: imageReferences,
             maxTokens: 3500,
             signal: controller.signal,
@@ -744,7 +777,8 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
       if (!colorKeys.every((key) => /^#[0-9a-f]{6}$/i.test(String(candidate[key] ?? "")))) throw new Error("Brand colours must be six-digit hex values.");
       if (typeof candidate.name !== "string" || candidate.name.length > 60) throw new Error("Add a brand name under 60 characters.");
       if (!CUSTOM_FONT_OPTIONS.includes(candidate.headingFont)) throw new Error("Choose a supported display typeface.");
-      const next: BrandProfile = {...SKNG_DARK,...candidate,id:`custom-${newId()}`,logoAsset:undefined,headingFont:candidate.headingFont,bodyFont:SKNG_DARK.bodyFont,monoFont:SKNG_DARK.monoFont,headingTracking:SKNG_DARK.headingTracking,voice:candidate.voice==="caps"?"caps":"sentence",forbid:Array.isArray(candidate.forbid)?candidate.forbid.filter((x):x is string=>typeof x==="string").slice(0,12):[]};
+      const cleanOptional = (value: unknown, max: number) => typeof value === "string" ? value.trim().slice(0, max) : undefined;
+      const next: BrandProfile = {...SKNG_DARK,...candidate,id:`custom-${newId()}`,logoAsset:undefined,description:cleanOptional(candidate.description,240),audience:cleanOptional(candidate.audience,160),personality:cleanOptional(candidate.personality,120),callToAction:cleanOptional(candidate.callToAction,100),headingFont:candidate.headingFont,bodyFont:SKNG_DARK.bodyFont,monoFont:SKNG_DARK.monoFont,headingTracking:SKNG_DARK.headingTracking,voice:candidate.voice==="caps"?"caps":"sentence",forbid:Array.isArray(candidate.forbid)?candidate.forbid.filter((x):x is string=>typeof x==="string").slice(0,12):[]};
       setCustomBrands((prior)=>[...prior,next]);setBrand(next);setError(null);
     } catch (thrown) { setError(thrown instanceof Error?thrown.message:String(thrown)); }
   }, []);
@@ -898,6 +932,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
 
           <div className="studio-tool-row">
             <button type="button" className="ghost" onClick={createBrand}>＋ New brand</button>
+            <label className="ghost file-button brand-logo-button">◎ Logo → brand kit<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event)=>{void createBrandFromLogo(event.target.files?.[0]);event.currentTarget.value="";}}/></label>
             <label className="ghost file-button">Import brand<input type="file" accept="application/json,.json" onChange={(event)=>{void importBrand(event.target.files?.[0]);event.currentTarget.value="";}}/></label>
             <button type="button" className="ghost" onClick={exportBrand}>Export brand</button>
           </div>
@@ -905,6 +940,12 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
           <details className="brand-editor" open={brand.id.startsWith("custom-")}>
             <summary>Edit {brand.id.startsWith("custom-") ? "brand kit" : "brand copy"}</summary>
             <label className="field"><span>Brand name</span><input value={brand.name} maxLength={60} onChange={(event)=>updateBrand({name:event.target.value})}/></label>
+            <div className="brand-essentials">
+              <label className="field"><span>What does the brand do?</span><textarea rows={2} maxLength={240} placeholder="One clear sentence about the product, service, or mission." value={brand.description ?? ""} onChange={(event)=>updateBrand({description:event.target.value})}/></label>
+              <label className="field"><span>Who is it for?</span><input maxLength={160} placeholder="The primary audience" value={brand.audience ?? ""} onChange={(event)=>updateBrand({audience:event.target.value})}/></label>
+              <label className="field"><span>How should it feel?</span><input maxLength={120} placeholder="e.g. precise, warm, premium, audacious" value={brand.personality ?? ""} onChange={(event)=>updateBrand({personality:event.target.value})}/></label>
+              <label className="field"><span>Preferred call to action</span><input maxLength={100} placeholder="e.g. Start building today" value={brand.callToAction ?? ""} onChange={(event)=>updateBrand({callToAction:event.target.value})}/></label>
+            </div>
             <div className="brand-colors">
               {(["ground","ink","muted","accent","line","warn","stop"] as const).map((key)=><label key={key}><span>{key}</span><input type="color" aria-label={`${key} colour`} value={brand[key]} onChange={(event)=>updateBrand({[key]:event.target.value})}/><code>{brand[key]}</code></label>)}
             </div>
@@ -978,8 +1019,8 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
               <div className="plan-scene-head"><strong>{String(index + 1).padStart(2,"0")} · {scene.id}</strong><span>{((scene.beats * direction.beat) / 30).toFixed(1)}s</span></div>
               <input aria-label={`Scene ${index + 1} headline`} value={scene.headline} maxLength={80} onChange={(event) => updateScene(index,{headline:event.target.value})}/>
               <input aria-label={`Scene ${index + 1} detail`} value={scene.detail} maxLength={130} onChange={(event) => updateScene(index,{detail:event.target.value})}/>
-              <div className="plan-scene-controls"><select aria-label={`Scene ${index + 1} visual`} value={scene.kind} onChange={(event) => updateScene(index,{kind:event.target.value as MotionScene["kind"],asset:event.target.value === "image" ? scene.asset ?? assets[0]?.name : scene.asset})}>
-                {(["type","orbit","signal","split",...(assets.length?["image"]:[])] as MotionScene["kind"][]).map((kind)=><option key={kind} value={kind}>{kind}</option>)}
+              <div className="plan-scene-controls"><select aria-label={`Scene ${index + 1} visual`} value={scene.kind} onChange={(event) => {const kind=event.target.value as MotionScene["kind"];updateScene(index,{kind,asset:kind === "logo" ? brand.logoAsset : kind === "image" ? scene.asset ?? assets[0]?.name : scene.asset});}}>
+                {(["type","orbit","signal","split","stack",...(assets.length?["image"]:[]),...(brand.logoAsset?["logo"]:[])] as MotionScene["kind"][]).map((kind)=><option key={kind} value={kind}>{kind}</option>)}
               </select><select aria-label={`Scene ${index + 1} motion`} value={scene.motion} onChange={(event) => updateScene(index,{motion:event.target.value as MotionScene["motion"]})}>{(["rise","wipe","scale","drift"] as const).map((motion)=><option key={motion}>{motion}</option>)}</select><label>Beats <input type="number" min={2} max={32} value={scene.beats} onChange={(event)=>updateScene(index,{beats:Math.max(2,Math.min(32,Number(event.target.value)||2))})}/></label></div>
               {scene.kind === "image" && <select aria-label={`Scene ${index + 1} image`} value={scene.asset ?? ""} onChange={(event)=>updateScene(index,{asset:event.target.value})}>{assets.map((asset)=><option key={asset.name} value={asset.name}>{asset.name}</option>)}</select>}
             </div>)}

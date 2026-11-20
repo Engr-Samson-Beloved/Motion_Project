@@ -1017,6 +1017,10 @@ code {
 .brand-editor[open], .creative-starters[open], .asset-library[open] { padding-bottom:12px; }
 .brand-editor > .field { margin:10px 12px; }
 .brand-editor > button { margin:4px 12px 0; }
+.brand-logo-button { border-color:color-mix(in srgb, var(--green) 65%, var(--line-2)) !important; }
+.brand-essentials { display:flex; flex-direction:column; gap:9px; margin:10px 12px 14px; padding:12px; border:1px solid var(--line); background:var(--surface-2); }
+.brand-essentials::before { content:"Four brand essentials"; color:var(--green-lift); font-family:var(--mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase; }
+.brand-essentials .field textarea, .brand-essentials .field input { width:100%; box-sizing:border-box; }
 .brand-colors { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; padding:4px 12px 12px; }
 .brand-colors > label { display:grid; grid-template-columns:1fr auto; align-items:center; gap:4px 8px; min-width:0; padding:7px; border:1px solid var(--line); border-radius:3px; }
 .brand-colors > label > span { color:var(--muted); font-family:var(--mono); font-size:10px; text-transform:uppercase; }
