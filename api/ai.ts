@@ -6,6 +6,7 @@ const UPSTREAM = "https://openrouter.ai/api/v1/chat/completions";
 const MAX_BODY_BYTES = 4 * 1024 * 1024;
 const MAX_OUTPUT_TOKENS = 12000;
 const DEFAULT_MODEL = "openrouter/free";
+const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash";
 const WINDOW_MS = 60_000;
 const REQUESTS_PER_WINDOW = 8;
 
@@ -59,16 +60,16 @@ const rateLimited = (req: IncomingMessage) => {
   return record.count > REQUESTS_PER_WINDOW;
 };
 
-export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = process.env.OPENROUTER_API_KEY) => {
+export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = process.env.OPENROUTER_API_KEY, geminiKey = process.env.GEMINI_API_KEY) => {
   if (req.method === "GET") {
     res.statusCode = 200;
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.setHeader("Cache-Control", "no-store");
-    res.end(JSON.stringify({ available: Boolean(key), model: process.env.OPENROUTER_MODEL || DEFAULT_MODEL }));
+    res.end(JSON.stringify({ available: Boolean(geminiKey || key), model: geminiKey ? (process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL) : (process.env.OPENROUTER_MODEL || DEFAULT_MODEL) }));
     return;
   }
   if (req.method !== "POST") return reply(res, 405, "Use POST to generate a video.");
-  if (!key) return reply(res, 503, "Hosted AI is not configured. Add OPENROUTER_API_KEY to the server environment.");
+  if (!geminiKey && !key) return reply(res, 503, "Included AI is not configured. Add GEMINI_API_KEY to the server environment.");
   if (Number(req.headers["content-length"] || 0) > MAX_BODY_BYTES) return reply(res, 413, "Request is too large.");
   if (rateLimited(req)) return reply(res, 429, "Too many requests. Try again in a minute.");
 
@@ -89,6 +90,32 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
   const controller = new AbortController();
   res.on("close", () => controller.abort());
   try {
+    if (geminiKey) {
+      const model = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
+      const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        method: "POST",
+        signal: controller.signal,
+        headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: body.system }] },
+          contents: [{ role: "user", parts: [
+            { text: body.prompt },
+            ...images.map((image) => ({ inline_data: { mime_type: image.image_url.url.match(/^data:(.*?);base64,/)?.[1] || "image/png", data: image.image_url.url.split(",", 2)[1] || "" } })),
+          ] }],
+          generationConfig: { maxOutputTokens: maxTokens },
+        }),
+      });
+      const result = await upstream.json() as { error?: { message?: string }; candidates?: { content?: { parts?: { text?: string }[] } }[] };
+      if (!upstream.ok) return reply(res, upstream.status, result.error?.message || "Gemini could not create the video.");
+      const output = result.candidates?.[0]?.content?.parts?.map((part) => part.text || "").join("") || "";
+      if (!output.trim()) return reply(res, 502, "Gemini returned no design. Try a shorter request.");
+      res.statusCode = 200;
+      res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+      res.setHeader("Cache-Control", "no-cache, no-transform");
+      res.write(`data: ${JSON.stringify({ choices: [{ delta: { content: output }, finish_reason: "stop" }] })}\n\n`);
+      res.end("data: [DONE]\n\n");
+      return;
+    }
     const upstream = await fetch(UPSTREAM, {
       method: "POST",
       signal: controller.signal,

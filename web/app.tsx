@@ -10,6 +10,10 @@ import {
 import type { FC, ReactNode } from "react";
 import { Player, Thumbnail } from "@remotion/player";
 import { REMOTION_LICENSE_KEY } from "./lib/license";
+import {makeStoryModule} from "./lib/story";
+import {NEUTRAL} from "./lib/brand";
+import {findDirection} from "./lib/direction";
+import {VIDEO_SAMPLES, type VideoSample} from "./lib/samples";
 
 /**
  * The studio carries a TSX compiler, the Anthropic SDK and the video encoder —
@@ -21,6 +25,7 @@ import { REMOTION_LICENSE_KEY } from "./lib/license";
 const Studio = lazy(() =>
   import("./studio").then((m) => ({ default: m.Studio })),
 );
+const Projects = lazy(() => import("./projects").then((m)=>({default:m.Projects})));
 import {
   COMPOSITIONS,
   KIND_LABEL,
@@ -48,11 +53,11 @@ const useRoute = () => {
   }, []);
 
   const navigate = useCallback((to: string) => {
-    if (to === window.location.pathname) {
+    if (to === window.location.pathname + window.location.search) {
       return;
     }
     window.history.pushState(null, "", to);
-    setPath(to);
+    setPath(window.location.pathname);
     window.scrollTo({ top: 0 });
   }, []);
 
@@ -85,6 +90,8 @@ const cliCommand = (c: RegistryEntry) =>
   c.durationInFrames === 1
     ? `npx remotion still ${c.id} out/${c.id}.png`
     : `npx remotion render ${c.id} out/${c.id}.mp4`;
+
+const localTimeline = ["localhost","127.0.0.1"].includes(window.location.hostname);
 
 /* ------------------------------------------------------------- lazy mounting */
 
@@ -189,6 +196,31 @@ const Card: FC<{ entry: RegistryEntry; onOpen: (id: string) => void }> = ({
 };
 
 const KIND_ORDER: readonly CompositionKind[] = ["film", "social", "still", "lab"];
+
+const SampleCard: FC<{sample: VideoSample; onSelect: (id: string) => void}> = ({sample,onSelect}) => {
+  const {ref,seen}=useInView<HTMLAnchorElement>();
+  const [playing,setPlaying]=useState(false);
+  const direction=useMemo(()=>findDirection(sample.direction),[sample.direction]);
+  const component=useMemo(()=>makeStoryModule(NEUTRAL,direction,{}).StoryFilm,[direction]);
+  const frames=sample.plan.scenes.reduce((count,scene)=>count+scene.beats*direction.beat,0);
+  return <a ref={ref} className="sample-card" href={`/studio?sample=${sample.id}`} onMouseEnter={()=>setPlaying(true)} onMouseLeave={()=>setPlaying(false)} onFocus={()=>setPlaying(true)} onBlur={()=>setPlaying(false)} onClick={(event)=>{
+    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();onSelect(sample.id);
+  }}>
+    <div className="sample-visual">{seen?(playing?<Player component={component} inputProps={{plan:sample.plan}} durationInFrames={frames} fps={30} compositionWidth={1080} compositionHeight={1920} autoPlay loop style={{width:"100%",height:"100%"}} errorFallback={({error})=><RenderError error={error}/>} />:<Thumbnail component={component} inputProps={{plan:sample.plan}} durationInFrames={frames} fps={30} compositionWidth={1080} compositionHeight={1920} frameToDisplay={Math.min(frames-1,Math.round(frames*0.52))} style={{width:"100%",height:"100%"}} errorFallback={({error})=><RenderError error={error}/>} />):<div className="sample-placeholder">{sample.title}</div>}</div>
+    <div className="sample-info"><span>{sample.goal} · {Math.round(frames/30)} sec</span><h2>{sample.title}</h2><p>{sample.description}</p><strong>Make this mine <span aria-hidden="true">↗</span></strong></div>
+  </a>;
+};
+
+const SampleLibrary: FC<{onSelect:(id:string)=>void;onStart:()=>void;onShowcase:()=>void;onProjects:()=>void}> = ({onSelect,onStart,onShowcase,onProjects}) => {
+  const [goal,setGoal]=useState("All ideas");
+  const goals=["All ideas",...new Set(VIDEO_SAMPLES.map((sample)=>sample.goal))];
+  const visible=goal==="All ideas"?VIDEO_SAMPLES:VIDEO_SAMPLES.filter((sample)=>sample.goal===goal);
+  return <div className="sample-library">
+    <header className="sample-hero"><div className="sample-topline"><span>Motion Project</span><nav aria-label="More views"><button type="button" onClick={onProjects}>My projects</button><button type="button" onClick={onShowcase}>View our films ↗</button>{localTimeline&&<a href="http://localhost:3001/" target="_blank" rel="noreferrer">Professional timeline ↗</a>}</nav></div><span className="sample-eyebrow">Your video starts here</span><h1>Find a video you like.<br/>Make it yours.</h1><p>Pick an idea, tell us about your business, and shape the video together in a chat.</p><button type="button" className="sample-start" onClick={onStart}>Start with my own idea →</button></header>
+    <section className="sample-browse" aria-label="Video ideas"><div className="sample-browse-head"><div><span className="sample-eyebrow">A place to begin</span><h2>Explore video ideas</h2></div><p>Every design is ready to adapt to your brand.</p></div><div className="sample-filters" role="group" aria-label="Filter video ideas">{goals.map((item)=><button key={item} type="button" aria-pressed={goal===item} onClick={()=>setGoal(item)}>{item}</button>)}</div><div className="sample-grid">{visible.map((sample)=><SampleCard key={sample.id} sample={sample} onSelect={onSelect}/>)}</div></section>
+  </div>;
+};
 
 const Gallery: FC<{
   onOpen: (id: string) => void;
@@ -326,7 +358,7 @@ const Detail: FC<{ entry: RegistryEntry; onBack: () => void }> = ({
     <>
       <a
         className="back"
-        href="/"
+        href="/showcase"
         onClick={(event) => {
           if (event.metaKey || event.ctrlKey || event.shiftKey) {
             return;
@@ -432,14 +464,18 @@ export const App: FC = () => {
   const match = /^\/c\/([^/]+)\/?$/.exec(path);
   const entry = match ? findComposition(decodeURIComponent(match[1])) : undefined;
   const inStudio = /^\/studio\/?$/.test(path);
+  const inProjects = /^\/projects\/?$/.test(path);
+  const inShowcase = /^\/showcase\/?$/.test(path) || Boolean(entry);
 
   useEffect(() => {
-    document.title = inStudio
+    document.title = inProjects ? "My projects · Motion Project" : inStudio
       ? "Make one · Motion Project"
       : entry
         ? `${entry.title} · Motion Project`
-        : "Motion Project";
-  }, [entry, inStudio]);
+        : inShowcase ? "Films · Motion Project" : "Make a video · Motion Project";
+  }, [entry, inStudio, inShowcase, inProjects]);
+
+  if(inProjects)return <Suspense fallback={<div className="studio-loading">Loading your projects…</div>}><Projects onHome={()=>navigate("/")} onStart={()=>navigate("/studio")} onOpen={(id)=>navigate(`/studio?draft=${encodeURIComponent(id)}`)}/></Suspense>;
 
   // The studio owns the whole viewport and carries its own chrome, so it sits
   // outside the gallery's page wrapper and footer.
@@ -455,10 +491,12 @@ export const App: FC = () => {
     );
   }
 
+  if (!inShowcase) return <SampleLibrary onSelect={(id)=>navigate(`/studio?sample=${encodeURIComponent(id)}`)} onStart={()=>navigate("/studio")} onShowcase={()=>navigate("/showcase")} onProjects={()=>navigate("/projects")}/>;
+
   return (
     <div className="page">
       {entry ? (
-        <Detail entry={entry} onBack={() => navigate("/")} />
+        <Detail entry={entry} onBack={() => navigate("/showcase")} />
       ) : (
         <Gallery
           onOpen={(id) => navigate(`/c/${id}`)}

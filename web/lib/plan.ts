@@ -1,8 +1,9 @@
 /** A small, inspectable contract between creative planning and frame rendering. */
 import type {BrandProfile} from "./brand";
 
-export type SceneKind = "type" | "orbit" | "signal" | "image" | "split" | "logo" | "stack";
-export type SceneMotion = "rise" | "wipe" | "scale" | "drift";
+export type SceneKind = "type" | "orbit" | "signal" | "image" | "split" | "logo" | "stack" | "product" | "emblem";
+export type BrandMotif = "food" | "beauty" | "commerce" | "software" | "wellness" | "service" | "general";
+export type SceneMotion = "rise" | "wipe" | "scale" | "drift" | "stagger" | "slam";
 export type MotionScene = {
   id: string;
   kind: SceneKind;
@@ -17,11 +18,14 @@ export type MotionPlan = {
   title: string;
   thesis: string;
   format: "vertical" | "square" | "wide";
+  motif?: BrandMotif;
+  brandName?: string;
   scenes: MotionScene[];
 };
 
-const kinds: SceneKind[] = ["type", "orbit", "signal", "image", "split", "logo", "stack"];
-const motions: SceneMotion[] = ["rise", "wipe", "scale", "drift"];
+const kinds: SceneKind[] = ["type", "orbit", "signal", "image", "split", "logo", "stack", "product", "emblem"];
+const motifs: BrandMotif[] = ["food", "beauty", "commerce", "software", "wellness", "service", "general"];
+const motions: SceneMotion[] = ["rise", "wipe", "scale", "drift", "stagger", "slam"];
 const textField = (value: unknown, name: string, max: number, required = false) => {
   if (typeof value !== "string" || value.length > max || (required && !value.trim())) throw new Error(`${name} must be ${required ? "nonempty and " : ""}under ${max} characters.`);
   return value.trim();
@@ -55,10 +59,10 @@ export const parseMotionPlan = (raw: string, assets: string[]): MotionPlan => {
   });
   if (scenes.reduce((sum, scene) => sum + scene.beats, 0) > 256) throw new Error("The plan is too long; use at most 256 beats.");
   if (new Set(scenes.map((scene) => scene.kind)).size < 2) throw new Error("Use at least two distinct visual arrangements.");
-  return { title: textField(item.title, "Title", 80, true), thesis: textField(item.thesis, "Visual thesis", 200, true), format: item.format as MotionPlan["format"], scenes };
+  return { title: textField(item.title, "Title", 80, true), thesis: textField(item.thesis, "Visual thesis", 200, true), format: item.format as MotionPlan["format"], motif: motifs.includes(item.motif as BrandMotif) ? item.motif as BrandMotif : "general", brandName: typeof item.brandName === "string" ? item.brandName.trim().slice(0,60) : undefined, scenes };
 };
 
-export const planSystemPrompt = `You are a motion design director. Return only a valid JSON object, no prose or markdown. Create a specific visual thesis and a sequence of 2 to 8 scenes. Schema: {"title":"short name","thesis":"one visual idea carried through the film","format":"vertical|square|wide","scenes":[{"id":"unique-slug","kind":"type|orbit|signal|image|split|logo|stack","motion":"rise|wipe|scale|drift","beats":4,"kicker":"short label","headline":"short on-screen phrase","detail":"one short support line","asset":"optional exact filename"}]}. Beats are at the selected direction's BPM; total beats should match the requested duration as closely as possible. Use at least three visual arrangements when the scene count allows it, varied scale and pacing, and a final scene with a clear action if the brief has a CTA. Treat supplied facts and exact copy as binding. Never invent claims, URLs, or assets. Choose image only when an attached filename exists; choose logo only for the exact logo filename. type is expressive kinetic typography; orbit is a large focal sphere and satellites; signal is a flowing network of lines and nodes; split is a two-part contrast or transformation; stack is dimensional cards moving through depth; logo is a restrained final brand reveal. Carry one subject-specific visual metaphor across the film instead of making unrelated title cards.`;
+export const planSystemPrompt = `You are a motion design director. Return only a valid JSON object, no prose or markdown. Create a specific visual thesis and a sequence of 2 to 8 scenes. Schema: {"title":"short name","thesis":"one visual idea carried through the film","format":"vertical|square|wide","motif":"food|beauty|commerce|software|wellness|service|general","brandName":"business name exactly as supplied, otherwise empty","scenes":[{"id":"unique-slug","kind":"type|orbit|signal|image|split|logo|stack|product|emblem","motion":"rise|wipe|scale|drift|stagger|slam","beats":4,"kicker":"short label","headline":"short on-screen phrase","detail":"one short support line","asset":"optional exact filename"}]}. Infer one motif from the business, not the sample. If there are no photos or logo, use product and emblem scenes to create a distinctive illustrated brand world; do not fall back to repeated generic text cards. The product scene is a symbolic category illustration, not an exact depiction of a real item. The emblem scene assembles an original geometric mark; do not call it an official logo. For fast or energetic briefs, use stagger to reveal headline words in rhythm or slam for one decisive impact. Mix those with quieter holds; do not make every scene frantic. Beats are at the selected direction's BPM; total beats should match the requested duration as closely as possible. Use at least three visual arrangements when the scene count allows it, varied scale and pacing, and a final scene that follows the customer's chosen ending look and shows a clear action if the brief has a CTA. A logo reveal requires an actual uploaded logo; otherwise use a brand-name or emblem ending. Treat supplied facts and exact copy as binding. Never invent claims, URLs, social handles, phone numbers, ingredients, packaging, or assets. If no destination is supplied, use a general invitation without contact details. When a business destination is supplied, reproduce it exactly in the final scene and keep it readable. Choose image only when an attached filename exists; choose logo only for the exact logo filename. Carry one subject-specific visual metaphor across the film instead of making unrelated title cards.`;
 
 export const requestedBeats = (request: string, bpm: number): number | null => {
   const seconds = /\b(\d+(?:\.\d+)?)\s*(?:-\s*)?(?:seconds?|secs?|s)\b/i.exec(request);
@@ -87,7 +91,7 @@ export const fitPlanToBeats = (plan: MotionPlan, target: number | null): MotionP
 };
 
 export const planPrompt = (request: string, bpm: number, assets: string[], brand: BrandProfile, previous?: MotionPlan) =>
-  `${previous ? `Revise this scene plan while preserving its useful decisions:\n${JSON.stringify(previous)}\n\nRequested change: ` : "Create a scene plan for: "}${request}\n\nBrand: ${brand.name}.${brand.description ? ` What it does: ${brand.description}.` : ""}${brand.audience ? ` Audience: ${brand.audience}.` : ""}${brand.personality ? ` Personality: ${brand.personality}.` : ""}${brand.callToAction ? ` Preferred CTA: ${brand.callToAction}.` : ""}\nTempo: ${bpm} BPM.${requestedBeats(request,bpm) ? ` Total exactly ${requestedBeats(request,bpm)} beats.` : ""} Attached filenames: ${assets.length ? assets.join(", ") : "none"}.${brand.logoAsset ? ` The exact logo filename is ${brand.logoAsset}; reserve it for a final logo scene.` : " No logo is available."}`;
+  `${previous ? `Revise this scene plan while preserving its useful decisions:\n${JSON.stringify(previous)}\n\nRequested change: ` : "Create a scene plan for: "}${request}\n\nBrand: ${brand.id === "neutral" ? "No brand kit supplied; extract the business name and category from the user's request" : brand.name}.${brand.description ? ` What it does: ${brand.description}.` : ""}${brand.audience ? ` Audience: ${brand.audience}.` : ""}${brand.personality ? ` Personality: ${brand.personality}.` : ""}${brand.callToAction ? ` Preferred CTA: ${brand.callToAction}.` : ""}\nTempo: ${bpm} BPM.${requestedBeats(request,bpm) ? ` Total exactly ${requestedBeats(request,bpm)} beats.` : ""} Attached filenames: ${assets.length ? assets.join(", ") : "none"}.${brand.logoAsset ? ` The exact logo filename is ${brand.logoAsset}; reserve it for a final logo scene.` : " No logo is available. Build an ownable visual identity from the business category and name. Use a symbolic product scene and geometric emblem instead of pretending you have a real product photo."}`;
 
 export const sourceFromPlan = (plan: MotionPlan, beatFrames: number) => {
   const dimensions = plan.format === "wide" ? [1920, 1080] : plan.format === "square" ? [1080, 1080] : [1080, 1920];

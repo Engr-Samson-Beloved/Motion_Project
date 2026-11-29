@@ -304,11 +304,13 @@ const generateGoogle = async ({
   const body = (await response.json()) as {
     candidates?: { content?: { parts?: { text?: string }[] } }[];
   };
-  return (
+  const text = (
     body.candidates?.[0]?.content?.parts
       ?.map((part) => part.text ?? "")
       .join("") ?? ""
   );
+  if (!text.trim()) throw new Error("Gemini returned no design. Try again with a shorter request or choose another Gemini model.");
+  return text;
 };
 
 export const generateComposition = async (

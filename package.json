@@ -46,7 +46,8 @@
     "vite": "8.3.8"
   },
   "scripts": {
-    "dev": "remotion studio",
+    "dev": "node scripts/dev.mjs",
+    "pro": "remotion studio --port 3001 --no-open",
     "web": "vite",
     "build": "node scripts/check-assets.js && vite build",
     "preview": "vite preview",

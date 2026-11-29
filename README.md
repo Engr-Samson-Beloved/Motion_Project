@@ -1,5 +1,24 @@
 # Motion_Project
 
+For the agreed product direction, delivery milestones and success measures, see
+[the conversational motion design product plan](PRODUCT_PLAN.md).
+
+The homepage now offers six remixable video ideas. Selecting one opens its
+editable scene plan in `/studio`; the original composition showcase lives at
+`/showcase`. Run `pnpm dev` to start the simple creator at `localhost:5173` and
+the professional Remotion timeline at `localhost:3001`. The local creator UI
+has a switch to the professional timeline. Run `pnpm pro` to start only the
+timeline, or `pnpm web` to start only the creator UI. The professional timeline
+is a local development tool and is not part of the deployed static site.
+The creator automatically saves each successful AI result as a numbered draft.
+**My drafts** opens earlier versions. The open working session, including unsent
+brief text, is restored after a refresh in the same browser. These local saves
+do not sync between devices or survive cleared browser storage. Generation in
+progress stops if the page closes; the brief is restored so it can be retried.
+For an AI-created draft, use **Edit timeline** inside the creator UI to change
+that draft's scenes and timing. Remotion Studio opens repository compositions;
+it does not automatically load a browser-generated draft.
+
 Motion graphics built with [Remotion](https://remotion.dev) — video authored as React
 components and rendered frame by frame.
 
@@ -154,13 +173,13 @@ stretching the letterforms — the reveal is a clip, not a squash.
 
 ## How to use it
 
-### Design loop
+### Professional design loop
 
 ```bash
-npm run dev
+pnpm pro
 ```
 
-Opens Remotion Studio at `localhost:3000`. Scrub the timeline to inspect any frame,
+Opens Remotion Studio at `localhost:3001`. Scrub the timeline to inspect any frame,
 edit props live in the right-hand panel, and save a file to hot-reload the preview.
 
 ### Render to a file
@@ -1427,7 +1446,7 @@ it and a finished frame does not.
 | What | Where |
 |---|---|
 | Rendered video | `C:\Remotion\out\` (gitignored) |
-| Live preview | `localhost:3000` via `npm run dev` |
+| Live preview | `localhost:3001` via `pnpm pro`, or both views via `pnpm dev` |
 | Extracted frames | wherever you point `-y` |
 
 **Encode step fails but frames render fine?** Render an image sequence and encode

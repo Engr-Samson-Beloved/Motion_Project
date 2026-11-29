@@ -34,13 +34,13 @@ const allowSandboxToFetchItsOwnCode = (): Plugin => {
   };
 };
 
-const hostedAiDevProxy = (key: string | undefined): Plugin => ({
+const hostedAiDevProxy = (key: string | undefined, geminiKey: string | undefined): Plugin => ({
   name: "hosted-ai-dev-proxy",
   configureServer(server) {
-    server.middlewares.use("/api/ai", (req, res) => { void handleAi(req, res, key); });
+    server.middlewares.use("/api/ai", (req, res) => { void handleAi(req, res, key, geminiKey); });
   },
   configurePreviewServer(server) {
-    server.middlewares.use("/api/ai", (req, res) => { void handleAi(req, res, key); });
+    server.middlewares.use("/api/ai", (req, res) => { void handleAi(req, res, key, geminiKey); });
   },
 });
 
@@ -68,11 +68,11 @@ const hostedAiDevProxy = (key: string | undefined): Plugin => ({
  * where Vite serves it. The compositions therefore need no changes to run here.
  */
 export default defineConfig(({mode}) => {
-  const env = loadEnv(mode, process.cwd(), "OPENROUTER_");
+  const env = loadEnv(mode, process.cwd(), ["OPENROUTER_", "GEMINI_"]);
   return {
   root: "web",
   publicDir: "../public",
-  plugins: [hostedAiDevProxy(env.OPENROUTER_API_KEY), allowSandboxToFetchItsOwnCode()],
+  plugins: [hostedAiDevProxy(env.OPENROUTER_API_KEY, env.GEMINI_API_KEY), allowSandboxToFetchItsOwnCode()],
   build: {
     outDir: "../dist",
     emptyOutDir: true,

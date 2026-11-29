@@ -23,13 +23,35 @@ export type SavedComposition = {
   assets?: import("./assets").UserAsset[];
   brand?: import("./brand").BrandProfile;
   direction?: import("./direction").Direction;
+  parentId?: string | null;
+  version?: number;
+  changeSummary?: string;
   createdAt: number;
   updatedAt: number;
 };
 
 const DB_NAME = "motion-project";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE = "compositions";
+const WORKING_STORE = "working-session";
+
+export type WorkingSession = {
+  id: "current";
+  route: string;
+  source: string;
+  sourcePrompt: string;
+  plan: import("./plan").MotionPlan | null;
+  authoringMode: "planned"|"code";
+  prompt: string;
+  messages: {role:"assistant"|"user";text:string}[];
+  assets: import("./assets").UserAsset[];
+  brand: import("./brand").BrandProfile;
+  direction: import("./direction").Direction;
+  name: string;
+  currentId: string | null;
+  sampleChosen: boolean;
+  updatedAt: number;
+};
 
 let cached: Promise<IDBDatabase | null> | null = null;
 
@@ -51,6 +73,7 @@ const openDatabase = () => {
         const store = db.createObjectStore(STORE, { keyPath: "id" });
         store.createIndex("updatedAt", "updatedAt");
       }
+      if (!db.objectStoreNames.contains(WORKING_STORE)) db.createObjectStore(WORKING_STORE,{keyPath:"id"});
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => resolve(null);
@@ -63,6 +86,7 @@ const withStore = async <T,>(
   mode: IDBTransactionMode,
   run: (store: IDBObjectStore) => IDBRequest,
   fallback: T,
+  storeName = STORE,
 ): Promise<T> => {
   const db = await openDatabase();
   if (!db) {
@@ -71,7 +95,7 @@ const withStore = async <T,>(
   return new Promise<T>((resolve) => {
     let request: IDBRequest;
     try {
-      request = run(db.transaction(STORE, mode).objectStore(STORE));
+      request = run(db.transaction(storeName, mode).objectStore(storeName));
     } catch {
       resolve(fallback);
       return;
@@ -111,6 +135,17 @@ export const saveComposition = async (composition: SavedComposition): Promise<bo
 export const deleteComposition = async (id: string) => {
   await withStore("readwrite", (store) => store.delete(id), undefined);
 };
+
+export const loadWorkingSession = async ():Promise<WorkingSession|null> => withStore<WorkingSession|null>("readonly",(store)=>store.get("current"),null,WORKING_STORE);
+export const saveWorkingSession = async (session:WorkingSession):Promise<boolean> => {
+  const db=await openDatabase();
+  if(!db)return false;
+  return new Promise((resolve)=>{
+    try { const transaction=db.transaction(WORKING_STORE,"readwrite");transaction.oncomplete=()=>resolve(true);transaction.onabort=()=>resolve(false);transaction.onerror=()=>resolve(false);transaction.objectStore(WORKING_STORE).put(session); }
+    catch {resolve(false);}
+  });
+};
+export const clearWorkingSession = async () => {await withStore("readwrite",(store)=>store.delete("current"),undefined,WORKING_STORE);};
 
 export const newId = () =>
   `c_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
