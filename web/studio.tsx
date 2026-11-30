@@ -23,6 +23,8 @@ import {
   generateComposition,
   listModels,
   type Credentials,
+  type AiUsage,
+  type GenerateOptions,
   type ProviderId,
 } from "./lib/providers";
 import {
@@ -293,8 +295,11 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
   const hasKey = credentials.provider === "hosted" ? hostedAvailable === true : credentials.apiKey.trim().length > 0;
   const [streamed, setStreamed] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [usageRecords,setUsageRecords]=useState<AiUsage[]>([]);
+  const generateWithUsage=useCallback((options:GenerateOptions)=>generateComposition({...options,onUsage:(usage)=>{setUsageRecords((prior)=>[...prior,usage]);options.onUsage?.(usage);}}),[]);
   const [tab, setTab] = useState<"preview" | "source">("preview");
   const [timelineOpen,setTimelineOpen]=useState(false);
+  const [changedSceneIds,setChangedSceneIds]=useState<string[]>([]);
   const [sampleChosen,setSampleChosen]=useState(false);
   const [selectedScene,setSelectedScene]=useState(0);
 
@@ -333,6 +338,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
     render: renderSandbox,
     stills: captureStills,
     cancelRender,
+    seek: seekPreview,
     clear: clearSandbox,
   } = useSandbox(frameRef);
 
@@ -530,7 +536,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
         const imageReferences = await Promise.all(assets.map(prepareImageReference));
         setCreationStage("designing");
         if (authoringMode === "planned") {
-          const response = await generateComposition({
+          const response = await generateWithUsage({
             credentials,
             system: planSystemPrompt,
             prompt: planPrompt(userPrompt, direction.bpm, assets.map((asset) => asset.name), brand, mode === "edit" ? plan ?? undefined : undefined),
@@ -540,12 +546,14 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
             onToken: (chunk) => setStreamed((prior) => prior + chunk),
           });
           const nextPlan = fitPlanToBeats(parseMotionPlan(response, assets.map((asset) => asset.name)), requestedBeats(userPrompt, direction.bpm));
+          setChangedSceneIds(mode === "edit" && plan ? nextPlan.scenes.filter((scene,index)=>JSON.stringify(scene)!==JSON.stringify(plan.scenes[index])).map((scene)=>scene.id) : []);
           const nextSource = sourceFromPlan(nextPlan, direction.beat);
           setCreationStage("assembling");
           const result = await loadSandbox(nextSource, brand, direction, assetsByName);
           if (!result.ok) throw new Error(`${result.stage}: ${result.message}`);
           alreadyLoaded.current = {source:nextSource,brand,direction,assets:assetsByName};
           setPlan(nextPlan);
+          setSelectedScene(0);
           setSource(nextSource);
           setCreationStage("ready");
           void saveGeneratedDraft(nextSource,nextPlan,userPrompt,mode==="create"?nextPlan.title:sampleChosen?`${nextPlan.brandName||"My brand"} video`:name,mode);
@@ -567,7 +575,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
         const generationPrompt = mode === "edit" && source
           ? `${editPreamble(source)}\n\nThe change: ${userPrompt}${assetGuidance}`
           : `${productionBrief(userPrompt, assets.length > 0)}${assetGuidance}`;
-        const first = await generateComposition({
+        const first = await generateWithUsage({
           credentials,
           system: systemPrompt(brand, direction),
           prompt: generationPrompt,
@@ -586,7 +594,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
         if (!result.ok) {
           setBusy("repairing");
           setStreamed("");
-          const fixed = await generateComposition({
+          const fixed = await generateWithUsage({
             credentials,
             system: systemPrompt(brand, direction),
             prompt: `${repairPreamble(first, result.message)}${assetGuidance}`,
@@ -631,7 +639,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
         generateAbort.current = null;
       }
     },
-    [assets, assetsByName, authoringMode, brand, credentials, currentId, direction, loadSandbox, messages, name, plan, sampleChosen, saveGeneratedDraft, source, sourcePrompt],
+    [assets, assetsByName, authoringMode, brand, credentials, currentId, direction, generateWithUsage, loadSandbox, messages, name, plan, sampleChosen, saveGeneratedDraft, source, sourcePrompt],
   );
 
   const beginVideo = useCallback((request:string) => {
@@ -640,7 +648,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
     if(source && (awaitingBackgroundColor || (/\b(background|bg|backdrop)\b/i.test(request) && /\b(colou?r|make|change|set|turn)\b/i.test(request)))){
       const color=request.match(/#[0-9a-f]{6}\b/i)?.[0]||({black:"#111111",white:"#FFFFFF",red:"#D94141",blue:"#2767B1",green:"#2C8A62",yellow:"#E8BE48",pink:"#DB84AA",purple:"#7952B3",orange:"#E97836",cream:"#F4EBDD"} as Record<string,string>)[request.toLowerCase().match(/\b(black|white|red|blue|green|yellow|pink|purple|orange|cream)\b/)?.[0]||""];
       if(!color){setAwaitingBackgroundColor(true);setMessages((prior)=>[...prior,{role:"assistant",text:"I can change the background. Which colour would you like? You can name it or give a six-digit colour code."}]);return;}
-      setAwaitingBackgroundColor(false);updateBrand({ground:color});setPrompt("");setMessages((prior)=>[...prior,{role:"user",text:request},{role:"assistant",text:`I changed the background to ${color}. You can ask for another adjustment or review the brand kit.`}]);return;
+      setAwaitingBackgroundColor(false);updateBrand({ground:color});setChangedSceneIds(plan?.scenes.map((scene)=>scene.id)??[]);setPrompt("");setMessages((prior)=>[...prior,{role:"user",text:request},{role:"assistant",text:`I changed the background to ${color}. You can ask for another adjustment or review the brand kit.`}]);return;
     }
     if (authoringMode === "planned" && (!source || sampleChosen)) {
       const questions = briefQuestions(request,brand,sampleChosen,assets.some((asset)=>asset.name!==brand.logoAsset));
@@ -654,7 +662,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
     const chosen=directionForFeel(request);
     if(chosen && chosen!==direction.id){setDirection(findDirection(chosen));setQueuedGeneration({request,mode});}
     else void run(request,mode);
-  }, [assets,authoringMode,awaitingBackgroundColor,brand,busy,direction.id,hasKey,run,sampleChosen,source,updateBrand]);
+  }, [assets,authoringMode,awaitingBackgroundColor,brand,busy,direction.id,hasKey,plan,run,sampleChosen,source,updateBrand]);
 
   useEffect(()=>{if(!queuedGeneration)return;const {request,mode}=queuedGeneration;setQueuedGeneration(null);void run(request,mode);},[queuedGeneration,run]);
 
@@ -692,7 +700,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
     const controller = new AbortController();
     generateAbort.current = controller;
     try {
-      const refined = await generateComposition({
+      const refined = await generateWithUsage({
         credentials,
         system: `You are a creative brief editor for a motion-design video generator. Rewrite the user's rough idea into one clear, vivid, actionable prompt that the video system can execute. Preserve their subject, goal, facts, names, and requested call to action. Do not invent product features, statistics, or promises. Make the opening hook, visual progression, motion language, text hierarchy, pacing, and ending clear where useful. Keep it concise (about 70–140 words). Respect the selected brand and creative direction. Return only the refined prompt as plain text; never return code, analysis, or a preamble.`,
         prompt: `Selected brand: ${brand.name}; voice: ${brand.voice}.\nCreative direction: ${direction.name} — ${direction.note}\n\nUser's draft:\n${draft}`,
@@ -710,7 +718,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
       setBusy(null);
       generateAbort.current = null;
     }
-  }, [brand.name, brand.voice, busy, credentials, direction.name, direction.note, hasKey, prompt]);
+  }, [brand.name, brand.voice, busy, credentials, direction.name, direction.note, generateWithUsage, hasKey, prompt]);
 
   const fixRuntimeError = useCallback(async () => {
     const runtimeError = sandboxState.error;
@@ -726,7 +734,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
       const assetGuidance = assets.length
         ? `\n\nAvailable image filenames: ${assets.map((asset) => asset.name).join(", ")}. Use only these exact ASSETS filenames; every Img must receive a valid src.`
         : "\n\nNo image assets were provided. Remove every Img component and build visuals from available shapes and typography instead.";
-      const fixed = await generateComposition({
+      const fixed = await generateWithUsage({
         credentials,
         system: systemPrompt(brand, direction),
         prompt: `${repairPreamble(source, runtimeError.message)}${assetGuidance}`,
@@ -751,7 +759,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
       setStreamed("");
       generateAbort.current = null;
     }
-  }, [assets, assetsByName, brand, busy, credentials, direction, hasKey, loadSandbox, sandboxState.error, source]);
+  }, [assets, assetsByName, brand, busy, credentials, direction, generateWithUsage, hasKey, loadSandbox, sandboxState.error, source]);
 
   const polishVisuals = useCallback(async () => {
     if (!source || !config || !hasKey || busy) return;
@@ -772,7 +780,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
       const instructions = `${editPreamble(source)}\n\nCreative review: The attached images are actual frames rendered from the CURRENT composition at different moments. Improve the visual result substantially while preserving the user's subject, facts, duration, aspect ratio, brand and call to action. Identify the weakest layouts yourself and fix them in code. Give the film one distinctive visual metaphor; use richer depth, specific graphic elements, varied scale, purposeful camera or object movement, and transitions that connect shots. Improve readability and visual hierarchy. Avoid repeated centered title cards, plain backgrounds, generic grids, and random decoration. Keep every Img src valid and use only supplied asset filenames. Return the complete updated TSX file, with no commentary.`;
       let revised: string;
       try {
-        revised = await generateComposition({
+        revised = await generateWithUsage({
           credentials, system: systemPrompt(brand, direction), prompt: instructions,
           images: references, signal: controller.signal,
           onToken: (chunk) => setStreamed((prior) => prior + chunk),
@@ -781,7 +789,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
         const message = thrown instanceof Error ? thrown.message : String(thrown);
         if (controller.signal.aborted || !/image|vision|multimodal|unsupported content/i.test(message)) throw thrown;
         setStreamed("");
-        revised = await generateComposition({
+        revised = await generateWithUsage({
           credentials, system: systemPrompt(brand, direction),
           prompt: `${instructions}\n\nThis model cannot inspect the rendered frames. Diagnose and improve the visual design from the source code and brief alone.`,
           signal: controller.signal,
@@ -792,7 +800,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
       let result = await loadSandbox(revised, brand, direction, assetsByName);
       if (!result.ok) {
         setStreamed("");
-        revised = await generateComposition({
+        revised = await generateWithUsage({
           credentials, system: systemPrompt(brand, direction),
           prompt: repairPreamble(revised, result.message), signal: controller.signal,
           onToken: (chunk) => setStreamed((prior) => prior + chunk),
@@ -812,7 +820,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
       setStreamed("");
       generateAbort.current = null;
     }
-  }, [assetsByName, brand, busy, captureStills, config, credentials, direction, hasKey, loadSandbox, source]);
+  }, [assetsByName, brand, busy, captureStills, config, credentials, direction, generateWithUsage, hasKey, loadSandbox, source]);
 
   const onSave = useCallback(async () => {
     if (!source) {
@@ -820,8 +828,9 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
     }
     const now = Date.now();
     const previous = saved.find((item) => item.id === currentId);
+    const changed = Boolean(previous && (previous.source !== source || JSON.stringify(previous.brand) !== JSON.stringify(brand) || JSON.stringify(previous.direction) !== JSON.stringify(direction) || JSON.stringify(previous.assets) !== JSON.stringify(assets)));
     const record: SavedComposition = {
-      id: currentId ?? newId(),
+      id: changed || !currentId ? newId() : currentId,
       name: name.trim() || "Untitled",
       source,
       plan,
@@ -829,10 +838,10 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
       assets,
       brand,
       direction,
-      parentId: previous?.parentId,
-      version: previous?.version ?? 1,
-      changeSummary: previous?.changeSummary,
-      createdAt: previous?.createdAt ?? now,
+      parentId: changed ? previous?.id : previous?.parentId,
+      version: changed ? (previous?.version ?? 1)+1 : previous?.version ?? 1,
+      changeSummary: changed ? "Manual timeline changes" : previous?.changeSummary,
+      createdAt: changed ? now : previous?.createdAt ?? now,
       updatedAt: now,
     };
     const persisted = await saveComposition(record);
@@ -842,7 +851,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
     }
     setCurrentId(record.id);
     setSaved(await listCompositions());
-    setSaveNotice("Video saved on this device");
+    setSaveNotice(changed?`Draft ${record.version} saved on this device`:"Video saved on this device");
   }, [assets, brand, currentId, direction, name, plan, sourcePrompt, saved, source]);
 
   const onExportSource = useCallback(() => {
@@ -965,11 +974,12 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
     const next = {...plan, scenes:plan.scenes.map((scene, i) => i === index ? {...scene, ...patch} : scene)};
     setPlan(next);
     setSource(sourceFromPlan(next, direction.beat));
+    setChangedSceneIds((prior)=>[...new Set([...prior,plan.scenes[index].id])]);
     setSaveNotice(null);
   }, [plan, direction.beat]);
 
   return (
-    <div className="studio">
+    <div className={`studio${timelineOpen&&plan?" timeline-mode":""}`}>
       <header className="studio-bar">
         <a
           href="/"
@@ -990,7 +1000,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
           onChange={(event) => setName(event.target.value)}
           aria-label="Video name"
         />
-        {plan&&<button type="button" className="ghost timeline-switch" onClick={()=>{setTimelineOpen((open)=>!open);setTab("preview");}}>{timelineOpen?"Simple view":"Edit timeline"}</button>}
+        {plan&&<button type="button" className="ghost timeline-switch" onClick={()=>{setTimelineOpen((open)=>!open);setTab("preview");}}>{timelineOpen?"Simple view":"Advanced edit"}</button>}
         <button type="button" className="ghost" disabled={!saved.length} onClick={()=>{setSavedOpen(true);window.requestAnimationFrame(()=>savedRef.current?.scrollIntoView({behavior:"smooth",block:"start"}));}}>My drafts{saved.length?` (${saved.length})`:""}</button>
         {["localhost","127.0.0.1"].includes(window.location.hostname) && <a className="pro-switch" href="http://localhost:3001/" target="_blank" rel="noreferrer" title="Open repository compositions in Remotion Studio">Remotion Studio ↗</a>}
         <button
@@ -1018,6 +1028,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
           <div className="chat-compose"><textarea aria-label="Message the video designer" rows={3} value={prompt} placeholder={sampleChosen?"I run a skincare brand for busy women. Show our new serum and end with Shop now.":source?"Make the opening warmer, show my product longer…":"I run a business that…"} onChange={(event)=>setPrompt(event.target.value)} onKeyDown={(event)=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();if(!busy&&hasKey)beginVideo(prompt);}}}/><div className="chat-uploads"><label className="file-button">Add logo<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event)=>{void createBrandFromLogo(event.target.files?.[0]);event.currentTarget.value="";}}/></label><label className="file-button">Add product photos<input type="file" accept="image/png,image/jpeg,image/webp" multiple onChange={(event)=>{void addImages(event.target.files);event.currentTarget.value="";}}/></label></div>{assets.length>0&&<small>{assets.length} image{assets.length===1?"":"s"} added{brand.logoAsset?" · logo ready":""}</small>}{busy?<button type="button" className="ghost" onClick={()=>generateAbort.current?.abort()}>Stop creating</button>:<button type="button" className="primary" disabled={!prompt.trim()||!hasKey||Boolean(pendingBrief)} onClick={()=>beginVideo(prompt)}>{sampleChosen?"Make my video →":source?"Update my video →":"Make my video →"}</button>}{!hasKey&&<small>{credentials.provider==="hosted"?"Included AI is unavailable on this site. The site owner needs to configure its server key.":"Add your own provider key in the settings above."}</small>}</div>
           <details className="studio-options"><summary>More creative controls</summary>
           <details className="developer-tools"><summary>Developer tools</summary>
+          <div className="usage-summary" aria-live="polite"><strong>AI usage in this browser session</strong>{usageRecords.length?<><p>{usageRecords.length} measured request{usageRecords.length===1?"":"s"} · {usageRecords.reduce((sum,item)=>sum+(item.inputTokens??0),0).toLocaleString()} input tokens · {usageRecords.reduce((sum,item)=>sum+(item.outputTokens??0),0).toLocaleString()} output tokens · {usageRecords.reduce((sum,item)=>sum+(item.thinkingTokens??0),0).toLocaleString()} thinking tokens</p><small>Provider-reported counts only; unavailable counts are omitted. These reset when you refresh.</small></>:<p>No provider token counts received yet.</p>}</div>
           <div className="authoring-switch" role="group" aria-label="Authoring mode">
             <button type="button" className={authoringMode === "planned" ? "on" : ""} onClick={() => setAuthoringMode("planned")}>Directed scenes</button>
             <button type="button" className={authoringMode === "code" ? "on" : ""} onClick={() => setAuthoringMode("code")}>Advanced code</button>
@@ -1323,8 +1334,9 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
 
           {timelineOpen&&plan&&tab==="preview"&&<section className="creator-timeline" aria-label="Edit video scenes">
             <div className="creator-timeline-head"><strong>Scene timeline</strong><span>{plan.scenes.length} scenes · {((plan.scenes.reduce((total,scene)=>total+scene.beats,0)*direction.beat)/30).toFixed(1)} sec</span></div>
-            <div className="creator-timeline-track">{plan.scenes.map((scene,index)=><button key={scene.id} type="button" className={selectedScene===index?"selected":""} style={{flex:scene.beats}} onClick={()=>setSelectedScene(index)} title={`${scene.headline} · ${(scene.beats*direction.beat/30).toFixed(1)} seconds`}><span>{index+1}</span><strong>{scene.headline}</strong></button>)}</div>
-            {plan.scenes[selectedScene]&&<div className="creator-timeline-controls"><label>On-screen words<input value={plan.scenes[selectedScene].headline} maxLength={80} onChange={(event)=>updateScene(selectedScene,{headline:event.target.value})}/></label><label>Supporting line<input value={plan.scenes[selectedScene].detail} maxLength={130} onChange={(event)=>updateScene(selectedScene,{detail:event.target.value})}/></label><label>Duration in beats<input type="number" min={2} max={32} value={plan.scenes[selectedScene].beats} onChange={(event)=>updateScene(selectedScene,{beats:Math.max(2,Math.min(32,Number(event.target.value)||2))})}/></label></div>}
+            <div className="creator-timeline-track">{plan.scenes.map((scene,index)=><button key={scene.id} type="button" className={`${selectedScene===index?"selected ":""}${changedSceneIds.includes(scene.id)?"changed":""}`} style={{flex:scene.beats}} onClick={()=>{setSelectedScene(index);seekPreview(plan.scenes.slice(0,index).reduce((total,item)=>total+item.beats,0)*direction.beat);}} title={`${scene.headline} · ${(scene.beats*direction.beat/30).toFixed(1)} seconds`}><span>{index+1} · {(scene.beats*direction.beat/30).toFixed(1)}s{changedSceneIds.includes(scene.id)?" · Changed":""}</span><strong>{scene.headline}</strong></button>)}</div>
+            {plan.scenes[selectedScene]&&<div className="creator-timeline-controls"><label>On-screen words<input value={plan.scenes[selectedScene].headline} maxLength={80} onChange={(event)=>updateScene(selectedScene,{headline:event.target.value})}/></label><label>Supporting line<input value={plan.scenes[selectedScene].detail} maxLength={130} onChange={(event)=>updateScene(selectedScene,{detail:event.target.value})}/></label><label>Duration in beats<input type="number" min={2} max={32} value={plan.scenes[selectedScene].beats} onChange={(event)=>updateScene(selectedScene,{beats:Math.max(2,Math.min(32,Number(event.target.value)||2))})}/></label><label>Visual style<select value={plan.scenes[selectedScene].kind} onChange={(event)=>{const kind=event.target.value as MotionScene["kind"];updateScene(selectedScene,{kind,asset:kind==="logo"?brand.logoAsset:kind==="image"?plan.scenes[selectedScene].asset??assets[0]?.name:plan.scenes[selectedScene].asset});}}>{(["type","orbit","signal","split","stack","product","emblem",...(assets.length?["image"]:[]),...(brand.logoAsset?["logo"]:[])] as MotionScene["kind"][]).map((kind)=><option key={kind}>{kind}</option>)}</select></label><label>Motion<select value={plan.scenes[selectedScene].motion} onChange={(event)=>updateScene(selectedScene,{motion:event.target.value as MotionScene["motion"]})}>{(["rise","wipe","scale","drift","stagger","slam"] as const).map((motion)=><option key={motion}>{motion}</option>)}</select></label></div>}
+            <div className="timeline-chat"><label htmlFor="timeline-chat-input">Ask AI to edit this video</label><div className="timeline-chat-row"><input id="timeline-chat-input" value={prompt} onChange={(event)=>setPrompt(event.target.value)} onKeyDown={(event)=>{if(event.key==="Enter"&&!busy&&hasKey&&!pendingBrief)beginVideo(prompt);}} placeholder="Try: Make the opening more energetic"/><button type="button" className="primary" disabled={!prompt.trim()||!hasKey||Boolean(busy)||Boolean(pendingBrief)} onClick={()=>beginVideo(prompt)}>Send change</button></div>{busy&&<small>Updating your draft…</small>}{messages.length>0&&<small>{messages[messages.length-1].text}</small>}</div>
           </section>}
 
           {tab === "source" ? (

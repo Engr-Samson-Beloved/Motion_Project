@@ -11,6 +11,12 @@ const WINDOW_MS = 60_000;
 const REQUESTS_PER_WINDOW = 8;
 
 type Json = Record<string, unknown>;
+type GeminiUsage = {
+  promptTokenCount?: number;
+  candidatesTokenCount?: number;
+  thoughtsTokenCount?: number;
+  totalTokenCount?: number;
+};
 type RequestWithBody = IncomingMessage & { body?: unknown };
 const attempts = new Map<string, { count: number; expires: number }>();
 
@@ -105,14 +111,31 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
           generationConfig: { maxOutputTokens: maxTokens },
         }),
       });
-      const result = await upstream.json() as { error?: { message?: string }; candidates?: { content?: { parts?: { text?: string }[] } }[] };
+      const result = await upstream.json() as { error?: { message?: string }; candidates?: { content?: { parts?: { text?: string }[] } }[]; usageMetadata?: GeminiUsage };
       if (!upstream.ok) return reply(res, upstream.status, result.error?.message || "Gemini could not create the video.");
+      const usage = result.usageMetadata;
+      // Provider-reported counts are authoritative. Keep prompts, assets and keys
+      // out of logs; serverless logs are diagnostic, not a durable credit ledger.
+      if (usage) console.info("ai_usage", JSON.stringify({
+        provider: "gemini", model,
+        inputTokens: usage.promptTokenCount ?? null,
+        outputTokens: usage.candidatesTokenCount ?? null,
+        thinkingTokens: usage.thoughtsTokenCount ?? null,
+        totalTokens: usage.totalTokenCount ?? null,
+      }));
       const output = result.candidates?.[0]?.content?.parts?.map((part) => part.text || "").join("") || "";
       if (!output.trim()) return reply(res, 502, "Gemini returned no design. Try a shorter request.");
       res.statusCode = 200;
       res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
       res.setHeader("Cache-Control", "no-cache, no-transform");
       res.write(`data: ${JSON.stringify({ choices: [{ delta: { content: output }, finish_reason: "stop" }] })}\n\n`);
+      if (usage) res.write(`data: ${JSON.stringify({ usage: {
+        provider: "hosted", model,
+        inputTokens: usage.promptTokenCount ?? null,
+        outputTokens: usage.candidatesTokenCount ?? null,
+        thinkingTokens: usage.thoughtsTokenCount ?? null,
+        totalTokens: usage.totalTokenCount ?? null,
+      } })}\n\n`);
       res.end("data: [DONE]\n\n");
       return;
     }

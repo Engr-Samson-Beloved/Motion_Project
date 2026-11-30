@@ -14,7 +14,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Player } from "@remotion/player";
+import { Player, type PlayerRef } from "@remotion/player";
 
 import { compileComposition, type CompiledComposition } from "./lib/compile";
 import { checkSupport, renderToBlob } from "./lib/render";
@@ -66,6 +66,7 @@ const Sandboxed = () => {
   const [ready, setReady] = useState<CompiledComposition | null>(null);
   const [sourceKey, setSourceKey] = useState("");
   const renderAbort = useRef<AbortController | null>(null);
+  const playerRef = useRef<PlayerRef>(null);
 
   const onMessage = useCallback(async (event: MessageEvent) => {
     /*
@@ -91,6 +92,11 @@ const Sandboxed = () => {
       renderAbort.current?.abort();
       setReady(null);
       setSourceKey("");
+      return;
+    }
+
+    if (message.type === "seek") {
+      playerRef.current?.seekTo(Math.max(0,Math.floor(message.frame)));
       return;
     }
 
@@ -248,6 +254,7 @@ const Sandboxed = () => {
   return (
     <div className="sandbox-stage">
       <Player
+        ref={playerRef}
         acknowledgeRemotionLicense={Boolean(REMOTION_LICENSE_KEY)}
         key={sourceKey}
         component={ready.component}

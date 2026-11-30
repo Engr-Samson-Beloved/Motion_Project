@@ -225,10 +225,12 @@ export const useSandbox = (frame: RefObject<HTMLIFrameElement | null>) => {
     setState((s) => ({ ...s, progress: null }));
   }, [post]);
 
+  const seek = useCallback((frame: number) => post({type:"seek",frame}), [post]);
+
   const clear = useCallback(() => {
     post({ type: "clear" });
     setState((s) => ({ ...s, config: null, error: null, support: null, progress: null }));
   }, [post]);
 
-  return { state, load, render, stills, cancelRender, clear };
+  return { state, load, render, stills, cancelRender, seek, clear };
 };

@@ -35,6 +35,7 @@ export type ToSandbox =
     }
   | { type: "render"; scale: number; requestId: string }
   | { type: "cancel-render" }
+  | { type: "seek"; frame: number }
   /** Frames for the critic, as PNG data URLs. */
   | { type: "stills"; frames: number[]; requestId: string };
 

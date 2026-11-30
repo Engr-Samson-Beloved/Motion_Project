@@ -94,6 +94,8 @@ export type Credentials = {
   baseUrl: string;
 };
 
+export type AiUsage = {provider: ProviderId; model: string; inputTokens: number | null; outputTokens: number | null; thinkingTokens: number | null; totalTokens: number | null};
+
 export type GenerateOptions = {
   credentials: Credentials;
   system: string;
@@ -102,6 +104,7 @@ export type GenerateOptions = {
   maxTokens?: number;
   signal?: AbortSignal;
   onToken?: (chunk: string) => void;
+  onUsage?: (usage: AiUsage) => void;
 };
 
 const MAX_TOKENS = 32000;
@@ -135,6 +138,7 @@ const generateAnthropic = async ({
   maxTokens = MAX_TOKENS,
   signal,
   onToken,
+  onUsage,
 }: GenerateOptions) => {
   const client = new Anthropic({
     apiKey: credentials.apiKey,
@@ -164,6 +168,7 @@ const generateAnthropic = async ({
   }
 
   const message = await stream.finalMessage();
+  onUsage?.({provider:"anthropic",model:credentials.model,inputTokens:message.usage.input_tokens,outputTokens:message.usage.output_tokens,thinkingTokens:null,totalTokens:message.usage.input_tokens+message.usage.output_tokens});
 
   if (message.stop_reason === "refusal") {
     throw new Error(
@@ -183,7 +188,7 @@ const generateAnthropic = async ({
  * implementations — some omit `choices` on the final chunk, some send comments.
  */
 const generateOpenAiShaped = async (
-  { credentials, system, prompt, signal, onToken, images = [], maxTokens = MAX_TOKENS }: GenerateOptions,
+  { credentials, system, prompt, signal, onToken, onUsage, images = [], maxTokens = MAX_TOKENS }: GenerateOptions,
   baseUrl: string,
   label: string,
 ) => {
@@ -198,6 +203,7 @@ const generateOpenAiShaped = async (
       model: credentials.model,
       max_completion_tokens: maxTokens,
       stream: true,
+      ...(credentials.provider === "openai" ? {stream_options:{include_usage:true}} : {}),
       messages: [
         { role: "system", content: system },
         { role: "user", content: images.length ? [
@@ -212,10 +218,10 @@ const generateOpenAiShaped = async (
     throw await httpError(response, label);
   }
 
-  return readOpenAiStream(response.body, onToken);
+  return readOpenAiStream(response.body, onToken, onUsage, credentials.provider, credentials.model);
 };
 
-const readOpenAiStream = async (body: ReadableStream<Uint8Array>, onToken?: (chunk: string) => void) => {
+const readOpenAiStream = async (body: ReadableStream<Uint8Array>, onToken?: (chunk: string) => void, onUsage?: (usage: AiUsage) => void, provider: ProviderId = "compatible", model = "") => {
   const reader = body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
@@ -227,9 +233,13 @@ const readOpenAiStream = async (body: ReadableStream<Uint8Array>, onToken?: (chu
     if (!trimmed.startsWith("data:")) return;
     const payload = trimmed.slice(5).trim();
     if (!payload || payload === "[DONE]") return;
-    let parsed: { error?: { message?: string }; choices?: { delta?: { content?: string }; finish_reason?: string | null }[] };
+    let parsed: { error?: { message?: string }; choices?: { delta?: { content?: string }; finish_reason?: string | null }[]; usage?: {prompt_tokens?:number;completion_tokens?:number;total_tokens?:number;provider?:ProviderId;model?:string;inputTokens?:number|null;outputTokens?:number|null;thinkingTokens?:number|null;totalTokens?:number|null} };
     try { parsed = JSON.parse(payload) as typeof parsed; } catch { return; }
     if (parsed.error) throw new Error(parsed.error.message || "The model returned an error.");
+    if (parsed.usage) {
+      const usage=parsed.usage;
+      onUsage?.({provider:usage.provider||provider,model:usage.model||model,inputTokens:usage.inputTokens??usage.prompt_tokens??null,outputTokens:usage.outputTokens??usage.completion_tokens??null,thinkingTokens:usage.thinkingTokens??null,totalTokens:usage.totalTokens??usage.total_tokens??null});
+    }
     const choice = parsed.choices?.[0];
     if (choice?.finish_reason) finishReason = choice.finish_reason;
     const chunk = choice?.delta?.content;
@@ -255,7 +265,7 @@ const readOpenAiStream = async (body: ReadableStream<Uint8Array>, onToken?: (chu
   return text;
 };
 
-const generateHosted = async ({system, prompt, images = [], maxTokens = MAX_TOKENS, signal, onToken}: GenerateOptions) => {
+const generateHosted = async ({system, prompt, images = [], maxTokens = MAX_TOKENS, signal, onToken, onUsage}: GenerateOptions) => {
   const response = await fetch("/api/ai", {
     method: "POST",
     signal,
@@ -263,7 +273,7 @@ const generateHosted = async ({system, prompt, images = [], maxTokens = MAX_TOKE
     body: JSON.stringify({system, prompt, images, maxTokens}),
   });
   if (!response.ok || !response.body) throw await httpError(response, "Included AI");
-  return readOpenAiStream(response.body, onToken);
+  return readOpenAiStream(response.body, onToken, onUsage, "hosted");
 };
 
 /** Gemini's generateContent, non-streaming — its stream format differs enough
@@ -275,6 +285,7 @@ const generateGoogle = async ({
   images = [],
   maxTokens = MAX_TOKENS,
   signal,
+  onUsage,
 }: GenerateOptions) => {
   const url =
     `https://generativelanguage.googleapis.com/v1beta/models/` +
@@ -303,7 +314,9 @@ const generateGoogle = async ({
 
   const body = (await response.json()) as {
     candidates?: { content?: { parts?: { text?: string }[] } }[];
+    usageMetadata?: {promptTokenCount?:number;candidatesTokenCount?:number;thoughtsTokenCount?:number;totalTokenCount?:number};
   };
+  if(body.usageMetadata){const usage=body.usageMetadata;onUsage?.({provider:"google",model:credentials.model,inputTokens:usage.promptTokenCount??null,outputTokens:usage.candidatesTokenCount??null,thinkingTokens:usage.thoughtsTokenCount??null,totalTokens:usage.totalTokenCount??null});}
   const text = (
     body.candidates?.[0]?.content?.parts
       ?.map((part) => part.text ?? "")
