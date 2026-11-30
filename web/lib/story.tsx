@@ -39,16 +39,18 @@ export const makeStoryModule = (inputBrand: BrandProfile, direction: Direction, 
     const brand = inputBrand.id === "neutral" ? {...inputBrand,name:plan.brandName || "Your brand",accent:motifAccent[plan.motif || "general"]} : inputBrand;
     const frame = useCurrentFrame();
     const {width, height, fps} = useVideoConfig();
-    const total = plan.scenes.reduce((sum, scene) => sum + scene.beats * direction.beat, 0);
+    const totalBeats = plan.scenes.reduce((sum, scene) => sum + scene.beats, 0);
+    const beatFrames = plan.durationInFrames ? plan.durationInFrames / totalBeats : direction.beat;
+    const total = totalBeats * beatFrames;
     let start = 0;
     let active = plan.scenes[plan.scenes.length - 1];
     for (const scene of plan.scenes) {
-      const end = start + scene.beats * direction.beat;
+      const end = start + scene.beats * beatFrames;
       if (frame < end) { active = scene; break; }
       start = end;
     }
     const local = frame - start;
-    const length = active.beats * direction.beat;
+    const length = active.beats * beatFrames;
     const enter = spring({frame: local, fps, config:{damping:direction.damping, mass:0.8}});
     const reveal = interpolate(local, [0, Math.min(12, length / 3)], [0.4, 1], clamp);
     const exit = interpolate(local, [Math.max(0, length - 8), length], [1, 0], clamp);
@@ -108,6 +110,48 @@ export const makeStoryModule = (inputBrand: BrandProfile, direction: Direction, 
     const artRight = active.kind === "split" || active.kind === "image" || (sceneIndex % 2 === 1 && active.kind !== "logo");
     const artTop = plan.format === "wide" ? height * 0.17 : height * (active.kind === "type" ? 0.11 : 0.15);
     const textTop = plan.format === "wide" ? height * 0.42 : height * (active.kind === "type" ? 0.47 : 0.58);
+    // Old saved plans have no grammar and retain their original appearance.
+    // New plans use four genuinely different compositions rather than the
+    // universal grid, label, art slot, and progress strip below.
+    if (plan.grammar) {
+      const grammar = plan.grammar;
+      const layout = active.layout ?? (sceneIndex % 2 ? "side" : "hero");
+      const portrait = height > width;
+      const xPad = width * 0.075;
+      const yPad = height * 0.075;
+      const displaySize = layout === "detail" ? headlineSize*0.68 : grammar === "kinetic" ? headlineSize * 1.27 : grammar === "editorial" ? headlineSize * 0.92 : headlineSize;
+      const copy = <div style={{fontFamily:brand.headingFont,fontWeight:grammar === "editorial" ? 600 : 900,fontSize:displaySize,lineHeight:grammar === "kinetic" ? 0.88 : 1.02,letterSpacing:grammar === "editorial" ? "-0.045em" : brand.headingTracking,overflowWrap:"anywhere",transform:textMotion,opacity:reveal}}>{headlineContent}</div>;
+      const support = active.detail ? <div style={{fontFamily:brand.bodyFont,fontSize:Math.min(width*0.037,43),lineHeight:1.25,marginTop:Math.max(16,height*0.018),maxWidth:width*0.7,opacity:interpolate(local,[6,22],[0,1],clamp)}}>{active.detail}</div> : null;
+      const visual = <div style={{width:"100%",height:"100%",display:"grid",placeItems:"center",overflow:"hidden",opacity:exit}}>{art}</div>;
+      const label = active.kicker ? <div style={{fontFamily:brand.monoFont,fontSize:Math.max(16,width*0.02),letterSpacing:"0.12em",textTransform:"uppercase",marginBottom:Math.max(15,height*0.018)}}>{active.kicker}</div> : null;
+      if (layout === "detail") return <AbsoluteFill style={{background:grammar==="kinetic"?brand.accent:brand.ground,color:brand.ink,overflow:"hidden"}}>
+        <div style={{position:"absolute",left:width*0.06,top:height*0.04,width:width*0.88,height:height*0.59,transform:`scale(${0.9+enter*0.1})`}}>{visual}</div>
+        <div style={{position:"absolute",left:0,right:0,bottom:0,minHeight:height*0.35,padding:`${height*0.025}px ${xPad}px`,background:brand.ground,borderTop:`${Math.max(5,height*0.005)}px solid ${brand.accent}`,opacity:exit}}>{label}{copy}{support}</div>
+      </AbsoluteFill>;
+      if (grammar === "editorial") return <AbsoluteFill style={{background:brand.ground,color:brand.ink,overflow:"hidden"}}>
+        <div style={{position:"absolute",inset:0,background:`linear-gradient(${sceneIndex%2?112:24}deg, transparent 65%, ${brand.accent}24)`,opacity:exit}}/>
+        <div style={{position:"absolute",left:xPad,top:yPad,width:width*0.22,height:Math.max(5,height*0.005),background:brand.accent}}/>
+        <div style={{position:"absolute",left:layout==="side"?width*0.53:xPad,top:layout==="poster"?height*0.24:layout==="side"?height*0.31:height*0.52,width:layout==="side"?width*0.39:width*0.82,opacity:exit}}>{label}{copy}{support}</div>
+        <div style={{position:"absolute",left:layout==="side"?xPad:layout==="poster"?width*0.53:width*0.22,top:layout==="poster"?height*0.57:height*0.14,width:layout==="side"?width*0.43:layout==="poster"?width*0.34:width*0.6,height:layout==="poster"?height*0.3:height*0.34}}>{visual}</div>
+        <div style={{position:"absolute",right:xPad,bottom:yPad,fontFamily:brand.monoFont,fontSize:Math.max(15,width*0.018),color:brand.muted}}>{String(sceneIndex+1).padStart(2,"0")}</div>
+      </AbsoluteFill>;
+      if (grammar === "kinetic") return <AbsoluteFill style={{background:sceneIndex%2?brand.ground:brand.accent,color:brand.ink,overflow:"hidden"}}>
+        <div style={{position:"absolute",left:-width*0.18,top:height*0.1,width:width*1.36,height:height*0.3,background:sceneIndex%2?brand.accent:brand.ground,transform:`rotate(${-13+enter*3}deg) translateX(${(1-enter)*width*0.35}px)`}}/>
+        <div style={{position:"absolute",left:xPad,top:layout==="poster"?height*0.17:height*0.46,width:width*0.86,opacity:exit}}>{label}{copy}{support}</div>
+        <div style={{position:"absolute",left:layout==="side"?width*0.52:width*0.22,top:layout==="poster"?height*0.58:height*0.11,width:layout==="side"?width*0.43:width*0.62,height:height*0.3,transform:`rotate(${Math.sin(local/18)*3}deg)`}}>{visual}</div>
+        <div style={{position:"absolute",bottom:0,left:0,width:`${Math.max(0,Math.min(100,local/length*100))}%`,height:Math.max(8,height*0.008),background:brand.ink}}/>
+      </AbsoluteFill>;
+      if (grammar === "illustrated") return <AbsoluteFill style={{background:brand.ground,color:brand.ink,overflow:"hidden"}}>
+        <div style={{position:"absolute",left:width*0.05,top:height*0.08,width:width*0.9,height:portrait?height*0.48:height*0.8,borderRadius:"48% 52% 42% 58%",background:brand.accent,opacity:0.17,transform:`rotate(${sceneIndex%2?12:-12}deg) scale(${0.9+enter*0.1})`}}/>
+        <div style={{position:"absolute",left:layout==="side"?width*0.48:width*0.13,top:layout==="poster"?height*0.1:height*0.12,width:layout==="side"?width*0.48:width*0.74,height:layout==="side"?height*0.68:height*0.48}}>{visual}</div>
+        <div style={{position:"absolute",left:xPad,top:layout==="side"?height*0.33:height*0.65,width:layout==="side"?width*0.42:width*0.84,opacity:exit}}>{label}{copy}{support}</div>
+      </AbsoluteFill>;
+      return <AbsoluteFill style={{background:brand.ground,color:brand.ink,overflow:"hidden"}}>
+        <div style={{position:"absolute",inset:0,background:`radial-gradient(circle at ${sceneIndex%2?"30% 25%":"70% 35%"}, ${brand.accent}33, transparent 63%)`}}/>
+        <div style={{position:"absolute",left:layout==="side"?xPad:width*0.08,top:layout==="poster"?height*0.35:height*0.09,width:layout==="side"?width*0.43:width*0.84,height:layout==="poster"?height*0.58:height*0.58,borderRadius:Math.max(12,width*0.024),background:brand.line,boxShadow:`0 ${height*0.025}px ${width*0.08}px ${brand.ink}22`,overflow:"hidden",transform:`scale(${0.94+enter*0.06})`}}>{visual}</div>
+        <div style={{position:"absolute",left:layout==="side"?width*0.55:xPad,top:layout==="side"?height*0.29:layout==="poster"?height*0.1:height*0.73,width:layout==="side"?width*0.4:width*0.85,opacity:exit}}>{label}{copy}{support}</div>
+      </AbsoluteFill>;
+    }
     return <AbsoluteFill style={{background:brand.ground,overflow:"hidden",color:brand.ink}}>
       <div style={{position:"absolute",width:width*0.56,height:width*0.56,borderRadius:"50%",background:brand.accent,opacity:0.075,filter:`blur(${Math.round(width*0.08)}px)`,left:-width*0.18+Math.sin(frame/70)*width*0.04,top:height*0.08}}/>
       <div style={{position:"absolute",inset:0,opacity:0.35,backgroundImage:`linear-gradient(${brand.line} 1px, transparent 1px),linear-gradient(90deg, ${brand.line} 1px, transparent 1px)`,backgroundSize:`${Math.round(width/12)}px ${Math.round(width/12)}px`,maskImage:"linear-gradient(to bottom, transparent, black 30%, transparent)"}}/>

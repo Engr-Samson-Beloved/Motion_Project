@@ -26,6 +26,8 @@ export type SavedComposition = {
   parentId?: string | null;
   version?: number;
   changeSummary?: string;
+  /** Only scene structure; contains no brand copy or customer assets. */
+  visualFingerprint?: string;
   createdAt: number;
   updatedAt: number;
 };
@@ -50,6 +52,7 @@ export type WorkingSession = {
   name: string;
   currentId: string | null;
   sampleChosen: boolean;
+  conceptChoice?: {request:string;options:import("./concept").CreativeConcept[]}|null;
   updatedAt: number;
 };
 

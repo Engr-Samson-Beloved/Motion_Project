@@ -691,6 +691,13 @@ code {
 .chat-message.user { background:#245e42;color:#fff;align-self:flex-end;border-bottom-right-radius:3px; }
 .chat-compose { display:flex;flex-direction:column;gap:8px; }
 .chat-compose textarea { width:100%;background:var(--ground);color:var(--white);border:1px solid var(--line-2);border-radius:10px;padding:12px;font:inherit;font-size:13px;resize:vertical; }
+.prompt-box { position:relative; }
+.prompt-box textarea { padding-bottom:43px; }
+.studio .prompt-refine { position:absolute;right:7px;bottom:8px;padding:5px 9px;font-size:11px;border-radius:7px;color:var(--green-lift);background:var(--surface-2); }
+.prompt-review { padding:12px;border:1px solid var(--green);border-radius:9px;background:var(--surface-2);font-size:12px; }
+.prompt-review p { white-space:pre-wrap;line-height:1.5;color:var(--white); }
+.prompt-review>div { display:flex;gap:7px; }
+.prompt-review button { flex:1; }
 .chat-compose button { align-self:stretch; }
 .chat-uploads { display:grid;grid-template-columns:1fr 1fr;gap:7px; }
 .chat-uploads .file-button { min-height:34px;font-size:12px; }
@@ -1133,6 +1140,17 @@ code {
 .brand-editor > .field { margin:10px 12px; }
 .brand-editor > button { margin:4px 12px 0; }
 .brand-logo-button { border-color:color-mix(in srgb, var(--green) 65%, var(--line-2)) !important; }
+.logo-review { display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;padding:12px;border:1px solid var(--line);background:var(--surface); }
+.logo-review-preview { min-height:90px;display:grid;place-items:center;background:repeating-conic-gradient(#dadada 0% 25%,#fff 0% 50%) 50%/16px 16px;border-radius:6px; }
+.logo-review-preview img { max-width:78px;max-height:78px;object-fit:contain; }
+.logo-review strong { font-size:13px; }
+.logo-review p { font-size:11px;line-height:1.4;color:var(--muted);margin:5px 0 9px; }
+.logo-review button { font-size:11px; }
+.logo-colour-options { margin-top:10px; }
+.logo-colour-options span { font-size:11px;color:var(--muted); }
+.logo-colour-options>div { display:flex;gap:6px;margin-top:5px; }
+.studio .logo-colour-options button { width:27px;height:27px;padding:0;border:2px solid var(--surface);border-radius:50%; }
+.studio .logo-colour-options button.selected { outline:2px solid var(--white); }
 .brand-essentials { display:flex; flex-direction:column; gap:9px; margin:10px 12px 14px; padding:12px; border:1px solid var(--line); background:var(--surface-2); }
 .brand-essentials::before { content:"Four brand essentials"; color:var(--green-lift); font-family:var(--mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase; }
 .brand-essentials .field textarea, .brand-essentials .field input { width:100%; box-sizing:border-box; }
@@ -1175,3 +1193,17 @@ code {
     animation: none !important;
   }
 }
+.concept-choice{padding:24px;border:1px solid var(--line,#d8d8d8);border-radius:20px;background:var(--surface,#fff);margin:20px 0}
+.concept-choice h3{margin:8px 0 4px;font-size:1.45rem}
+.concept-choice>p{margin:0 0 20px;opacity:.72}
+.concept-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.concept-card{min-width:0;border:1px solid #d9d9d9;border-radius:17px;overflow:hidden;background:#fff;color:#171717}
+.concept-preview{height:185px;position:relative;overflow:hidden;padding:20px;background:#191a24;color:#fff;display:flex;flex-direction:column;justify-content:space-between}
+.concept-preview span{text-transform:uppercase;letter-spacing:.2em;font-size:.65rem;opacity:.7}
+.concept-preview strong{font-size:clamp(1.25rem,3vw,2.3rem);line-height:.95;max-width:78%;z-index:1}
+.concept-preview i{position:absolute;right:-10%;top:-35%;width:60%;aspect-ratio:1;background:#e4b070;border-radius:50%;transform:rotate(25deg)}
+.concept-kinetic .concept-preview{background:#f4a71a;color:#121212}.concept-kinetic .concept-preview i{border-radius:0;background:#111;transform:rotate(-18deg);right:-15%;top:30%;height:45%;width:80%}
+.concept-illustrated .concept-preview{background:#e8ebe1;color:#243f3f}.concept-illustrated .concept-preview i{background:#86bfa3;border-radius:45% 55% 65% 35%;top:3%;right:3%}
+.concept-showcase .concept-preview{background:#e7dcd0;color:#28221e}.concept-showcase .concept-preview i{background:#c17b62;border-radius:22%;top:-5%;right:8%;width:45%;box-shadow:18px 20px 0 #3e5052}
+.concept-description{padding:18px;display:flex;flex-direction:column;gap:10px}.concept-description p{margin:0}.concept-description small{opacity:.7;line-height:1.4}.concept-description button{align-self:flex-start;margin-top:6px}
+@media(max-width:700px){.concept-grid{grid-template-columns:1fr}}

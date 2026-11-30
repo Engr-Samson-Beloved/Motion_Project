@@ -1,6 +1,7 @@
 # Conversational motion design product plan
 
 Focused follow-up: [creative intelligence and optional audio milestones](CREATIVE_INTELLIGENCE_PLAN.md).
+Visual variety and cinematic quality: [creative generation redesign](CREATIVE_GENERATION_REDESIGN.md).
 Cross-customer learning: [feedback and model-training plan](FEEDBACK_TRAINING_PLAN.md).
 
 Status: Product direction agreed; implementation milestones proposed. Updated 29 November 2026.

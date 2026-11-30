@@ -1,0 +1,47 @@
+import type {BrandProfile} from "./brand";
+import type {FilmGrammar,MotionPlan} from "./plan";
+
+export type CreativeConcept = {
+  id: string;
+  name: string;
+  idea: string;
+  opening: string;
+  sceneArc: string;
+  textTreatment: string;
+  grammar: FilmGrammar;
+};
+
+const grammars: FilmGrammar[] = ["editorial", "kinetic", "illustrated", "showcase"];
+const short = (value: unknown, max: number, label: string) => {
+  if (typeof value !== "string" || !value.trim() || value.length > max) throw new Error(`Invalid ${label} in creative directions.`);
+  return value.trim();
+};
+
+export const parseCreativeConcepts = (raw: string): CreativeConcept[] => {
+  let value: unknown;
+  try { value = JSON.parse(raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "")); }
+  catch { throw new Error("The creative directions could not be read. Try again."); }
+  if (!value || typeof value !== "object") throw new Error("The creative directions are incomplete.");
+  const items = (value as {concepts?: unknown}).concepts;
+  if (!Array.isArray(items) || items.length !== 2) throw new Error("The AI needs to suggest two creative directions.");
+  const result = items.map((item, index): CreativeConcept => {
+    if (!item || typeof item !== "object") throw new Error("A creative direction is incomplete.");
+    const concept = item as Record<string, unknown>;
+    if (!grammars.includes(concept.grammar as FilmGrammar)) throw new Error("A creative direction has an unknown visual style.");
+    return {id:`concept-${index+1}`,name:short(concept.name,50,"name"),idea:short(concept.idea,180,"idea"),opening:short(concept.opening,140,"opening"),sceneArc:short(concept.sceneArc,200,"story arc"),textTreatment:short(concept.textTreatment,120,"text treatment"),grammar:concept.grammar as FilmGrammar};
+  });
+  if (result[0].grammar === result[1].grammar) throw new Error("The two directions need different visual structures. Try again.");
+  return result;
+};
+
+export const conceptSystemPrompt = `You are a motion design creative director. Return only JSON, no markdown. Schema: {"concepts":[{"name":"short human-readable name","idea":"one sentence visual thesis","opening":"specific first visual action","sceneArc":"specific beginning, turn and ending","textTreatment":"how words move and appear","grammar":"editorial|kinetic|illustrated|showcase"},{"name":"...","idea":"...","opening":"...","sceneArc":"...","textTreatment":"...","grammar":"..."}]}. Return exactly two materially different concepts with different grammar values, different opening actions and scene arcs. Editorial means cinematic restraint and negative space; kinetic means fast graphic action for explicitly energetic brands only; illustrated means original symbolic storytelling when no product photo exists; showcase means real uploaded images are the hero. Do not suggest kinetic if the customer asks for calm or trustworthy. Do not suggest showcase without a product image. Preserve supplied brand facts and direction. Do not invent a product claim, actual logo, photo, contact detail or destination. The directions should fit the business rather than looking like a generic ad template.`;
+
+export const conceptPrompt = (request:string,brand:BrandProfile,assets:string[],feel:string,recentStructures:string[]=[]) =>
+  `Customer brief: ${request}\nBrand: ${brand.name}. Offer: ${brand.description||"not specified"}. Audience: ${brand.audience||"not specified"}. Personality: ${brand.personality||"not specified"}. Selected feel: ${feel}. Uploaded product images: ${assets.length?assets.join(", "):"none"}. Suggest two distinct concepts for this brand. If the brief is calm or trustworthy, choose restrained styles. If no photos exist, use symbolic illustration, type or geometric forms.${recentStructures.length?` Recent non-identifying visual structures on this device: ${recentStructures.join(", ")}. Avoid repeating those structures when the brief allows it.`:""}`;
+
+/** Non-identifying structure for later similarity checks; contains no customer copy. */
+export const structuralFingerprint = (concept:CreativeConcept, layouts:string[], motions:string[]) =>
+  [concept.grammar,...layouts,...motions].join("|");
+
+export const planFingerprint = (plan:MotionPlan) =>
+  [plan.grammar||"legacy",...plan.scenes.map((scene)=>`${scene.layout||"legacy"}:${scene.kind}:${scene.motion}`)].join("|");
