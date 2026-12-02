@@ -1287,3 +1287,5 @@ code {
 .sample-card:hover .sample-start { background:#213d2b; border-color:#7ca48b; }
 @media(max-width:1000px){.sample-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}}
 @media(max-width:560px){.sample-grid{grid-template-columns:1fr;gap:30px}.sample-visual{max-width:360px;margin-inline:auto}.sample-info{max-width:360px;margin-inline:auto}.sample-card{padding:0}.sample-info h3{font-size:20px}}
+
+.prompt-tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:14px;text-align:left}.prompt-tools button{border:1px solid var(--line-2);border-radius:9px;background:var(--surface);color:var(--ink,#f5f7f5);padding:10px 14px;cursor:pointer}.prompt-tools button:disabled{opacity:.45;cursor:default}.prompt-tools [role="status"]{flex-basis:100%;font-size:13px;color:#a9b4ad}.sample-idea-foot button:disabled{opacity:.45;cursor:default}

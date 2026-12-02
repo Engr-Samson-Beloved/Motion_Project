@@ -1,3 +1,4 @@
+import {sceneBriefSystem,sampleSceneBrief} from "./lib/prompt-refinement";
 import {
   Suspense,
   lazy,
@@ -231,10 +232,26 @@ const SampleCard:FC<{sample:VideoSample;onSelect:(id:string)=>void}>=({sample,on
 
 const SampleLibrary: FC<{onSelect:(id:string)=>void;onStart:(idea?:string)=>void;onShowcase:()=>void;onOpenFilm:(id:string)=>void;onProjects:()=>void}> = ({onSelect,onStart,onShowcase,onOpenFilm,onProjects}) => {
   const [idea,setIdea]=useState("");
+  const [refining,setRefining]=useState(false),[refineError,setRefineError]=useState(""),[previousIdea,setPreviousIdea]=useState<string|null>(null);
+  const refineController=useRef<AbortController|null>(null);
+  useEffect(()=>()=>refineController.current?.abort(),[]);
+  const refineScenes=async()=>{
+    if(!idea.trim()||refining)return;
+    const original=idea;const controller=new AbortController();refineController.current=controller;
+    setRefining(true);setRefineError("");
+    const timeout=window.setTimeout(()=>controller.abort(),95000);
+    try{
+      const {generateComposition}=await import("./lib/providers");
+      const result=await generateComposition({credentials:{provider:"hosted",apiKey:"",model:"",baseUrl:"",effort:"good"},system:sceneBriefSystem,prompt:`Refine this customer brief into editable scenes:\n${original}`,task:"refinement",maxTokens:1800,signal:controller.signal});
+      if(!result.trim())throw new Error("Empty refinement");
+      if(!controller.signal.aborted){setPreviousIdea(original);setIdea(result.trim());}
+    }catch{if(!controller.signal.aborted)setRefineError("Scene refinement is unavailable. Your original brief is safe; you can edit it or start creating.");else setRefineError("Refinement stopped. Your original brief is unchanged.");}
+    finally{window.clearTimeout(timeout);setRefining(false);}
+  };
   return <div className="sample-library">
     <header className="sample-hero">
       <div className="sample-topline"><a href="/" className="sample-wordmark" aria-label="Motion Project home">M<span aria-hidden="true">●</span></a><nav aria-label="Explore"><a href="#templates">Templates</a><a href="#how-it-works">How it works</a><button type="button" onClick={onProjects}>My projects</button></nav></div>
-      <div className="sample-hero-main"><span className="sample-eyebrow">Motion Project · A video maker for your brand</span><h1>What should your video say?</h1><p>Describe your business in a few words. We’ll shape the story, look, and motion with you.</p><form className="sample-idea" onSubmit={(event)=>{event.preventDefault();onStart(idea.trim());}}><label className="sr-only" htmlFor="landing-idea">Describe your video idea</label><textarea id="landing-idea" value={idea} onChange={(event)=>setIdea(event.target.value)} placeholder="Describe your brand and the video you want to make…" rows={4}/><div className="sample-idea-foot"><span>Your words are enough to begin.</span><button type="submit" aria-label="Start creating a video" title="Start creating">↗</button></div></form><span className="sample-hero-bridge">Or choose a starting point below ↓</span></div>
+      <div className="sample-hero-main"><span className="sample-eyebrow">Motion Project · A video maker for your brand</span><h1>What should your video say?</h1><p>Describe your product, audience and desired feel. Add your own scenes, or let us help shape them.</p><form className="sample-idea" onSubmit={(event)=>{event.preventDefault();onStart(idea.trim());}}><label className="sr-only" htmlFor="landing-idea">Describe your video idea</label><textarea id="landing-idea" value={idea} onChange={(event)=>setIdea(event.target.value)} placeholder="What do you sell, who is it for, and how should it feel? Add duration, format and any scene ideas…" rows={4} disabled={refining} aria-describedby="landing-prompt-help"/><div className="sample-idea-foot"><span id="landing-prompt-help">A product description is enough. Scenes give you more control.</span><button disabled={refining} type="submit" aria-label="Start creating a video" title="Start creating">↗</button></div></form><div className="prompt-tools"><button type="button" disabled={!idea.trim()||refining} onClick={()=>void refineScenes()}>{refining?"Shaping scenes…":"Refine into scenes"}</button>{refining?<button type="button" onClick={()=>refineController.current?.abort()}>Cancel</button>:<button type="button" onClick={()=>{setPreviousIdea(idea);setIdea(sampleSceneBrief);setRefineError("");}}>Try an example</button>}{previousIdea!==null&&!refining&&<button type="button" onClick={()=>{setIdea(previousIdea);setPreviousIdea(null);}}>Undo</button>}<span role="status" aria-live="polite">{refining?"Writing an editable scene brief. Review it before starting.":refineError}</span></div><span className="sample-hero-bridge">Or choose a starting point below ↓</span></div>
     </header>
     <main>
       <section id="templates" className="sample-browse" aria-label="Video templates"><div className="sample-browse-head"><div><span className="sample-eyebrow">Explore the library</span><h2>Start with a video</h2></div><p>Pick a look. Make it yours.</p></div><div className="sample-grid">{VIDEO_SAMPLES.map((sample)=><SampleCard key={sample.id} sample={sample} onSelect={onSelect}/>)}</div></section>
