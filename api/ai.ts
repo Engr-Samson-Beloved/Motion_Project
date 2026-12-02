@@ -71,7 +71,7 @@ const rateLimited = (req: IncomingMessage) => {
 
 export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = process.env.OPENROUTER_API_KEY, geminiKey = process.env.GEMINI_API_KEY, freeModelKey = process.env.FREEMODEL_ACTIVE_API_KEY || process.env.FREEMODEL_API_KEY, configuredProvider = process.env.INCLUDED_AI_PROVIDER) => {
   const preferred = configuredProvider === "freemodel" || configuredProvider === "gemini" || configuredProvider === "openrouter" ? configuredProvider : undefined;
-  const provider: IncludedProvider | null = preferred === "freemodel" && freeModelKey ? "freemodel" : preferred === "gemini" && geminiKey ? "gemini" : preferred === "openrouter" && key ? "openrouter" : geminiKey ? "gemini" : freeModelKey ? "freemodel" : key ? "openrouter" : null;
+  let provider: IncludedProvider | null = preferred === "freemodel" && freeModelKey ? "freemodel" : preferred === "gemini" && geminiKey ? "gemini" : preferred === "openrouter" && key ? "openrouter" : geminiKey ? "gemini" : freeModelKey ? "freemodel" : key ? "openrouter" : null;
   if (req.method === "GET") {
     res.statusCode = 200;
     res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -100,11 +100,17 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
     : MAX_OUTPUT_TOKENS;
   const controller = new AbortController();
   res.on("close", () => controller.abort());
+  let geminiAttempted = false;
   const runGemini = async (fallback = false) => {
+      geminiAttempted = true;
       const model = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
-      const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      let upstream!: Response;
+      let result!: { error?: { message?: string }; candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[]; usageMetadata?: GeminiUsage };
+      for(let attempt=0;attempt<2;attempt++){
+      try {
+      upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
         method: "POST",
-        signal: fallback ? AbortSignal.any([controller.signal,AbortSignal.timeout(45000)]) : controller.signal,
+        signal: AbortSignal.any([controller.signal,AbortSignal.timeout(45000)]),
         headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey! },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: body.system }] },
@@ -115,7 +121,18 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
           generationConfig: { maxOutputTokens: maxTokens, ...(["planning","concept","asset-review","visual-review"].includes(String(body.task)) ? {responseMimeType:"application/json"} : {}) },
         }),
       });
-      const result = await upstream.json() as { error?: { message?: string }; candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[]; usageMetadata?: GeminiUsage };
+      result = await upstream.json() as typeof result;
+      if(upstream.ok || ![429,500,502,503,504].includes(upstream.status))break;
+      }catch(error){
+        if(controller.signal.aborted)return;
+        if(!fallback && freeModelKey)return false;
+        if(attempt===1)throw error;
+      }
+      if(controller.signal.aborted)return;
+      // A separate configured provider is preferable to retrying a busy model.
+      if(!fallback && freeModelKey)return false;
+      }
+      if(!upstream?.ok && !fallback && freeModelKey && [429,500,502,503,504].includes(upstream?.status))return false;
       if (!upstream.ok) return reply(res, upstream.status, result.error?.message || "Gemini could not create the video.");
       const usage = result.usageMetadata;
       // Provider-reported counts are authoritative. Keep prompts, assets and keys
@@ -144,6 +161,13 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
       return;
   };
   try {
+    if(provider === "gemini"){
+      const completed=await runGemini();
+      if(completed!==false)return;
+      if(controller.signal.aborted)return;
+      provider="freemodel";
+      res.setHeader("X-AI-Fallback","freemodel");
+    }
     if (provider === "freemodel") {
       const task = typeof body.task === "string" ? body.task : "";
       const effort = body.effort === "best" ? "best" : body.effort === "better" ? "better" : "good";
@@ -183,7 +207,7 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
         }
       }
       if (!upstream || !result || !upstream.ok) {
-        if(effort==="good" && geminiKey && !controller.signal.aborted && (!upstream || [429,502,503,504].includes(upstream.status))){
+        if(effort==="good" && geminiKey && !geminiAttempted && !controller.signal.aborted && (!upstream || [429,502,503,504].includes(upstream.status))){
           res.setHeader("X-AI-Fallback","gemini");
           return await runGemini(true);
         }
@@ -201,7 +225,6 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
       res.end("data: [DONE]\n\n");
       return;
     }
-    if (provider === "gemini") return await runGemini();
     const upstream = await fetch(UPSTREAM, {
       method: "POST",
       signal: controller.signal,
