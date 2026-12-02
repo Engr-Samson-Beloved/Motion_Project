@@ -103,10 +103,14 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
   let geminiAttempted = false;
   const runGemini = async (fallback = false) => {
       geminiAttempted = true;
-      const model = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
+      const primaryModel = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
+      const capacityModel = process.env.GEMINI_FALLBACK_MODEL || "gemini-3.1-flash-lite";
+      let model = primaryModel;
       let upstream!: Response;
       let result!: { error?: { message?: string }; candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[]; usageMetadata?: GeminiUsage };
       for(let attempt=0;attempt<2;attempt++){
+      model=attempt===0?primaryModel:capacityModel;
+      if(attempt>0)res.setHeader("X-AI-Fallback-Model",model);
       try {
       upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
         method: "POST",
@@ -197,17 +201,17 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
             }),
           });
           result = await upstream.json() as typeof result;
-          if (upstream.ok || ![429, 502, 503].includes(upstream.status)) break;
+          if (upstream.ok || ![429, 500, 502, 503, 504].includes(upstream.status)) break;
         } catch (error) {
           transportError = error instanceof Error ? error.message : "The included AI could not be reached.";
           upstream = undefined;
           result = undefined;
           if(controller.signal.aborted)return;
-          if(effort === "good" && geminiKey)break;
+          if(effort === "good" && geminiKey && !geminiAttempted)break;
         }
       }
       if (!upstream || !result || !upstream.ok) {
-        if(effort==="good" && geminiKey && !geminiAttempted && !controller.signal.aborted && (!upstream || [429,502,503,504].includes(upstream.status))){
+        if(effort==="good" && geminiKey && !geminiAttempted && !controller.signal.aborted && (!upstream || [429,500,502,503,504].includes(upstream.status))){
           res.setHeader("X-AI-Fallback","gemini");
           return await runGemini(true);
         }
