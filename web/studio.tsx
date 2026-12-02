@@ -38,6 +38,8 @@ import {
   newId,
   saveComposition,
   saveWorkingSession,
+  loadGenerationCheckpoint,
+  saveGenerationCheckpoint,
   slugify,
   type SavedComposition,
   type WorkingSession,
@@ -291,7 +293,18 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
   const [streamed, setStreamed] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [usageRecords,setUsageRecords]=useState<AiUsage[]>([]);
-  const generateWithUsage=useCallback((options:GenerateOptions)=>generateComposition({...options,onUsage:(usage)=>{setUsageRecords((prior)=>[...prior,usage]);options.onUsage?.(usage);}}),[]);
+  const generateWithUsage=useCallback(async(options:GenerateOptions)=>{
+    if(options.signal?.aborted)throw new DOMException("Cancelled","AbortError");
+    const identity=JSON.stringify({version:1,task:options.task,system:options.system,prompt:options.prompt,images:options.images,maxTokens:options.maxTokens,provider:options.credentials.provider,model:options.credentials.model,baseUrl:options.credentials.baseUrl,effort:options.credentials.effort});
+    const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(identity));
+    const key=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+    const completed=await loadGenerationCheckpoint(key);
+    if(options.signal?.aborted)throw new DOMException("Cancelled","AbortError");
+    if(completed!==null){setSaveNotice("Resumed a completed AI stage on this device without another AI request.");return completed;}
+    const output=await generateComposition({...options,onUsage:(usage)=>{setUsageRecords((prior)=>[...prior,usage]);options.onUsage?.(usage);}});
+    if(output.trim()&&!options.signal?.aborted){const saved=await saveGenerationCheckpoint(key,output);if(!saved)setSaveNotice("This stage completed, but browser storage is unavailable; retry recovery cannot be guaranteed.");}
+    return output;
+  },[]);
   const [tab, setTab] = useState<"preview" | "source">("preview");
   const [timelineOpen,setTimelineOpen]=useState(false);
   const [changedSceneIds,setChangedSceneIds]=useState<string[]>([]);
@@ -593,7 +606,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
       setBusy("generating");
       setCreationStage("preparing");
       setStreamed("");
-      void saveWorkingSession({id:"current",route:window.location.search,source,sourcePrompt,plan,authoringMode,prompt:userPrompt,messages,assets,brand,direction,name,currentId,sampleChosen,updatedAt:Date.now()});
+      void saveWorkingSession({id:"current",route:window.location.search,source,sourcePrompt,plan,authoringMode,prompt:userPrompt,messages,assets,brand,direction,name,currentId,sampleChosen,conceptChoice,updatedAt:Date.now()});
       if(authoringMode==="code")setTab("source");
 
       const controller = new AbortController();
@@ -658,6 +671,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
           const result = await loadSandbox(nextSource, brand, direction, assetsByName);
           if (!result.ok) throw new Error(`${result.stage}: ${result.message}`);
           alreadyLoaded.current = {source:nextSource,brand,direction,assets:assetsByName};
+          setConceptChoice(null);
           setPlan(nextPlan);
           setSelectedScene(0);
           setSource(nextSource);
@@ -751,10 +765,10 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
         generateAbort.current = null;
       }
     },
-    [assets, assetsByName, authoringMode, brand, credentials, currentId, direction, generateWithUsage, loadSandbox, messages, name, plan, sampleChosen, saveGeneratedDraft, source, sourcePrompt],
+    [assets, assetsByName, authoringMode, brand, conceptChoice, credentials, currentId, direction, generateWithUsage, loadSandbox, messages, name, plan, sampleChosen, saveGeneratedDraft, source, sourcePrompt],
   );
 
-  const prepareCreation = useCallback(async (request:string,mode:"create"|"edit",skipClarification=false) => {
+  const prepareCreation = useCallback(async (request:string,mode:"create"|"edit",skipClarification=false,newIdeas=false) => {
     if (mode === "edit" || sampleChosen || authoringMode === "code" || !creativeV2) {void run(request,mode);return;}
     setConceptChoice(null);
     setError(null);
@@ -765,10 +779,14 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
     try {
       const references=await Promise.all(assets.map(prepareImageReference));
       const recentStructures=saved.slice(0,12).map((draft)=>draft.visualFingerprint).filter((value):value is string=>Boolean(value));
-      const response=await generateWithUsage({credentials,task:"concept",system:conceptSystemPrompt+referenceMemoryPrompt(request)+(skipClarification?" The customer chose to proceed. Do not ask any clarification; create concepts using conservative visual defaults without inventing business facts.":""),prompt:conceptPrompt(request,brand,assets.filter((asset)=>asset.name!==brand.logoAsset).map((asset)=>asset.name),direction.name,recentStructures,assetBrief(assets,brand.logoAsset)),images:references,maxTokens:2200,signal:controller.signal});
+      const response=await generateWithUsage({credentials,task:"concept",system:conceptSystemPrompt+referenceMemoryPrompt(request)+(skipClarification?" The customer chose to proceed. Do not ask any clarification; create concepts using conservative visual defaults without inventing business facts.":""),prompt:(newIdeas?`Suggest a fresh alternative set. Variation: ${Date.now()}.\n`:"")+conceptPrompt(request,brand,assets.filter((asset)=>asset.name!==brand.logoAsset).map((asset)=>asset.name),direction.name,recentStructures,assetBrief(assets,brand.logoAsset)),images:references,maxTokens:2200,signal:controller.signal});
       const clarification=skipClarification?null:parseOptionalClarification(response);
       if(clarification){setPendingBrief({request,mode,questions:[{id:"offer",title:clarification,hint:"Optional — answer if you know, or let us make a first draft from what you have."}],index:0,answers:[]});setBriefAnswer("");setBriefFeedback("");return;}
-      const options=parseCreativeConcepts(response);
+      let options:CreativeConcept[];
+      try{options=parseCreativeConcepts(response);}catch(validationError){
+        const repaired=await generateWithUsage({credentials,task:"concept",system:conceptSystemPrompt,prompt:`Repair this creative-direction JSON without changing its business facts or creative intent. Return the required schema only. Validation issue: ${validationError instanceof Error?validationError.message:"Invalid directions"}\nCustomer brief: ${request}\nCandidate: ${response}`,maxTokens:2600,signal:controller.signal});
+        options=parseCreativeConcepts(repaired);
+      }
       setConceptChoice({request,options});
     } catch(thrown) {
       if(!controller.signal.aborted)setError(thrown instanceof Error?thrown.message:String(thrown));
@@ -1168,7 +1186,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
           <div className="chat-thread" aria-live="polite">{messages.length?messages.map((message,index)=><div key={index} className={`chat-message ${message.role}`}>{message.text}</div>):<div className="chat-message assistant">What are you making? Tell me about your business and the video you have in mind.</div>}{busy&&<div className="chat-message assistant">Working on your video…</div>}</div>
           {assetReviewRequest&&<section className="asset-review" aria-label="Review images before making your video"><span className="sample-eyebrow">Before we build your video</span><h3>How should we use these images?</h3><p>{assetReviewBusy?"Looking at your images and suggesting where they fit…":"Check these suggestions. You can change anything before the video is made."}</p>{assets.filter((asset)=>asset.name!==brand.logoAsset).map((asset)=><div className="asset-review-item" key={asset.name}><img src={asset.dataUrl} alt=""/><div><strong>{asset.name}</strong><label>What is this?<select value={asset.role||""} onChange={(event)=>setAssets((prior)=>prior.map((item)=>item.name===asset.name?{...item,role:event.target.value as AssetRole,reviewed:true}:item))}><option value="">Choose a type</option>{ASSET_ROLES.map((role)=><option key={role.id} value={role.id}>{role.label}</option>)}</select></label><label>What should we show?<input value={asset.subject||""} maxLength={120} placeholder="e.g. the checkout screen or bottle label" onChange={(event)=>setAssets((prior)=>prior.map((item)=>item.name===asset.name?{...item,subject:event.target.value,reviewed:true}:item))}/></label>{asset.useHint&&<small>Suggested scene: {asset.useHint}</small>}</div></div>)}<div className="asset-review-actions"><button type="button" className="primary" disabled={assetReviewBusy||assets.some((asset)=>asset.name!==brand.logoAsset&&!asset.role)} onClick={()=>{setAssets((prior)=>prior.map((asset)=>({...asset,reviewed:true})));setAssetReviewRequest(null);setResumeAfterAssetReview(assetReviewRequest);}}>Continue to video ideas →</button><button type="button" className="ghost" onClick={()=>setAssetReviewRequest(null)}>Back to my message</button></div>{!assetReviewBusy&&<small>Want a different crop or cleanup first? Use “Refine photo” in Reference images below, then come back here.</small>}</section>}
           {pendingBrief && <section className="brief-question" aria-label="A quick question before making your video"><span className="sample-eyebrow">Optional detail</span><h3>{pendingBrief.questions[pendingBrief.index].title}</h3><p>{pendingBrief.questions[pendingBrief.index].hint||"One short answer helps us shape your video."}</p>{pendingBrief.questions[pendingBrief.index].options?.map((option)=><button key={option} type="button" className={option===pendingBrief.questions[pendingBrief.index].recommended?"recommended":"ghost"} onClick={()=>answerBrief(option)}>{option}{option===pendingBrief.questions[pendingBrief.index].recommended?" · Recommended":""}</button>)}<div className="brief-custom"><input aria-label="Your own answer" value={briefAnswer} onChange={(event)=>setBriefAnswer(event.target.value)} onKeyDown={(event)=>{if(event.key==="Enter")answerBrief(briefAnswer);}} placeholder={pendingBrief.questions[pendingBrief.index].id==="offer"?"E.g. fresh meals delivered to offices":pendingBrief.questions[pendingBrief.index].id==="destination"?"Enter your business link or contact":"Or write your own answer"}/><button type="button" className="primary" disabled={!briefAnswer.trim()} onClick={()=>answerBrief(briefAnswer)}>Continue</button></div>{briefFeedback&&<small role="alert">{briefFeedback}</small>}<button type="button" className="primary" onClick={()=>{const brief=pendingBrief;setPendingBrief(null);setBriefAnswer("");setBriefFeedback("");void prepareCreation(brief.request,brief.mode,true);}}>Skip and make my video</button><button type="button" className="brief-cancel" onClick={()=>setPendingBrief(null)}>Go back to my message</button></section>}
-          {conceptChoice && <section className="concept-choice" aria-label="Choose a creative direction"><span className="sample-eyebrow">Your video, two directions</span><h3>Which idea feels like your brand?</h3><p>Pick one to build the video. These are different visual approaches, not just color changes.</p><div className="concept-grid">{conceptChoice.options.map((concept)=><article className={`concept-card concept-${concept.grammar}`} key={concept.id}><div className="concept-preview" aria-hidden="true"><span>{concept.grammar}</span><strong>{concept.name}</strong><i/></div><div className="concept-description"><strong>{concept.name}</strong><p>{concept.idea}</p><small>Opens with {concept.opening}. {concept.textTreatment}.</small><button type="button" className="primary" disabled={Boolean(busy)} onClick={()=>{setConceptChoice(null);void run(conceptChoice.request,"create",concept);}}>Make this video →</button></div></article>)}</div><button type="button" className="ghost" disabled={Boolean(busy)} onClick={()=>void prepareCreation(conceptChoice.request,"create")}>Show me two other ideas</button><button type="button" className="brief-cancel" onClick={()=>setConceptChoice(null)}>Back to my message</button></section>}
+          {conceptChoice && <section className="concept-choice" aria-label="Choose a creative direction"><span className="sample-eyebrow">Your video, two directions</span><h3>Which idea feels like your brand?</h3><p>Pick one to build the video. These are different visual approaches, not just color changes.</p><div className="concept-grid">{conceptChoice.options.map((concept)=><article className={`concept-card concept-${concept.grammar}`} key={concept.id}><div className="concept-preview" aria-hidden="true"><span>{concept.grammar}</span><strong>{concept.name}</strong><i/></div><div className="concept-description"><strong>{concept.name}</strong><p>{concept.idea}</p><small>Opens with {concept.opening}. {concept.textTreatment}.</small><button type="button" className="primary" disabled={Boolean(busy)} onClick={()=>{void run(conceptChoice.request,"create",concept);}}>Make this video →</button></div></article>)}</div><button type="button" className="ghost" disabled={Boolean(busy)} onClick={()=>void prepareCreation(conceptChoice.request,"create",false,true)}>Show me two other ideas</button><button type="button" className="brief-cancel" onClick={()=>setConceptChoice(null)}>Back to my message</button></section>}
           <div className="chat-compose"><div className="prompt-box"><textarea aria-label="Message the video designer" rows={3} value={prompt} placeholder={sampleChosen?"I run a skincare brand for busy women. Show our new serum and end with Shop now.":source?"Make the opening warmer, show my product longer…":"I run a business that…"} onChange={(event)=>{setPrompt(event.target.value);setProposedPrompt(null);setPromptBeforeRefine(null);}} onKeyDown={(event)=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();if(!busy&&hasKey)beginVideo(prompt);}}}/><button type="button" className="prompt-refine" disabled={!prompt.trim()||!hasKey||Boolean(busy)} onClick={()=>void refinePrompt()} title="Refine my idea with AI">{busy==="refining"?"Refining…":"✦ Refine my idea"}</button></div>{promptBeforeRefine&&!proposedPrompt&&<button type="button" className="ghost" onClick={()=>{setPrompt(promptBeforeRefine);setPromptBeforeRefine(null);}}>Undo refinement</button>}{proposedPrompt&&<div className="prompt-review"><strong>Suggested clearer brief</strong><p>{proposedPrompt}</p><div><button type="button" className="primary" onClick={()=>{setPromptBeforeRefine(prompt);setPrompt(proposedPrompt);setProposedPrompt(null);}}>Use this wording</button><button type="button" className="ghost" onClick={()=>setProposedPrompt(null)}>Keep my words</button></div></div>}<div className="chat-uploads"><label className="file-button">Add logo<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event)=>{void createBrandFromLogo(event.target.files?.[0]);event.currentTarget.value="";}}/></label><label className="file-button">Add photos or screenshots<input type="file" accept="image/png,image/jpeg,image/webp" multiple onChange={(event)=>{void addImages(event.target.files);event.currentTarget.value="";}}/></label></div>{assets.length>0&&<small>{assets.length} image{assets.length===1?"":"s"} added{brand.logoAsset?" · logo ready":""}</small>}{busy?<button type="button" className="ghost" onClick={()=>generateAbort.current?.abort()}>Stop creating</button>:<button type="button" className="primary" disabled={!prompt.trim()||!hasKey||Boolean(pendingBrief)} onClick={()=>beginVideo(prompt)}>{sampleChosen?"Make my video →":source?"Update my video →":"Make my video →"}</button>}{!hasKey&&<small>{credentials.provider==="hosted"?"Included AI is unavailable on this site. The site owner needs to configure its server key.":"Add your own provider key in the settings above."}</small>}</div>
           <details className="studio-options"><summary>More creative controls</summary>
           <details className="developer-tools"><summary>Developer tools</summary>

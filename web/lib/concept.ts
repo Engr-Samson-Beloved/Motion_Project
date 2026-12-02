@@ -14,7 +14,7 @@ export type CreativeConcept = {
 
 const grammars: FilmGrammar[] = ["editorial", "kinetic", "illustrated", "showcase"];
 const short = (value: unknown, max: number, label: string) => {
-  if (typeof value !== "string" || !value.trim() || value.length > max) throw new Error(`Invalid ${label} in creative directions.`);
+  if (typeof value !== "string" || !value.trim() || value.length > Math.max(max, 20000)) throw new Error(`Invalid ${label} in creative directions.`);
   return value.trim();
 };
 
@@ -29,9 +29,8 @@ export const parseCreativeConcepts = (raw: string): CreativeConcept[] => {
     if (!item || typeof item !== "object") throw new Error("A creative direction is incomplete.");
     const concept = item as Record<string, unknown>;
     if (!grammars.includes(concept.grammar as FilmGrammar)) throw new Error("A creative direction has an unknown visual style.");
-    return {id:`concept-${index+1}`,name:short(concept.name,50,"name"),idea:short(concept.idea,180,"idea"),opening:short(concept.opening,140,"opening"),sceneArc:short(concept.sceneArc,200,"story arc"),textTreatment:short(concept.textTreatment,120,"text treatment"),grammar:concept.grammar as FilmGrammar};
+    return {id:`concept-${index+1}`,name:short(concept.name,50,"name"),idea:short(concept.idea,180,"idea"),opening:short(concept.opening ?? concept.sceneArc ?? concept.idea,140,"opening"),sceneArc:short(concept.sceneArc,200,"story arc"),textTreatment:short(concept.textTreatment,120,"text treatment"),grammar:concept.grammar as FilmGrammar};
   });
-  if (result[0].grammar === result[1].grammar) throw new Error("The two directions need different visual structures. Try again.");
   return result;
 };
 

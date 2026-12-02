@@ -42,3 +42,7 @@ assert.equal(parseOptionalClarification('{}'),null);
 assert.equal(parseOptionalClarification(JSON.stringify({clarification:{question:'What colour?',reason:'missing-palette',confidence:1}})),null);
 assert.equal(parseOptionalClarification(JSON.stringify({clarification:{question:'What do you offer?',reason:'missing-subject',confidence:.6}})),null);
 assert.equal(parseOptionalClarification(JSON.stringify({clarification:{question:'What do you offer?',reason:'missing-subject',confidence:.95}})),'What do you offer?');
+const {parseCreativeConcepts}=require('../web/lib/concept.ts');
+const directionFixture={name:'Morning',idea:'A cup becomes a sunrise',opening:'A detailed opening action '.repeat(15),sceneArc:'Cup, steam, brand',textTreatment:'Masked editorial words',grammar:'editorial'};
+assert.equal(parseCreativeConcepts(JSON.stringify({concepts:[directionFixture,{...directionFixture,name:'Ritual',grammar:'illustrated'}]}))[0].opening,directionFixture.opening.trim());
+assert.equal(parseCreativeConcepts(JSON.stringify({concepts:[{...directionFixture,opening:undefined},{...directionFixture,grammar:'illustrated'}]}))[0].opening,directionFixture.sceneArc);

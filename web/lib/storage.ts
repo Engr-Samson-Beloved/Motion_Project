@@ -178,3 +178,13 @@ export const downloadBlob = (blob: Blob, filename: string) => {
   // Revoking immediately can cancel the download in some browsers.
   window.setTimeout(() => URL.revokeObjectURL(url), 10000);
 };
+
+// Completed stage responses live beside the working session, only on this device.
+export const loadGenerationCheckpoint=async(id:string):Promise<string|null>=>{
+ const row=await withStore<{output:string;updatedAt:number}|null>("readonly",store=>store.get(`generation:${id}`),null,WORKING_STORE);
+ return row&&Date.now()-row.updatedAt<7*86400000?row.output:null;
+};
+export const saveGenerationCheckpoint=async(id:string,output:string)=>{
+ const db=await openDatabase();if(!db)return false;
+ return new Promise<boolean>(resolve=>{try{const tx=db.transaction(WORKING_STORE,"readwrite");tx.oncomplete=()=>resolve(true);tx.onerror=()=>resolve(false);tx.onabort=()=>resolve(false);const store=tx.objectStore(WORKING_STORE);store.put({id:`generation:${id}`,output,updatedAt:Date.now()});const scan=store.openCursor();scan.onsuccess=()=>{const c=scan.result;if(!c)return;if(String(c.key).startsWith("generation:")&&c.value.updatedAt<Date.now()-7*86400000)c.delete();c.continue();};}catch{resolve(false);}});
+};
