@@ -110,27 +110,34 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
       let model = primary;
       let upstream: Response | undefined;
       let result: { error?: { message?: string }; choices?: { message?: { content?: string }; finish_reason?: string }[]; usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number; completion_tokens_details?: { reasoning_tokens?: number } } } | undefined;
+      let transportError = "";
       for (const candidate of [primary, ...fallbacks]) {
         model = candidate;
-        upstream = await fetch(FREEMODEL_UPSTREAM, {
-          method: "POST",
-          signal: controller.signal,
-          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${freeModelKey}` },
-          body: JSON.stringify({
-            model,
-            max_tokens: maxTokens,
-            stream: false,
-            ...(structured ? { response_format: { type: "json_object" } } : {}),
-            messages: [
-              { role: "system", content: body.system },
-              { role: "user", content: images.length ? [{ type: "text", text: body.prompt }, ...images] : body.prompt },
-            ],
-          }),
-        });
-        result = await upstream.json() as typeof result;
-        if (upstream.ok || ![429, 502, 503].includes(upstream.status)) break;
+        try {
+          upstream = await fetch(FREEMODEL_UPSTREAM, {
+            method: "POST",
+            signal: controller.signal,
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${freeModelKey}` },
+            body: JSON.stringify({
+              model,
+              max_tokens: maxTokens,
+              stream: false,
+              ...(structured ? { response_format: { type: "json_object" } } : {}),
+              messages: [
+                { role: "system", content: body.system },
+                { role: "user", content: images.length ? [{ type: "text", text: body.prompt }, ...images] : body.prompt },
+              ],
+            }),
+          });
+          result = await upstream.json() as typeof result;
+          if (upstream.ok || ![429, 502, 503].includes(upstream.status)) break;
+        } catch (error) {
+          transportError = error instanceof Error ? error.message : "The included AI could not be reached.";
+          upstream = undefined;
+          result = undefined;
+        }
       }
-      if (!upstream || !result || !upstream.ok) return reply(res, upstream?.status || 502, result?.error?.message || "FreeModel could not create the video.");
+      if (!upstream || !result || !upstream.ok) return reply(res, upstream?.status || 503, result?.error?.message || transportError || "Included AI is temporarily unavailable. Try again in a moment.");
       const output = result.choices?.[0]?.message?.content || "";
       if (!output.trim()) return reply(res, 502, "FreeModel returned no design. Try a shorter request.");
       const usage = result.usage;

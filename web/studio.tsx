@@ -626,7 +626,27 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
             signal: controller.signal,
             onToken: (chunk) => setStreamed((prior) => prior + chunk),
           });
-          const rawPlan = parseMotionPlan(response, assets.map((asset) => asset.name));
+          let rawPlan: MotionPlan;
+          try {
+            rawPlan = parseMotionPlan(response, assets.map((asset) => asset.name));
+          } catch (validationError) {
+            // Some otherwise useful providers occasionally return a near-valid
+            // storyboard. Repair it once against the same strict contract rather
+            // than making the customer start the request again.
+            setCreationStage("designing");
+            setStreamed("");
+            const repair = await generateWithUsage({
+              credentials,
+              task: "planning",
+              system: planSystemPrompt,
+              prompt: `Repair the candidate scene plan below into the exact JSON schema required by the system. Return JSON only. Keep the customer's supplied facts and wording; do not add claims, links, assets, or business details. Fix only schema, length, scene, and timing problems.\n\nValidation problem: ${validationError instanceof Error ? validationError.message : "Invalid scene plan"}\n\nCandidate plan:\n${response}`,
+              images: imageReferences,
+              maxTokens: 3500,
+              signal: controller.signal,
+              onToken: (chunk) => setStreamed((prior) => prior + chunk),
+            });
+            rawPlan = parseMotionPlan(repair, assets.map((asset) => asset.name));
+          }
           rawPlan.scenes=rawPlan.scenes.map((scene)=>{
             if(scene.kind!=="image")return scene;
             const role=assets.find((asset)=>asset.name===scene.asset)?.role;
@@ -720,10 +740,14 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
         }
       } catch (thrown) {
         if (!controller.signal.aborted) {
-          setError(
-            thrown instanceof Error ? thrown.message : String(thrown),
-          );
-          setMessages((prior)=>[...prior,{role:"assistant",text:"I couldn’t finish that change. Please try again or give me a shorter instruction."}]);
+          const message = thrown instanceof Error ? thrown.message : String(thrown);
+          setError(message);
+          const customerMessage = /\b(?:429|502|503|timeout|network|temporarily unavailable|too many requests|could not be reached)\b/i.test(message)
+            ? "The included AI is busy or temporarily unavailable. Your idea is still here—please try again in a moment."
+            : /JSON scene plan|scene plan|unknown visual kind|needs \d+ to \d+ scenes/i.test(message)
+              ? "The AI returned a storyboard we could not safely use. Your idea is still here—please try again and I’ll build a fresh version."
+              : "I couldn’t finish this video yet. Your idea is still here; please try again, and only shorten it if the message says it is too long.";
+          setMessages((prior)=>[...prior,{role:"assistant",text:customerMessage}]);
         }
       } finally {
         setBusy(null);
