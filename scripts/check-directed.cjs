@@ -36,3 +36,9 @@ for(const [w,h] of [[1080,1920],[1080,1080],[1920,1080]])for(const layout of ['h
 }
 
 const labelled=directMotionPlan({...parsed,scenes:[{...parsed.scenes[0],kind:'diagram',items:['Live handoffs']},...parsed.scenes.slice(1)]},'Explain: Plan, Connect, Move together.',NEUTRAL);assert.deepEqual(labelled.scenes[0].items,['Plan','Connect','Move together']);
+
+const {parseOptionalClarification}=require('../web/lib/concept.ts');
+assert.equal(parseOptionalClarification('{}'),null);
+assert.equal(parseOptionalClarification(JSON.stringify({clarification:{question:'What colour?',reason:'missing-palette',confidence:1}})),null);
+assert.equal(parseOptionalClarification(JSON.stringify({clarification:{question:'What do you offer?',reason:'missing-subject',confidence:.6}})),null);
+assert.equal(parseOptionalClarification(JSON.stringify({clarification:{question:'What do you offer?',reason:'missing-subject',confidence:.95}})),'What do you offer?');

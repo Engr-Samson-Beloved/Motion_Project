@@ -45,7 +45,7 @@ import {
 import { scaleFor, type RenderQuality } from "./lib/render";
 import { sampleFrames } from "./lib/stills";
 import {fitPlanToBeats, parseMotionPlan, planPrompt, planSystemPrompt, preserveFocusedRevision, requestedBeats, requestedSeconds, sourceFromPlan, spreadSceneLayouts, type MotionPlan, type MotionScene, SCENE_KINDS, SCENE_MOTIONS} from "./lib/plan";
-import {conceptPrompt, conceptSystemPrompt, parseCreativeConcepts, planFingerprint, type CreativeConcept} from "./lib/concept";
+import {conceptPrompt, conceptSystemPrompt, parseCreativeConcepts, parseOptionalClarification, planFingerprint, type CreativeConcept} from "./lib/concept";
 import {applyVisualReview,visualReviewPrompt,reviewFrameSamples} from "./lib/visual-review";
 import {findVideoSample} from "./lib/samples";
 
@@ -63,22 +63,6 @@ const directionForFeel = (text:string):Direction["id"]|null => {
   if(/\b(clean|modern|precise|product.demo)\b/i.test(text))return "product";
   if(/\b(calm|trustworthy|trust|warm|gentle|cinematic|premium|elegant|luxury|thoughtful)\b/i.test(text))return "documentary";
   return null;
-};
-const briefQuestions = (request:string, brand:BrandProfile, selectedSample:boolean, hasProductImage:boolean):BriefQuestion[] => {
-  const text = `${request} ${brand.description ?? ""} ${brand.personality ?? ""} ${brand.callToAction ?? ""}`.toLowerCase();
-  const words = request.trim().split(/\s+/).filter(Boolean).length;
-  const questions:BriefQuestion[] = [];
-  if(requestedSeconds(request)===null)questions.push({id:"duration",title:"How long should your video be?",hint:"We suggest 15 seconds for a short promo. Choose another length if your story needs more time.",recommended:"15 seconds",options:["15 seconds","10 seconds","30 seconds"]});
-  const hasOffer = Boolean(brand.description?.trim()) || (words >= 8 && /\b(sell|make|offer|provide|serve|build|create|shop|restaurant|bakery|salon|skincare|software|app|food|service|fashion|coffee|beauty|fitness|wellness)\b/i.test(text));
-  if (!hasOffer) questions.push({id:"offer",title:"What do you sell or help people with?",hint:"A short sentence is enough. For example: fresh meals delivered to offices."});
-  if (!/\b(cinematic|warm|playful|bold|premium|elegant|calm|trustworthy|trust|fast|energetic|minimal|friendly|luxury|modern|serious|fun|colourful|colorful)\b/i.test(text)) questions.push({id:"feel",title:"What feeling should people get from your video?",hint:"We suggest calm and trustworthy unless you want a faster, bolder look.",recommended:"Calm and trustworthy",options:["Calm and trustworthy", "Energetic and bold", "Cinematic and premium", "Clean and modern"]});
-  if (!selectedSample && !/\b(launch|introduce|explain|promote|announce|showcase|sell|invite|trust|awareness|sign.?up|shop now|book now)\b/i.test(text)) questions.push({id:"goal",title:"What should this video help you achieve?",hint:"If you're just starting out, introducing your business is a good first video.",recommended:"Introduce my business",options:["Introduce my business", "Show what I offer", "Announce something new", "Get more enquiries"]});
-  const hasContactDestination=/(https?:\/\/|www\.|\b[a-z0-9.-]+\.[a-z]{2,}\b|@[a-z0-9._]{2,}|\+?\d[\d\s()-]{7,}\d)/i.test(text);
-  const needsContact=/\b(shop now|book now|message us|contact us|follow us|visit us|order now|buy now|call us|enquiries|inquiries)\b/i.test(text);
-  if(needsContact&&!hasContactDestination){const recommended=/follow us/i.test(text)?"Social profile":/message us|contact us|call us/i.test(text)?"Business WhatsApp":/shop now|order now|buy now|book now/i.test(text)?"My website":"No contact details yet";questions.push({id:"contact",title:"How can interested viewers reach your business?",hint:"Choose a place to send them. We'll ask for the exact link or business number next. You can also leave this out for now.",recommended,options:["No contact details yet", "My website", "Business WhatsApp", "Social profile"]});}
-  const hasEndingLook=/\b(logo reveal|brand name reveal|product hero|final card|closing card|final shot|last frame|closing scene|end (?:on|with) (?:a |the )?(?:logo|brand|product|card|animation)|finish (?:on|with) (?:a |the )?(?:logo|brand|product|card))\b/i.test(text);
-  if(!hasEndingLook){const recommended=brand.logoAsset?"Reveal my logo":hasProductImage?"Show my product or service":"Show my brand name";questions.push({id:"ending",title:"What should viewers see in the last few seconds?",hint:brand.logoAsset?"We suggest ending on your logo so people remember the brand.":hasProductImage?"We suggest ending on your product, with one clear next step.":"We suggest ending on your brand name; no logo or photo is needed.",recommended,options:brand.logoAsset?["Reveal my logo", "Show my product or service", "A clear message card", "Show my brand name"]:["Show my brand name", "Show my product or service", "A clear message card"]});}
-  return questions;
 };
 
 const EXAMPLES = [
@@ -770,7 +754,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
     [assets, assetsByName, authoringMode, brand, credentials, currentId, direction, generateWithUsage, loadSandbox, messages, name, plan, sampleChosen, saveGeneratedDraft, source, sourcePrompt],
   );
 
-  const prepareCreation = useCallback(async (request:string,mode:"create"|"edit") => {
+  const prepareCreation = useCallback(async (request:string,mode:"create"|"edit",skipClarification=false) => {
     if (mode === "edit" || sampleChosen || authoringMode === "code" || !creativeV2) {void run(request,mode);return;}
     setConceptChoice(null);
     setError(null);
@@ -781,7 +765,9 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
     try {
       const references=await Promise.all(assets.map(prepareImageReference));
       const recentStructures=saved.slice(0,12).map((draft)=>draft.visualFingerprint).filter((value):value is string=>Boolean(value));
-      const response=await generateWithUsage({credentials,task:"concept",system:conceptSystemPrompt+referenceMemoryPrompt(request),prompt:conceptPrompt(request,brand,assets.filter((asset)=>asset.name!==brand.logoAsset).map((asset)=>asset.name),direction.name,recentStructures,assetBrief(assets,brand.logoAsset)),images:references,maxTokens:2200,signal:controller.signal});
+      const response=await generateWithUsage({credentials,task:"concept",system:conceptSystemPrompt+referenceMemoryPrompt(request)+(skipClarification?" The customer chose to proceed. Do not ask any clarification; create concepts using conservative visual defaults without inventing business facts.":""),prompt:conceptPrompt(request,brand,assets.filter((asset)=>asset.name!==brand.logoAsset).map((asset)=>asset.name),direction.name,recentStructures,assetBrief(assets,brand.logoAsset)),images:references,maxTokens:2200,signal:controller.signal});
+      const clarification=skipClarification?null:parseOptionalClarification(response);
+      if(clarification){setPendingBrief({request,mode,questions:[{id:"offer",title:clarification,hint:"Optional — answer if you know, or let us make a first draft from what you have."}],index:0,answers:[]});setBriefAnswer("");setBriefFeedback("");return;}
       const options=parseCreativeConcepts(response);
       setConceptChoice({request,options});
     } catch(thrown) {
@@ -804,15 +790,6 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
       if(!color){setAwaitingBackgroundColor(true);setMessages((prior)=>[...prior,{role:"assistant",text:"I can change the background. Which colour would you like? You can name it or give a six-digit colour code."}]);return;}
       setAwaitingBackgroundColor(false);updateBrand({ground:color});setChangedSceneIds(plan?.scenes.map((scene)=>scene.id)??[]);setPrompt("");setMessages((prior)=>[...prior,{role:"user",text:request},{role:"assistant",text:`I changed the background to ${color}. You can ask for another adjustment or review the brand kit.`}]);return;
     }
-    if (authoringMode === "planned" && (!source || sampleChosen)) {
-      const questions = briefQuestions(request,brand,sampleChosen,assets.some((asset)=>asset.name!==brand.logoAsset));
-      if (questions.length) {
-        setPendingBrief({request,mode,questions,index:0,answers:[]});
-        setBriefAnswer("");
-        setBriefFeedback("");
-        return;
-      }
-    }
     const chosen=directionForFeel(request);
     if(chosen && chosen!==direction.id){setDirection(findDirection(chosen));setQueuedGeneration({request,mode});}
     else void prepareCreation(request,mode);
@@ -823,33 +800,12 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
   useEffect(()=>{if(!queuedGeneration)return;const {request,mode}=queuedGeneration;setQueuedGeneration(null);void prepareCreation(request,mode);},[queuedGeneration,prepareCreation]);
 
   const answerBrief = useCallback((answer:string) => {
-    if (!pendingBrief || !answer.trim()) return;
-    const question = pendingBrief.questions[pendingBrief.index];
-    if(question.id==="destination"){
-      const contact=pendingBrief.answers.find((item)=>item.startsWith("contact:"))||"";
-      if(contact.includes("website")&&!/^https?:\/\/[^\s]+\.[^\s]+$/i.test(answer.trim())){setBriefFeedback("Enter the full website address, starting with https://");return;}
-      if(contact.includes("WhatsApp")&&answer.replace(/\D/g,"").length<8){setBriefFeedback("Enter your business WhatsApp number, including the country code.");return;}
-    }
-    if(question.id==="duration"&&!/^(?:\d+(?:\.\d+)?\s*(?:seconds?|secs?|s|minutes?|mins?))$/i.test(answer.trim())){setBriefFeedback("Enter a duration such as 15 seconds or 1 minute.");return;}
-    if(question.id==="duration"&&requestedSeconds(answer)===null){setBriefFeedback("Choose a video length between 2 seconds and 2 minutes.");return;}
-    setBriefFeedback("");
-    const answers = [...pendingBrief.answers,`${question.id}: ${answer.trim()}`];
-    const questions=[...pendingBrief.questions];
-    if(question.id==="goal"&&answer==="Get more enquiries"&&!questions.some((item)=>item.id==="contact")&&!/(https?:\/\/|www\.|@[a-z0-9._]{2,}|\+?\d[\d\s()-]{7,}\d)/i.test(pendingBrief.request))questions.push({id:"contact",title:"How can interested viewers reach your business?",hint:"Choose a business link or number, or leave it out for now.",recommended:"No contact details yet",options:["No contact details yet", "My website", "Business WhatsApp", "Social profile"]});
-    if(question.id==="contact"&&answer!=="No contact details yet")questions.splice(pendingBrief.index+1,0,{id:"destination",title:answer==="My website"?"What is your website address?":answer==="Business WhatsApp"?"What is your business WhatsApp number?":"What is your social profile link or handle?"});
-    if (pendingBrief.index + 1 < questions.length) {
-      setPendingBrief({...pendingBrief,questions,index:pendingBrief.index+1,answers});
-      setBriefAnswer("");
-      return;
-    }
-    setPendingBrief(null);
-    setConceptChoice(null);
-    setBriefAnswer("");
-    const request=`${pendingBrief.request}\n\nAdditional details confirmed by the customer:\n${answers.join("\n")}`;
-    const chosen=directionForFeel(answers.find((item)=>item.startsWith("feel:"))||pendingBrief.request)||"documentary";
-    if(chosen!==direction.id){setDirection(findDirection(chosen));setQueuedGeneration({request,mode:pendingBrief.mode});}
-    else void prepareCreation(request,pendingBrief.mode);
-  }, [direction.id,pendingBrief,prepareCreation]);
+    if(!pendingBrief||!answer.trim())return;
+    const brief=pendingBrief;
+    setPendingBrief(null);setBriefAnswer("");setBriefFeedback("");
+    const request=`${brief.request}\n\nAdditional details confirmed by the customer:\n${answer.trim()}`;
+    void prepareCreation(request,brief.mode,true);
+  },[pendingBrief,prepareCreation]);
 
   const refinePrompt = useCallback(async () => {
     const draft = prompt.trim();
@@ -1211,7 +1167,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
           {credentials.provider==="hosted"&&<label className="field"><span>Creative effort</span><select value={credentials.effort||"good"} disabled={Boolean(busy)} onChange={(event)=>setCredentials((prior)=>({...prior,effort:event.target.value as "good"|"better"|"best"}))}><option value="good">Good · Everyday creation</option><option value="better">Better · Explore more</option><option value="best">Best · Highest effort</option></select><small>Chooses the configured AI for your request and image review. Higher levels may use more tokens or take longer. These levels are experimental; visual quality also depends on the scene engine.</small></label>}
           <div className="chat-thread" aria-live="polite">{messages.length?messages.map((message,index)=><div key={index} className={`chat-message ${message.role}`}>{message.text}</div>):<div className="chat-message assistant">What are you making? Tell me about your business and the video you have in mind.</div>}{busy&&<div className="chat-message assistant">Working on your video…</div>}</div>
           {assetReviewRequest&&<section className="asset-review" aria-label="Review images before making your video"><span className="sample-eyebrow">Before we build your video</span><h3>How should we use these images?</h3><p>{assetReviewBusy?"Looking at your images and suggesting where they fit…":"Check these suggestions. You can change anything before the video is made."}</p>{assets.filter((asset)=>asset.name!==brand.logoAsset).map((asset)=><div className="asset-review-item" key={asset.name}><img src={asset.dataUrl} alt=""/><div><strong>{asset.name}</strong><label>What is this?<select value={asset.role||""} onChange={(event)=>setAssets((prior)=>prior.map((item)=>item.name===asset.name?{...item,role:event.target.value as AssetRole,reviewed:true}:item))}><option value="">Choose a type</option>{ASSET_ROLES.map((role)=><option key={role.id} value={role.id}>{role.label}</option>)}</select></label><label>What should we show?<input value={asset.subject||""} maxLength={120} placeholder="e.g. the checkout screen or bottle label" onChange={(event)=>setAssets((prior)=>prior.map((item)=>item.name===asset.name?{...item,subject:event.target.value,reviewed:true}:item))}/></label>{asset.useHint&&<small>Suggested scene: {asset.useHint}</small>}</div></div>)}<div className="asset-review-actions"><button type="button" className="primary" disabled={assetReviewBusy||assets.some((asset)=>asset.name!==brand.logoAsset&&!asset.role)} onClick={()=>{setAssets((prior)=>prior.map((asset)=>({...asset,reviewed:true})));setAssetReviewRequest(null);setResumeAfterAssetReview(assetReviewRequest);}}>Continue to video ideas →</button><button type="button" className="ghost" onClick={()=>setAssetReviewRequest(null)}>Back to my message</button></div>{!assetReviewBusy&&<small>Want a different crop or cleanup first? Use “Refine photo” in Reference images below, then come back here.</small>}</section>}
-          {pendingBrief && <section className="brief-question" aria-label="A quick question before making your video"><span className="sample-eyebrow">One quick detail · {pendingBrief.index+1} of {pendingBrief.questions.length}</span><h3>{pendingBrief.questions[pendingBrief.index].title}</h3><p>{pendingBrief.questions[pendingBrief.index].hint||"One short answer helps us shape your video."}</p>{pendingBrief.questions[pendingBrief.index].options?.map((option)=><button key={option} type="button" className={option===pendingBrief.questions[pendingBrief.index].recommended?"recommended":"ghost"} onClick={()=>answerBrief(option)}>{option}{option===pendingBrief.questions[pendingBrief.index].recommended?" · Recommended":""}</button>)}<div className="brief-custom"><input aria-label="Your own answer" value={briefAnswer} onChange={(event)=>setBriefAnswer(event.target.value)} onKeyDown={(event)=>{if(event.key==="Enter")answerBrief(briefAnswer);}} placeholder={pendingBrief.questions[pendingBrief.index].id==="offer"?"E.g. fresh meals delivered to offices":pendingBrief.questions[pendingBrief.index].id==="destination"?"Enter your business link or contact":"Or write your own answer"}/><button type="button" className="primary" disabled={!briefAnswer.trim()} onClick={()=>answerBrief(briefAnswer)}>Continue</button></div>{briefFeedback&&<small role="alert">{briefFeedback}</small>}{pendingBrief.questions[pendingBrief.index].id==="feel"&&<button type="button" className="brief-cancel" onClick={()=>answerBrief("Calm and trustworthy")}>Skip and use calm</button>}<button type="button" className="brief-cancel" onClick={()=>setPendingBrief(null)}>Go back to my message</button></section>}
+          {pendingBrief && <section className="brief-question" aria-label="A quick question before making your video"><span className="sample-eyebrow">Optional detail</span><h3>{pendingBrief.questions[pendingBrief.index].title}</h3><p>{pendingBrief.questions[pendingBrief.index].hint||"One short answer helps us shape your video."}</p>{pendingBrief.questions[pendingBrief.index].options?.map((option)=><button key={option} type="button" className={option===pendingBrief.questions[pendingBrief.index].recommended?"recommended":"ghost"} onClick={()=>answerBrief(option)}>{option}{option===pendingBrief.questions[pendingBrief.index].recommended?" · Recommended":""}</button>)}<div className="brief-custom"><input aria-label="Your own answer" value={briefAnswer} onChange={(event)=>setBriefAnswer(event.target.value)} onKeyDown={(event)=>{if(event.key==="Enter")answerBrief(briefAnswer);}} placeholder={pendingBrief.questions[pendingBrief.index].id==="offer"?"E.g. fresh meals delivered to offices":pendingBrief.questions[pendingBrief.index].id==="destination"?"Enter your business link or contact":"Or write your own answer"}/><button type="button" className="primary" disabled={!briefAnswer.trim()} onClick={()=>answerBrief(briefAnswer)}>Continue</button></div>{briefFeedback&&<small role="alert">{briefFeedback}</small>}<button type="button" className="primary" onClick={()=>{const brief=pendingBrief;setPendingBrief(null);setBriefAnswer("");setBriefFeedback("");void prepareCreation(brief.request,brief.mode,true);}}>Skip and make my video</button><button type="button" className="brief-cancel" onClick={()=>setPendingBrief(null)}>Go back to my message</button></section>}
           {conceptChoice && <section className="concept-choice" aria-label="Choose a creative direction"><span className="sample-eyebrow">Your video, two directions</span><h3>Which idea feels like your brand?</h3><p>Pick one to build the video. These are different visual approaches, not just color changes.</p><div className="concept-grid">{conceptChoice.options.map((concept)=><article className={`concept-card concept-${concept.grammar}`} key={concept.id}><div className="concept-preview" aria-hidden="true"><span>{concept.grammar}</span><strong>{concept.name}</strong><i/></div><div className="concept-description"><strong>{concept.name}</strong><p>{concept.idea}</p><small>Opens with {concept.opening}. {concept.textTreatment}.</small><button type="button" className="primary" disabled={Boolean(busy)} onClick={()=>{setConceptChoice(null);void run(conceptChoice.request,"create",concept);}}>Make this video →</button></div></article>)}</div><button type="button" className="ghost" disabled={Boolean(busy)} onClick={()=>void prepareCreation(conceptChoice.request,"create")}>Show me two other ideas</button><button type="button" className="brief-cancel" onClick={()=>setConceptChoice(null)}>Back to my message</button></section>}
           <div className="chat-compose"><div className="prompt-box"><textarea aria-label="Message the video designer" rows={3} value={prompt} placeholder={sampleChosen?"I run a skincare brand for busy women. Show our new serum and end with Shop now.":source?"Make the opening warmer, show my product longer…":"I run a business that…"} onChange={(event)=>{setPrompt(event.target.value);setProposedPrompt(null);setPromptBeforeRefine(null);}} onKeyDown={(event)=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();if(!busy&&hasKey)beginVideo(prompt);}}}/><button type="button" className="prompt-refine" disabled={!prompt.trim()||!hasKey||Boolean(busy)} onClick={()=>void refinePrompt()} title="Refine my idea with AI">{busy==="refining"?"Refining…":"✦ Refine my idea"}</button></div>{promptBeforeRefine&&!proposedPrompt&&<button type="button" className="ghost" onClick={()=>{setPrompt(promptBeforeRefine);setPromptBeforeRefine(null);}}>Undo refinement</button>}{proposedPrompt&&<div className="prompt-review"><strong>Suggested clearer brief</strong><p>{proposedPrompt}</p><div><button type="button" className="primary" onClick={()=>{setPromptBeforeRefine(prompt);setPrompt(proposedPrompt);setProposedPrompt(null);}}>Use this wording</button><button type="button" className="ghost" onClick={()=>setProposedPrompt(null)}>Keep my words</button></div></div>}<div className="chat-uploads"><label className="file-button">Add logo<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event)=>{void createBrandFromLogo(event.target.files?.[0]);event.currentTarget.value="";}}/></label><label className="file-button">Add photos or screenshots<input type="file" accept="image/png,image/jpeg,image/webp" multiple onChange={(event)=>{void addImages(event.target.files);event.currentTarget.value="";}}/></label></div>{assets.length>0&&<small>{assets.length} image{assets.length===1?"":"s"} added{brand.logoAsset?" · logo ready":""}</small>}{busy?<button type="button" className="ghost" onClick={()=>generateAbort.current?.abort()}>Stop creating</button>:<button type="button" className="primary" disabled={!prompt.trim()||!hasKey||Boolean(pendingBrief)} onClick={()=>beginVideo(prompt)}>{sampleChosen?"Make my video →":source?"Update my video →":"Make my video →"}</button>}{!hasKey&&<small>{credentials.provider==="hosted"?"Included AI is unavailable on this site. The site owner needs to configure its server key.":"Add your own provider key in the settings above."}</small>}</div>
           <details className="studio-options"><summary>More creative controls</summary>
