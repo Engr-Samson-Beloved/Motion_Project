@@ -88,6 +88,7 @@ export const PROVIDERS: readonly Provider[] = [
 ];
 
 export type Credentials = {
+  effort?: "good" | "better" | "best";
   provider: ProviderId;
   apiKey: string;
   model: string;
@@ -267,12 +268,12 @@ const readOpenAiStream = async (body: ReadableStream<Uint8Array>, onToken?: (chu
   return text;
 };
 
-const generateHosted = async ({system, prompt, images = [], task, maxTokens = MAX_TOKENS, signal, onToken, onUsage}: GenerateOptions) => {
+const generateHosted = async ({credentials, system, prompt, images = [], task, maxTokens = MAX_TOKENS, signal, onToken, onUsage}: GenerateOptions) => {
   const response = await fetch("/api/ai", {
     method: "POST",
     signal,
     headers: {"content-type": "application/json"},
-    body: JSON.stringify({system, prompt, images, task, maxTokens}),
+    body: JSON.stringify({system, prompt, images, task, effort:credentials.effort||"good", maxTokens}),
   });
   if (!response.ok || !response.body) throw await httpError(response, "Included AI");
   return readOpenAiStream(response.body, onToken, onUsage, "hosted");

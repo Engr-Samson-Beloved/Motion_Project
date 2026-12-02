@@ -103,23 +103,34 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
   try {
     if (provider === "freemodel") {
       const task = typeof body.task === "string" ? body.task : "";
-      const model = task === "refinement" ? (process.env.FREEMODEL_COPY_MODEL || "claude-haiku-5.5") : (process.env.FREEMODEL_MODEL || DEFAULT_FREEMODEL_MODEL);
-      const upstream = await fetch(FREEMODEL_UPSTREAM, {
-        method: "POST",
-        signal: controller.signal,
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${freeModelKey}` },
-        body: JSON.stringify({
-          model,
-          max_tokens: maxTokens,
-          stream: false,
-          messages: [
-            { role: "system", content: body.system },
-            { role: "user", content: images.length ? [{ type: "text", text: body.prompt }, ...images] : body.prompt },
-          ],
-        }),
-      });
-      const result = await upstream.json() as { error?: { message?: string }; choices?: { message?: { content?: string }; finish_reason?: string }[]; usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number; completion_tokens_details?: { reasoning_tokens?: number } } };
-      if (!upstream.ok) return reply(res, upstream.status, result.error?.message || "FreeModel could not create the video.");
+      const effort = body.effort === "best" ? "best" : body.effort === "better" ? "better" : "good";
+      const primary = effort === "best" ? (process.env.FREEMODEL_BEST_MODEL || "gpt-6.2-astra") : effort === "better" ? (process.env.FREEMODEL_BETTER_MODEL || "grok-4.7") : task === "refinement" ? (process.env.FREEMODEL_COPY_MODEL || "claude-haiku-5.5") : (process.env.FREEMODEL_MODEL || DEFAULT_FREEMODEL_MODEL);
+      const fallbacks = effort === "good" && task !== "refinement" ? [process.env.FREEMODEL_GOOD_FALLBACK_MODEL || "gpt-6-luna"] : effort === "better" ? [process.env.FREEMODEL_BETTER_FALLBACK_MODEL || "grok-4.6"] : [];
+      const structured = task === "planning" || task === "concept" || task === "asset-review" || task === "visual-review";
+      let model = primary;
+      let upstream: Response | undefined;
+      let result: { error?: { message?: string }; choices?: { message?: { content?: string }; finish_reason?: string }[]; usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number; completion_tokens_details?: { reasoning_tokens?: number } } } | undefined;
+      for (const candidate of [primary, ...fallbacks]) {
+        model = candidate;
+        upstream = await fetch(FREEMODEL_UPSTREAM, {
+          method: "POST",
+          signal: controller.signal,
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${freeModelKey}` },
+          body: JSON.stringify({
+            model,
+            max_tokens: maxTokens,
+            stream: false,
+            ...(structured ? { response_format: { type: "json_object" } } : {}),
+            messages: [
+              { role: "system", content: body.system },
+              { role: "user", content: images.length ? [{ type: "text", text: body.prompt }, ...images] : body.prompt },
+            ],
+          }),
+        });
+        result = await upstream.json() as typeof result;
+        if (upstream.ok || ![429, 502, 503].includes(upstream.status)) break;
+      }
+      if (!upstream || !result || !upstream.ok) return reply(res, upstream?.status || 502, result?.error?.message || "FreeModel could not create the video.");
       const output = result.choices?.[0]?.message?.content || "";
       if (!output.trim()) return reply(res, 502, "FreeModel returned no design. Try a shorter request.");
       const usage = result.usage;
@@ -137,7 +148,7 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
       const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
         method: "POST",
         signal: controller.signal,
-        headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey },
+        headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey! },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: body.system }] },
           contents: [{ role: "user", parts: [
