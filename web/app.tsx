@@ -91,8 +91,6 @@ const cliCommand = (c: RegistryEntry) =>
     ? `npx remotion still ${c.id} out/${c.id}.png`
     : `npx remotion render ${c.id} out/${c.id}.mp4`;
 
-const localTimeline = ["localhost","127.0.0.1"].includes(window.location.hostname);
-
 /* ------------------------------------------------------------- lazy mounting */
 
 /**
@@ -182,10 +180,8 @@ const Card: FC<{ entry: RegistryEntry; onOpen: (id: string) => void }> = ({
         <h3>{entry.title}</h3>
         <p>{entry.blurb}</p>
         <div className="card-meta">
-          <span>{entry.id}</span>
-          <span>
-            {entry.width}&times;{entry.height}
-          </span>
+          <span>SkoolConnect campaign</span>
+          <span>{formatAspect(entry.width,entry.height)} video</span>
           {entry.caveat ? (
             <span className="flag">{entry.caveat.flag}</span>
           ) : null}
@@ -195,7 +191,17 @@ const Card: FC<{ entry: RegistryEntry; onOpen: (id: string) => void }> = ({
   );
 };
 
-const KIND_ORDER: readonly CompositionKind[] = ["film", "social", "still", "lab"];
+const KIND_ORDER: readonly CompositionKind[] = ["film", "social"];
+
+const FEATURED_FILMS = ["SkoolConnectNextMove","SkoolConnectWorldVertical","SkoolConnectWhyConnected","SkoolConnectPulse"] as const;
+
+const ShowcaseTile: FC<{entry:RegistryEntry;onOpen:(id:string)=>void}> = ({entry,onOpen}) => {
+  const {ref,seen}=useInView<HTMLAnchorElement>();
+  return <a ref={ref} className="showcase-tile" href={`/c/${entry.id}`} onClick={(event)=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();onOpen(entry.id);}}>
+    <div className="showcase-tile-media">{seen?<Thumbnail {...componentProps(entry)} inputProps={entry.defaultProps} durationInFrames={entry.durationInFrames} fps={entry.fps} compositionWidth={entry.width} compositionHeight={entry.height} frameToDisplay={entry.posterFrame} style={{width:"100%",height:"100%"}} errorFallback={({error})=><RenderError error={error}/>}/>:<span>{entry.title}</span>}<span className="showcase-play" aria-hidden="true">▶</span></div>
+    <div className="showcase-tile-info"><span>SkoolConnect campaign · {formatDuration(entry.durationInFrames,entry.fps)}</span><strong>{entry.title}</strong><span>Watch film ↗</span></div>
+  </a>;
+};
 
 const SampleCard: FC<{sample: VideoSample; onSelect: (id: string) => void}> = ({sample,onSelect}) => {
   const {ref,seen}=useInView<HTMLAnchorElement>();
@@ -208,17 +214,24 @@ const SampleCard: FC<{sample: VideoSample; onSelect: (id: string) => void}> = ({
     event.preventDefault();onSelect(sample.id);
   }}>
     <div className="sample-visual">{seen?(playing?<Player component={component} inputProps={{plan:sample.plan}} durationInFrames={frames} fps={30} compositionWidth={1080} compositionHeight={1920} autoPlay loop style={{width:"100%",height:"100%"}} errorFallback={({error})=><RenderError error={error}/>} />:<Thumbnail component={component} inputProps={{plan:sample.plan}} durationInFrames={frames} fps={30} compositionWidth={1080} compositionHeight={1920} frameToDisplay={Math.min(frames-1,Math.round(frames*0.52))} style={{width:"100%",height:"100%"}} errorFallback={({error})=><RenderError error={error}/>} />):<div className="sample-placeholder">{sample.title}</div>}</div>
-    <div className="sample-info"><span>{sample.goal} · {Math.round(frames/30)} sec</span><h2>{sample.title}</h2><p>{sample.description}</p><strong>Make this mine <span aria-hidden="true">↗</span></strong></div>
+    <div className="sample-info"><span>{sample.goal} · {Math.round(frames/30)} sec</span><h2>{sample.title}</h2><p>{sample.description}</p><strong>Make this video yours <span aria-hidden="true">↗</span></strong></div>
   </a>;
 };
 
-const SampleLibrary: FC<{onSelect:(id:string)=>void;onStart:()=>void;onShowcase:()=>void;onProjects:()=>void}> = ({onSelect,onStart,onShowcase,onProjects}) => {
-  const [goal,setGoal]=useState("All ideas");
-  const goals=["All ideas",...new Set(VIDEO_SAMPLES.map((sample)=>sample.goal))];
-  const visible=goal==="All ideas"?VIDEO_SAMPLES:VIDEO_SAMPLES.filter((sample)=>sample.goal===goal);
+const SampleLibrary: FC<{onSelect:(id:string)=>void;onStart:(idea?:string)=>void;onShowcase:()=>void;onOpenFilm:(id:string)=>void;onProjects:()=>void}> = ({onSelect,onStart,onShowcase,onOpenFilm,onProjects}) => {
+  const [idea,setIdea]=useState("");
   return <div className="sample-library">
-    <header className="sample-hero"><div className="sample-topline"><span>Motion Project</span><nav aria-label="More views"><button type="button" onClick={onProjects}>My projects</button><button type="button" onClick={onShowcase}>View our films ↗</button>{localTimeline&&<a href="http://localhost:3001/" target="_blank" rel="noreferrer">Professional timeline ↗</a>}</nav></div><span className="sample-eyebrow">Your video starts here</span><h1>Find a video you like.<br/>Make it yours.</h1><p>Pick an idea, tell us about your business, and shape the video together in a chat.</p><button type="button" className="sample-start" onClick={onStart}>Start with my own idea →</button></header>
-    <section className="sample-browse" aria-label="Video ideas"><div className="sample-browse-head"><div><span className="sample-eyebrow">A place to begin</span><h2>Explore video ideas</h2></div><p>Every design is ready to adapt to your brand.</p></div><div className="sample-filters" role="group" aria-label="Filter video ideas">{goals.map((item)=><button key={item} type="button" aria-pressed={goal===item} onClick={()=>setGoal(item)}>{item}</button>)}</div><div className="sample-grid">{visible.map((sample)=><SampleCard key={sample.id} sample={sample} onSelect={onSelect}/>)}</div></section>
+    <header className="sample-hero">
+      <div className="sample-topline"><a href="/" className="sample-wordmark" aria-label="Motion Project home">M<span aria-hidden="true">●</span></a><nav aria-label="Explore"><a href="#templates">Templates</a><a href="#how-it-works">How it works</a><button type="button" onClick={onProjects}>My projects</button></nav></div>
+      <div className="sample-hero-main"><span className="sample-eyebrow">Motion Project · A video maker for your brand</span><h1>What should your video say?</h1><p>Describe your business in a few words. We’ll shape the story, look, and motion with you.</p><form className="sample-idea" onSubmit={(event)=>{event.preventDefault();onStart(idea.trim());}}><label className="sr-only" htmlFor="landing-idea">Describe your video idea</label><textarea id="landing-idea" value={idea} onChange={(event)=>setIdea(event.target.value)} placeholder="Describe your brand and the video you want to make…" rows={4}/><div className="sample-idea-foot"><span>Your words are enough to begin.</span><button type="submit" aria-label="Start creating a video" title="Start creating">↗</button></div></form><span className="sample-hero-bridge">Or choose a starting point below ↓</span></div>
+    </header>
+    <main>
+      <section id="templates" className="sample-browse" aria-label="Video templates"><div className="sample-browse-head"><div><span className="sample-eyebrow">Explore the library</span><h2>Start with a video</h2></div><p>Choose a motion idea, then make it yours in chat.</p></div><div className="sample-grid">{VIDEO_SAMPLES.map((sample)=><SampleCard key={sample.id} sample={sample} onSelect={onSelect}/>)}</div></section>
+      <section id="how-it-works" className="marketing-section marketing-process"><div className="marketing-section-head"><span className="sample-eyebrow">A simpler way to make motion</span><h2>From a few words to a video you can shape.</h2><p>Start with your own idea or a template. You stay in control of the look and the final message.</p></div><div className="marketing-steps"><div><span>01</span><h3>Tell us about your brand</h3><p>Add a short description, logo, product photo, or app screenshot. Start without assets if you have none.</p></div><div><span>02</span><h3>Choose a creative direction</h3><p>Review the suggested feel and visual idea before the video is built.</p></div><div><span>03</span><h3>Refine by chatting</h3><p>Ask for a change, adjust a scene, and export when it feels right. Drafts stay on this device.</p></div></div></section>
+      <section className="marketing-section marketing-showcase" aria-label="Finished video showcase"><div className="marketing-section-head marketing-showcase-head"><div><span className="sample-eyebrow">Made in motion</span><h2>See what a brand story can become.</h2><p>These are finished SkoolConnect campaign pieces. The templates above are neutral starting points for your own brand.</p></div><button type="button" onClick={onShowcase}>View the full showcase ↗</button></div><div className="showcase-grid">{FEATURED_FILMS.map((id)=>{const entry=findComposition(id);return entry?<ShowcaseTile key={id} entry={entry} onOpen={onOpenFilm}/>:null;})}</div></section>
+      <section className="marketing-section marketing-close"><span className="sample-eyebrow">Your brand has a story</span><h2>Let’s make it move.</h2><p>Start with one sentence. Add the details as you go.</p><button type="button" onClick={()=>onStart()}>Make a video ↗</button></section>
+    </main>
+    <footer className="marketing-footer"><div><a href="/" className="sample-wordmark" aria-label="Motion Project home">M<span aria-hidden="true">●</span></a><p>Motion design made approachable for every brand.</p></div><nav aria-label="Footer"><a href="#templates">Templates</a><a href="#how-it-works">How it works</a><button type="button" onClick={onShowcase}>Films</button><button type="button" onClick={onProjects}>My projects</button></nav><small>© {new Date().getFullYear()} Motion Project</small></footer>
   </div>;
 };
 
@@ -237,7 +250,7 @@ const Gallery: FC<{
 
   const totalSeconds = useMemo(
     () =>
-      COMPOSITIONS.filter((c) => c.durationInFrames > 1).reduce(
+      COMPOSITIONS.filter((c) => (c.kind==="film"||c.kind==="social")&&c.durationInFrames > 1).reduce(
         (sum, c) => sum + c.durationInFrames / c.fps,
         0,
       ),
@@ -248,8 +261,8 @@ const Gallery: FC<{
     <>
       <header className="masthead">
         <div className="wordmark">
-          <img src="/skng-logo.png" alt="" width="34" height="34" />
-          <span>Motion Project</span>
+          <a href="/" className="sample-wordmark" aria-label="Motion Project home">M<span aria-hidden="true">●</span></a>
+          <span>Motion Project / Showcase</span>
           <a
             className="to-studio"
             href="/studio"
@@ -264,30 +277,12 @@ const Gallery: FC<{
             Make one &rarr;
           </a>
         </div>
-        <h1>Video, written as React components.</h1>
+        <h1>Stories, made to move.</h1>
         <p className="standfirst">
-          Every piece here is a function of one number — the frame — re-rendered
-          once per frame and encoded into a video. Scrub any of them below; they
-          are running live, not playing back a file.
+          Explore finished films and social videos from the SkoolConnect campaign.
+          See how one brand can show up in different rhythms, formats, and stories.
         </p>
-        <dl className="stats">
-          <div>
-            <dt>Compositions</dt>
-            <dd>{COMPOSITIONS.length}</dd>
-          </div>
-          <div>
-            <dt>Total runtime</dt>
-            <dd>{Math.round(totalSeconds)}s</dd>
-          </div>
-          <div>
-            <dt>Frame rate</dt>
-            <dd>30 fps</dd>
-          </div>
-          <div>
-            <dt>Dependencies at runtime</dt>
-            <dd>0</dd>
-          </div>
-        </dl>
+        <p className="showcase-summary">{grouped.reduce((sum,group)=>sum+group.items.length,0)} films and social pieces · {Math.round(totalSeconds/60)} minutes of motion</p>
       </header>
 
       {grouped.map(({ kind, items }) => (
@@ -348,9 +343,10 @@ const Row: FC<{ label: string; children: ReactNode }> = ({
   </div>
 );
 
-const Detail: FC<{ entry: RegistryEntry; onBack: () => void }> = ({
+const Detail: FC<{ entry: RegistryEntry; onBack: () => void; onStart:()=>void }> = ({
   entry,
   onBack,
+  onStart,
 }) => {
   const isStill = entry.durationInFrames === 1;
 
@@ -367,7 +363,7 @@ const Detail: FC<{ entry: RegistryEntry; onBack: () => void }> = ({
           onBack();
         }}
       >
-        &larr; All compositions
+        &larr; All films
       </a>
 
       <div className="detail">
@@ -420,7 +416,7 @@ const Detail: FC<{ entry: RegistryEntry; onBack: () => void }> = ({
         </div>
 
         <aside className="sidebar">
-          <span className="kicker">{KIND_LABEL[entry.kind]}</span>
+          <span className="kicker">SkoolConnect campaign · {KIND_LABEL[entry.kind]}</span>
           <h1>{entry.title}</h1>
           <p className="blurb">{entry.blurb}</p>
 
@@ -431,25 +427,10 @@ const Detail: FC<{ entry: RegistryEntry; onBack: () => void }> = ({
             </div>
           ) : null}
 
-          <dl className="spec">
-            <Row label="Composition id">
-              <code>{entry.id}</code>
-            </Row>
-            <Row label="Dimensions">
-              {entry.width} &times; {entry.height}
-            </Row>
-            <Row label="Aspect">{formatAspect(entry.width, entry.height)}</Row>
-            <Row label="Frames">{entry.durationInFrames}</Row>
-            <Row label="Frame rate">{entry.fps} fps</Row>
-            <Row label="Duration">
-              {formatDuration(entry.durationInFrames, entry.fps)}
-            </Row>
-          </dl>
-
-          <div className="cli">
-            <span className="cli-label">Render it locally</span>
-            <CopyableCommand command={cliCommand(entry)} />
-          </div>
+          <p className="detail-duration">{formatDuration(entry.durationInFrames,entry.fps)} · {formatAspect(entry.width,entry.height)} format</p>
+          <p className="detail-explainer">This is a finished example for one brand. Your video can follow a different story, style, and pace.</p>
+          <button type="button" className="detail-cta" onClick={onStart}>Make a video for my brand ↗</button>
+          <details className="technical-info"><summary>Technical details</summary><dl className="spec"><Row label="Composition id"><code>{entry.id}</code></Row><Row label="Dimensions">{entry.width} &times; {entry.height}</Row><Row label="Frame rate">{entry.fps} fps</Row></dl><div className="cli"><span className="cli-label">Render it locally</span><CopyableCommand command={cliCommand(entry)} /></div></details>
         </aside>
       </div>
     </>
@@ -491,12 +472,12 @@ export const App: FC = () => {
     );
   }
 
-  if (!inShowcase) return <SampleLibrary onSelect={(id)=>navigate(`/studio?sample=${encodeURIComponent(id)}`)} onStart={()=>navigate("/studio")} onShowcase={()=>navigate("/showcase")} onProjects={()=>navigate("/projects")}/>;
+  if (!inShowcase) return <SampleLibrary onSelect={(id)=>navigate(`/studio?sample=${encodeURIComponent(id)}`)} onStart={(idea)=>{if(idea)try{window.sessionStorage.setItem("motion-landing-idea",idea);}catch{navigate(`/studio?idea=${encodeURIComponent(idea)}`);return;}navigate("/studio");}} onShowcase={()=>navigate("/showcase")} onOpenFilm={(id)=>navigate(`/c/${id}`)} onProjects={()=>navigate("/projects")}/>;
 
   return (
     <div className="page">
       {entry ? (
-        <Detail entry={entry} onBack={() => navigate("/showcase")} />
+        <Detail entry={entry} onBack={() => navigate("/showcase")} onStart={()=>navigate("/studio")}/>
       ) : (
         <Gallery
           onOpen={(id) => navigate(`/c/${id}`)}
@@ -505,15 +486,8 @@ export const App: FC = () => {
       )}
 
       <footer className="foot">
-        <p>
-          Built with Remotion. Every composition on this page is the same module
-          the CLI renders — one registry in <code>src/registry.ts</code>, read by
-          both.
-        </p>
-        <p className="foot-note">
-          Playback runs under Remotion&rsquo;s licence terms; check whether your
-          use needs a company licence before making this URL public.
-        </p>
+        <p>Motion Project · Video ideas that become your brand’s story.</p>
+        <p className="foot-note">These finished examples feature SkoolConnect branding. Start with a neutral template on the home page to create your own.</p>
       </footer>
     </div>
   );

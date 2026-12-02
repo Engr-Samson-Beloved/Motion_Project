@@ -1,5 +1,7 @@
-export type UserAsset = {name: string; dataUrl: string; type: string; size: number};
+export type AssetRole = "product"|"screenshot"|"mockup"|"lifestyle"|"graphic";
+export type UserAsset = {name: string; dataUrl: string; type: string; size: number; role?:AssetRole; subject?:string; useHint?:string; reviewed?:boolean};
 export type AssetMap = Readonly<Record<string, string>>;
+export const ASSET_ROLES:ReadonlyArray<{id:AssetRole;label:string}>=[{id:"product",label:"Product photo"},{id:"screenshot",label:"App screenshot"},{id:"mockup",label:"Mockup"},{id:"lifestyle",label:"Lifestyle photo"},{id:"graphic",label:"Graphic or illustration"}];
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const ACCEPTED = new Set(["image/png", "image/jpeg", "image/webp"]);
@@ -32,6 +34,27 @@ export const readUserImage = (file: File): Promise<UserAsset> => {
 
 export const assetMap = (assets: readonly UserAsset[]): AssetMap =>
   Object.fromEntries(assets.map((asset) => [asset.name, asset.dataUrl]));
+
+export const cropPhotoForMobile = async (asset:UserAsset, focalX=50, preserveWholeImage=false):Promise<UserAsset> => {
+  const image=await new Promise<HTMLImageElement>((resolve,reject)=>{const element=new Image();element.onload=()=>resolve(element);element.onerror=()=>reject(new Error("Could not open this photo."));element.src=asset.dataUrl;});
+  const canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1920;
+  const context=canvas.getContext("2d");if(!context)throw new Error("This browser cannot crop the photo.");
+  if(preserveWholeImage){
+    context.fillStyle="#11131A";context.fillRect(0,0,1080,1920);
+    const scale=Math.min(940/image.naturalWidth,1740/image.naturalHeight);
+    const outputWidth=image.naturalWidth*scale,outputHeight=image.naturalHeight*scale;
+    context.drawImage(image,(1080-outputWidth)/2,(1920-outputHeight)/2,outputWidth,outputHeight);
+    const dataUrl=canvas.toDataURL("image/jpeg",0.9);
+    return {name:asset.name.replace(/\.[^.]+$/,"-mobile.jpg"),dataUrl,type:"image/jpeg",size:Math.ceil(dataUrl.length*0.75)};
+  }
+  const sourceRatio=image.naturalWidth/image.naturalHeight,targetRatio=9/16;
+  let sx=0,sy=0,sw=image.naturalWidth,sh=image.naturalHeight;
+  if(sourceRatio>targetRatio){sw=image.naturalHeight*targetRatio;sx=(image.naturalWidth-sw)*Math.max(0,Math.min(100,focalX))/100;}
+  else{sh=image.naturalWidth/targetRatio;sy=(image.naturalHeight-sh)/2;}
+  context.drawImage(image,sx,sy,sw,sh,0,0,1080,1920);
+  const dataUrl=canvas.toDataURL("image/jpeg",0.88);
+  return {name:asset.name.replace(/\.[^.]+$/,"-mobile.jpg"),dataUrl,type:"image/jpeg",size:Math.ceil(dataUrl.length*0.75)};
+};
 
 /** Remove a nearly uniform background connected to the logo's outer edge. */
 export const removeSolidLogoBackground = async (asset: UserAsset): Promise<UserAsset> => {

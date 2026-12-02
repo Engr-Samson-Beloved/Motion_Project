@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv, type Connect, type Plugin } from "vite";
 import { handleAi } from "./api/ai.ts";
+import { handlePhoto } from "./api/photo.ts";
 
 /**
  * Lets the sandbox load its own code.
@@ -34,13 +35,15 @@ const allowSandboxToFetchItsOwnCode = (): Plugin => {
   };
 };
 
-const hostedAiDevProxy = (key: string | undefined, geminiKey: string | undefined): Plugin => ({
+const hostedAiDevProxy = (key: string | undefined, geminiKey: string | undefined, freeModelKey: string | undefined, includedProvider: string | undefined): Plugin => ({
   name: "hosted-ai-dev-proxy",
   configureServer(server) {
-    server.middlewares.use("/api/ai", (req, res) => { void handleAi(req, res, key, geminiKey); });
+    server.middlewares.use("/api/ai", (req, res) => { void handleAi(req, res, key, geminiKey, freeModelKey, includedProvider); });
+    server.middlewares.use("/api/photo", (req, res) => { void handlePhoto(req, res, geminiKey); });
   },
   configurePreviewServer(server) {
-    server.middlewares.use("/api/ai", (req, res) => { void handleAi(req, res, key, geminiKey); });
+    server.middlewares.use("/api/ai", (req, res) => { void handleAi(req, res, key, geminiKey, freeModelKey, includedProvider); });
+    server.middlewares.use("/api/photo", (req, res) => { void handlePhoto(req, res, geminiKey); });
   },
 });
 
@@ -68,11 +71,11 @@ const hostedAiDevProxy = (key: string | undefined, geminiKey: string | undefined
  * where Vite serves it. The compositions therefore need no changes to run here.
  */
 export default defineConfig(({mode}) => {
-  const env = loadEnv(mode, process.cwd(), ["OPENROUTER_", "GEMINI_"]);
+  const env = loadEnv(mode, process.cwd(), ["OPENROUTER_", "GEMINI_", "FREEMODEL_", "INCLUDED_AI_"]);
   return {
   root: "web",
   publicDir: "../public",
-  plugins: [hostedAiDevProxy(env.OPENROUTER_API_KEY, env.GEMINI_API_KEY), allowSandboxToFetchItsOwnCode()],
+  plugins: [hostedAiDevProxy(env.OPENROUTER_API_KEY, env.GEMINI_API_KEY, env.FREEMODEL_ACTIVE_API_KEY || env.FREEMODEL_API_KEY, env.INCLUDED_AI_PROVIDER), allowSandboxToFetchItsOwnCode()],
   build: {
     outDir: "../dist",
     emptyOutDir: true,

@@ -13,7 +13,8 @@ import {
   saveCustomBrands,
   type BrandProfile,
 } from "./lib/brand";
-import {assetMap, prepareImageReference, readUserImage, removeSolidLogoBackground, type UserAsset} from "./lib/assets";
+import {ASSET_ROLES, assetMap, cropPhotoForMobile, prepareImageReference, readUserImage, removeSolidLogoBackground, type AssetRole, type UserAsset} from "./lib/assets";
+import {assetBrief,assetReviewPrompt,parseAssetReview} from "./lib/asset-intelligence";
 import {detectPalette,paletteForAccent} from "./lib/palette";
 import { DIRECTIONS, findDirection, type Direction } from "./lib/direction";
 import { EXAMPLE_NAME, EXAMPLE_SOURCE } from "./lib/example";
@@ -321,6 +322,14 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
   const brands = useMemo(() => [...BUILT_IN_BRANDS, ...customBrands], [customBrands]);
   const [brand, setBrand] = useState<BrandProfile>(() => loadCustomBrands()[0] ?? NEUTRAL);
   const [assets, setAssets] = useState<UserAsset[]>([]);
+  const [assetReviewRequest,setAssetReviewRequest]=useState<string|null>(null);
+  const [assetReviewBusy,setAssetReviewBusy]=useState(false);
+  const [resumeAfterAssetReview,setResumeAfterAssetReview]=useState<string|null>(null);
+  const [photoToRefine,setPhotoToRefine]=useState<string|null>(null);
+  const [photoMode,setPhotoMode]=useState<"mobile"|"clean">("mobile");
+  const [photoFocalX,setPhotoFocalX]=useState(50);
+  const [photoPreview,setPhotoPreview]=useState<UserAsset|null>(null);
+  const [photoBusy,setPhotoBusy]=useState(false);
   const assetsByName = useMemo(() => assetMap(assets), [assets]);
   useEffect(()=>{const logo=assets.find((asset)=>asset.name===brand.logoAsset);if(!logo){setLogoSuggestions([]);return;}let active=true;void detectPalette(logo).then((palette)=>{if(active)setLogoSuggestions(palette.suggestions);}).catch(()=>{if(active)setLogoSuggestions([]);});return()=>{active=false;};},[assets,brand.logoAsset]);
   const [direction, setDirection] = useState<Direction>(() =>
@@ -360,6 +369,9 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
     void loadWorkingSession().then((session)=>{
       if(!active)return;
       const params=new URLSearchParams(window.location.search);
+      let landingIdea=params.get("idea")||"";
+      try{landingIdea=window.sessionStorage.getItem("motion-landing-idea")||landingIdea;window.sessionStorage.removeItem("motion-landing-idea");}catch{/* URL fallback still works. */}
+      if(landingIdea.trim()){setPrompt(landingIdea.slice(0,4000));setMessages([{role:"assistant",text:"Tell me anything else about your brand, or make the video when you’re ready."}]);setRecoveryReady(true);return;}
       if(session && ((!params.has("sample")&&!params.has("example")&&!params.has("draft")) || session.route===window.location.search)){
         setSource(session.source);setSourcePrompt(session.sourcePrompt||"");setPlan(session.plan);setAuthoringMode(session.authoringMode||"planned");setPrompt(session.prompt);setMessages(session.messages);setAssets(session.assets);setBrand(session.brand);setDirection(session.direction);setName(session.name);setCurrentId(session.currentId);setSampleChosen(session.sampleChosen);setConceptChoice(session.conceptChoice??null);
         if(session.source || session.prompt || session.conceptChoice) setSaveNotice("Your previous work was restored on this device");
@@ -483,6 +495,56 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
     } catch (thrown) {setError(thrown instanceof Error?thrown.message:String(thrown));}
   }, [assets.length]);
 
+  const analyzeUploadedImages=useCallback(async(request:string)=>{
+    const images=assets.filter((asset)=>asset.name!==brand.logoAsset);
+    if(!images.length)return;
+    setAssetReviewRequest(request);setAssetReviewBusy(true);setError(null);
+    try{
+      const references=await Promise.all(images.map(prepareImageReference));
+      const response=await generateWithUsage({credentials,task:"asset-review",system:"You are a careful visual asset reviewer. Return only valid JSON. Base descriptions on the attached pixels. Never invent product claims or hidden details.",prompt:assetReviewPrompt(images,brand.name),images:references,maxTokens:1600});
+      const suggestions=parseAssetReview(response,images);
+      setAssets((prior)=>prior.map((asset)=>suggestions.find((item)=>item.name===asset.name)||asset));
+    }catch(thrown){
+      setError(thrown instanceof Error?`Image review needs your help: ${thrown.message}`:"Image review needs your help. Set each image type below.");
+      setAssets((prior)=>prior.map((asset)=>asset.name===brand.logoAsset?asset:{...asset,reviewed:true}));
+    }finally{setAssetReviewBusy(false);}
+  },[assets,brand.logoAsset,brand.name,credentials,generateWithUsage]);
+
+  const refinePhoto=useCallback(async()=>{
+    const original=assets.find((asset)=>asset.name===photoToRefine);if(!original)return;
+    setPhotoBusy(true);setError(null);
+    try{
+      let candidate:UserAsset;
+      if(photoMode==="mobile")candidate=await cropPhotoForMobile(original,photoFocalX,original.role==="screenshot"||original.role==="mockup"||original.role==="graphic");
+      else{
+        if(original.role==="screenshot"||original.role==="mockup"||original.role==="graphic")throw new Error("AI cleanup is for photographs. Use mobile fit to keep screenshot, mockup, or graphic details intact.");
+        if(credentials.provider!=="hosted")throw new Error("AI photo cleanup currently uses Included AI. Switch to Included AI in settings, or use the free mobile crop.");
+        const prepared=await prepareImageReference(original);
+        const response=await fetch("/api/photo",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({dataUrl:prepared.dataUrl})});
+        const result=await response.json() as {dataUrl?:string;error?:string};
+        if(!response.ok||!result.dataUrl)throw new Error(result.error||"Could not refine this photo.");
+        const type=result.dataUrl.slice(5,result.dataUrl.indexOf(";"));
+        candidate={name:original.name.replace(/\.[^.]+$/,type==="image/png"?"-clean.png":"-clean.jpg"),dataUrl:result.dataUrl,type,size:Math.ceil(result.dataUrl.length*0.75)};
+      }
+      if(candidate.size>5*1024*1024)throw new Error("The result is too large. Try a smaller photo.");
+      setPhotoPreview(candidate);
+    }catch(thrown){setError(thrown instanceof Error?thrown.message:String(thrown));}
+    finally{setPhotoBusy(false);}
+  },[assets,credentials.provider,photoFocalX,photoMode,photoToRefine]);
+
+  const acceptPhoto=useCallback(()=>{
+    if(!photoPreview||!photoToRefine)return;
+    const original=assets.find((asset)=>asset.name===photoToRefine);
+    if(!original)return;
+    if(assets.length>=6){setError("Remove an unused image before keeping a refined copy. Your original is still safe.");return;}
+    const stem=photoPreview.name.replace(/\.[^.]+$/,""),ext=photoPreview.name.slice(stem.length);
+    let name=photoPreview.name;for(let i=2;assets.some((asset)=>asset.name===name);i++)name=`${stem}-${i}${ext}`;
+    setAssets((prior)=>[...prior,{...photoPreview,name,role:original.role,subject:original.subject,useHint:original.useHint,reviewed:original.reviewed}]);
+    if(plan){const next={...plan,scenes:plan.scenes.map((scene)=>scene.asset===original.name?{...scene,asset:name}:scene)};setPlan(next);setSource(sourceFromPlan(next,direction.beat));}
+    setSaveNotice(plan?"Refined copy added and used in matching scenes. Original kept in Reference images.":"Refined copy added. Select it in a scene to use it; original kept.");
+    setPhotoToRefine(null);setPhotoPreview(null);
+  },[assets,direction.beat,photoPreview,photoToRefine,plan]);
+
   const createBrandFromLogo = useCallback(async (file?: File) => {
     if (!file) return;
     try {
@@ -556,14 +618,20 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
         if (authoringMode === "planned") {
           const response = await generateWithUsage({
             credentials,
+            task:"planning",
             system: planSystemPrompt,
-            prompt: planPrompt(concept ? `${userPrompt}\n\nCustomer selected this visual direction: ${concept.name}. Visual thesis: ${concept.idea}. Opening: ${concept.opening}. Scene arc: ${concept.sceneArc}. Text motion: ${concept.textTreatment}. Use the ${concept.grammar} grammar and vary the scene layouts. These are creative instructions, not additional factual claims.` : userPrompt, direction.bpm, assets.map((asset) => asset.name), brand, mode === "edit" ? plan ?? undefined : undefined),
+            prompt: planPrompt(concept ? `${userPrompt}\n\nCustomer selected this visual direction: ${concept.name}. Visual thesis: ${concept.idea}. Opening: ${concept.opening}. Scene arc: ${concept.sceneArc}. Text motion: ${concept.textTreatment}. Use the ${concept.grammar} grammar and vary the scene layouts. These are creative instructions, not additional factual claims.` : userPrompt, direction.bpm, assets.map((asset) => asset.name), brand, mode === "edit" ? plan ?? undefined : undefined,assetBrief(assets,brand.logoAsset)),
             images: imageReferences,
             maxTokens: 3500,
             signal: controller.signal,
             onToken: (chunk) => setStreamed((prior) => prior + chunk),
           });
           const rawPlan = parseMotionPlan(response, assets.map((asset) => asset.name));
+          rawPlan.scenes=rawPlan.scenes.map((scene)=>{
+            if(scene.kind!=="image")return scene;
+            const role=assets.find((asset)=>asset.name===scene.asset)?.role;
+            return {...scene,imageTreatment:role==="screenshot"?"phone":role==="mockup"?"float":role==="graphic"?"contain":scene.imageTreatment||"fill"};
+          });
           if (concept) rawPlan.grammar = concept.grammar;
           const parsedPlan = mode === "edit" && plan ? preserveFocusedRevision(plan,rawPlan,userPrompt) : spreadSceneLayouts(rawPlan);
           const explicitSeconds=requestedSeconds(userPrompt);
@@ -600,6 +668,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
           : `${productionBrief(userPrompt, assets.length > 0)}${assetGuidance}`;
         const first = await generateWithUsage({
           credentials,
+          task:"code",
           system: systemPrompt(brand, direction),
           prompt: generationPrompt,
           images: imageReferences,
@@ -619,6 +688,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
           setStreamed("");
           const fixed = await generateWithUsage({
             credentials,
+            task:"code",
             system: systemPrompt(brand, direction),
             prompt: `${repairPreamble(first, result.message)}${assetGuidance}`,
             images: imageReferences,
@@ -676,7 +746,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
     try {
       const references=await Promise.all(assets.map(prepareImageReference));
       const recentStructures=saved.slice(0,12).map((draft)=>draft.visualFingerprint).filter((value):value is string=>Boolean(value));
-      const response=await generateWithUsage({credentials,system:conceptSystemPrompt,prompt:conceptPrompt(request,brand,assets.filter((asset)=>asset.name!==brand.logoAsset).map((asset)=>asset.name),direction.name,recentStructures),images:references,maxTokens:2200,signal:controller.signal});
+      const response=await generateWithUsage({credentials,task:"concept",system:conceptSystemPrompt,prompt:conceptPrompt(request,brand,assets.filter((asset)=>asset.name!==brand.logoAsset).map((asset)=>asset.name),direction.name,recentStructures,assetBrief(assets,brand.logoAsset)),images:references,maxTokens:2200,signal:controller.signal});
       const options=parseCreativeConcepts(response);
       setConceptChoice({request,options});
     } catch(thrown) {
@@ -689,8 +759,11 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
   },[assets,authoringMode,brand,credentials,creativeV2,direction.name,generateWithUsage,run,saved]);
 
   const beginVideo = useCallback((request:string) => {
-    if (!request.trim() || !hasKey || busy) return;
+    if (!request.trim() || !hasKey || busy || assetReviewRequest || assetReviewBusy) return;
     const mode = source ? "edit" as const : "create" as const;
+    if(authoringMode==="planned"&&(!source||sampleChosen)&&!assetReviewRequest&&assets.some((asset)=>asset.name!==brand.logoAsset&&!asset.reviewed)){
+      void analyzeUploadedImages(request);return;
+    }
     if(source && (awaitingBackgroundColor || (/\b(background|bg|backdrop)\b/i.test(request) && /\b(colou?r|make|change|set|turn)\b/i.test(request)))){
       const color=request.match(/#[0-9a-f]{6}\b/i)?.[0]||({black:"#111111",white:"#FFFFFF",red:"#D94141",blue:"#2767B1",green:"#2C8A62",yellow:"#E8BE48",pink:"#DB84AA",purple:"#7952B3",orange:"#E97836",cream:"#F4EBDD"} as Record<string,string>)[request.toLowerCase().match(/\b(black|white|red|blue|green|yellow|pink|purple|orange|cream)\b/)?.[0]||""];
       if(!color){setAwaitingBackgroundColor(true);setMessages((prior)=>[...prior,{role:"assistant",text:"I can change the background. Which colour would you like? You can name it or give a six-digit colour code."}]);return;}
@@ -708,7 +781,9 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
     const chosen=directionForFeel(request);
     if(chosen && chosen!==direction.id){setDirection(findDirection(chosen));setQueuedGeneration({request,mode});}
     else void prepareCreation(request,mode);
-  }, [assets,authoringMode,awaitingBackgroundColor,brand,busy,direction.id,hasKey,plan,prepareCreation,sampleChosen,source,updateBrand]);
+  }, [analyzeUploadedImages,assetReviewBusy,assetReviewRequest,assets,authoringMode,awaitingBackgroundColor,brand,busy,direction.id,hasKey,plan,prepareCreation,sampleChosen,source,updateBrand]);
+
+  useEffect(()=>{if(!resumeAfterAssetReview)return;const request=resumeAfterAssetReview;setResumeAfterAssetReview(null);beginVideo(request);},[beginVideo,resumeAfterAssetReview]);
 
   useEffect(()=>{if(!queuedGeneration)return;const {request,mode}=queuedGeneration;setQueuedGeneration(null);void prepareCreation(request,mode);},[queuedGeneration,prepareCreation]);
 
@@ -751,6 +826,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
     try {
       const refined = await generateWithUsage({
         credentials,
+        task:"refinement",
         system: `You are a creative brief editor for a motion-design video generator. Rewrite the user's rough idea into one clear, vivid, actionable prompt that the video system can execute. Preserve their subject, goal, facts, names, and requested call to action. Do not invent product features, statistics, or promises. Make the opening hook, visual progression, motion language, text hierarchy, pacing, and ending clear where useful. Keep it concise (about 70–140 words). Respect the selected brand and creative direction. Return only the refined prompt as plain text; never return code, analysis, or a preamble.`,
         prompt: `Selected brand: ${brand.name}; voice: ${brand.voice}.\nCreative direction: ${direction.name} — ${direction.note}\n\nUser's draft:\n${draft}`,
         maxTokens: 1200,
@@ -785,6 +861,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
         : "\n\nNo image assets were provided. Remove every Img component and build visuals from available shapes and typography instead.";
       const fixed = await generateWithUsage({
         credentials,
+        task:"code",
         system: systemPrompt(brand, direction),
         prompt: `${repairPreamble(source, runtimeError.message)}${assetGuidance}`,
         images: imageReferences,
@@ -817,7 +894,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
     try{
       const frames=sampleFrames(config.durationInFrames,4);
       const stills=await captureStills(frames);
-      const response=await generateWithUsage({credentials,system:"You are a motion design art director. Return only valid JSON with the requested scene layouts and motion choices.",prompt:visualReviewPrompt(plan),images:stills.map((dataUrl,index)=>({name:`scene-review-${index+1}.jpg`,dataUrl,type:"image/jpeg"})),maxTokens:1100,signal:controller.signal});
+      const response=await generateWithUsage({credentials,task:"visual-review",system:"You are a motion design art director. Return only valid JSON with the requested scene layouts and motion choices.",prompt:visualReviewPrompt(plan),images:stills.map((dataUrl,index)=>({name:`scene-review-${index+1}.jpg`,dataUrl,type:"image/jpeg"})),maxTokens:1100,signal:controller.signal});
       const next=applyVisualReview(plan,response);
       if(JSON.stringify(next.scenes)===JSON.stringify(plan.scenes)){setSaveNotice("The review found no layout or motion change to make.");return;}
       const nextSource=sourceFromPlan(next,direction.beat);
@@ -851,7 +928,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
       let revised: string;
       try {
         revised = await generateWithUsage({
-          credentials, system: systemPrompt(brand, direction), prompt: instructions,
+          credentials, task:"code", system: systemPrompt(brand, direction), prompt: instructions,
           images: references, signal: controller.signal,
           onToken: (chunk) => setStreamed((prior) => prior + chunk),
         });
@@ -860,7 +937,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
         if (controller.signal.aborted || !/image|vision|multimodal|unsupported content/i.test(message)) throw thrown;
         setStreamed("");
         revised = await generateWithUsage({
-          credentials, system: systemPrompt(brand, direction),
+          credentials, task:"code", system: systemPrompt(brand, direction),
           prompt: `${instructions}\n\nThis model cannot inspect the rendered frames. Diagnose and improve the visual design from the source code and brief alone.`,
           signal: controller.signal,
           onToken: (chunk) => setStreamed((prior) => prior + chunk),
@@ -871,7 +948,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
       if (!result.ok) {
         setStreamed("");
         revised = await generateWithUsage({
-          credentials, system: systemPrompt(brand, direction),
+          credentials, task:"code", system: systemPrompt(brand, direction),
           prompt: repairPreamble(revised, result.message), signal: controller.signal,
           onToken: (chunk) => setStreamed((prior) => prior + chunk),
         });
@@ -1097,9 +1174,10 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
         <aside className="composer">
           <div className="chat-intro"><span className="sample-eyebrow">{sampleChosen?"Inspired by this video":"Create together"}</span><h2>{sampleChosen?"Make this video yours":"Tell us your idea"}</h2><p>{sampleChosen?"Add your logo if you have one, then tell us what your business does and what the video should say.":source?"Tell us what to change. Your draft will update here.":"Tell us about your business and the video you want. We’ll make a first draft together."}</p><button type="button" className="ghost" onClick={()=>{const options=document.querySelector<HTMLDetailsElement>(".studio-options");const kit=document.querySelector<HTMLDetailsElement>(".brand-editor");if(options)options.open=true;if(kit)kit.open=true;kit?.scrollIntoView({behavior:"smooth",block:"start"});}}>Review or edit my brand kit →</button></div>
           <div className="chat-thread" aria-live="polite">{messages.length?messages.map((message,index)=><div key={index} className={`chat-message ${message.role}`}>{message.text}</div>):<div className="chat-message assistant">What are you making? Tell me about your business and the video you have in mind.</div>}{busy&&<div className="chat-message assistant">Working on your video…</div>}</div>
+          {assetReviewRequest&&<section className="asset-review" aria-label="Review images before making your video"><span className="sample-eyebrow">Before we build your video</span><h3>How should we use these images?</h3><p>{assetReviewBusy?"Looking at your images and suggesting where they fit…":"Check these suggestions. You can change anything before the video is made."}</p>{assets.filter((asset)=>asset.name!==brand.logoAsset).map((asset)=><div className="asset-review-item" key={asset.name}><img src={asset.dataUrl} alt=""/><div><strong>{asset.name}</strong><label>What is this?<select value={asset.role||""} onChange={(event)=>setAssets((prior)=>prior.map((item)=>item.name===asset.name?{...item,role:event.target.value as AssetRole,reviewed:true}:item))}><option value="">Choose a type</option>{ASSET_ROLES.map((role)=><option key={role.id} value={role.id}>{role.label}</option>)}</select></label><label>What should we show?<input value={asset.subject||""} maxLength={120} placeholder="e.g. the checkout screen or bottle label" onChange={(event)=>setAssets((prior)=>prior.map((item)=>item.name===asset.name?{...item,subject:event.target.value,reviewed:true}:item))}/></label>{asset.useHint&&<small>Suggested scene: {asset.useHint}</small>}</div></div>)}<div className="asset-review-actions"><button type="button" className="primary" disabled={assetReviewBusy||assets.some((asset)=>asset.name!==brand.logoAsset&&!asset.role)} onClick={()=>{setAssets((prior)=>prior.map((asset)=>({...asset,reviewed:true})));setAssetReviewRequest(null);setResumeAfterAssetReview(assetReviewRequest);}}>Continue to video ideas →</button><button type="button" className="ghost" onClick={()=>setAssetReviewRequest(null)}>Back to my message</button></div>{!assetReviewBusy&&<small>Want a different crop or cleanup first? Use “Refine photo” in Reference images below, then come back here.</small>}</section>}
           {pendingBrief && <section className="brief-question" aria-label="A quick question before making your video"><span className="sample-eyebrow">One quick detail · {pendingBrief.index+1} of {pendingBrief.questions.length}</span><h3>{pendingBrief.questions[pendingBrief.index].title}</h3><p>{pendingBrief.questions[pendingBrief.index].hint||"One short answer helps us shape your video."}</p>{pendingBrief.questions[pendingBrief.index].options?.map((option)=><button key={option} type="button" className={option===pendingBrief.questions[pendingBrief.index].recommended?"recommended":"ghost"} onClick={()=>answerBrief(option)}>{option}{option===pendingBrief.questions[pendingBrief.index].recommended?" · Recommended":""}</button>)}<div className="brief-custom"><input aria-label="Your own answer" value={briefAnswer} onChange={(event)=>setBriefAnswer(event.target.value)} onKeyDown={(event)=>{if(event.key==="Enter")answerBrief(briefAnswer);}} placeholder={pendingBrief.questions[pendingBrief.index].id==="offer"?"E.g. fresh meals delivered to offices":pendingBrief.questions[pendingBrief.index].id==="destination"?"Enter your business link or contact":"Or write your own answer"}/><button type="button" className="primary" disabled={!briefAnswer.trim()} onClick={()=>answerBrief(briefAnswer)}>Continue</button></div>{briefFeedback&&<small role="alert">{briefFeedback}</small>}{pendingBrief.questions[pendingBrief.index].id==="feel"&&<button type="button" className="brief-cancel" onClick={()=>answerBrief("Calm and trustworthy")}>Skip and use calm</button>}<button type="button" className="brief-cancel" onClick={()=>setPendingBrief(null)}>Go back to my message</button></section>}
           {conceptChoice && <section className="concept-choice" aria-label="Choose a creative direction"><span className="sample-eyebrow">Your video, two directions</span><h3>Which idea feels like your brand?</h3><p>Pick one to build the video. These are different visual approaches, not just color changes.</p><div className="concept-grid">{conceptChoice.options.map((concept)=><article className={`concept-card concept-${concept.grammar}`} key={concept.id}><div className="concept-preview" aria-hidden="true"><span>{concept.grammar}</span><strong>{concept.name}</strong><i/></div><div className="concept-description"><strong>{concept.name}</strong><p>{concept.idea}</p><small>Opens with {concept.opening}. {concept.textTreatment}.</small><button type="button" className="primary" disabled={Boolean(busy)} onClick={()=>{setConceptChoice(null);void run(conceptChoice.request,"create",concept);}}>Make this video →</button></div></article>)}</div><button type="button" className="ghost" disabled={Boolean(busy)} onClick={()=>void prepareCreation(conceptChoice.request,"create")}>Show me two other ideas</button><button type="button" className="brief-cancel" onClick={()=>setConceptChoice(null)}>Back to my message</button></section>}
-          <div className="chat-compose"><div className="prompt-box"><textarea aria-label="Message the video designer" rows={3} value={prompt} placeholder={sampleChosen?"I run a skincare brand for busy women. Show our new serum and end with Shop now.":source?"Make the opening warmer, show my product longer…":"I run a business that…"} onChange={(event)=>{setPrompt(event.target.value);setProposedPrompt(null);setPromptBeforeRefine(null);}} onKeyDown={(event)=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();if(!busy&&hasKey)beginVideo(prompt);}}}/><button type="button" className="prompt-refine" disabled={!prompt.trim()||!hasKey||Boolean(busy)} onClick={()=>void refinePrompt()} title="Refine my idea with AI">{busy==="refining"?"Refining…":"✦ Refine my idea"}</button></div>{promptBeforeRefine&&!proposedPrompt&&<button type="button" className="ghost" onClick={()=>{setPrompt(promptBeforeRefine);setPromptBeforeRefine(null);}}>Undo refinement</button>}{proposedPrompt&&<div className="prompt-review"><strong>Suggested clearer brief</strong><p>{proposedPrompt}</p><div><button type="button" className="primary" onClick={()=>{setPromptBeforeRefine(prompt);setPrompt(proposedPrompt);setProposedPrompt(null);}}>Use this wording</button><button type="button" className="ghost" onClick={()=>setProposedPrompt(null)}>Keep my words</button></div></div>}<div className="chat-uploads"><label className="file-button">Add logo<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event)=>{void createBrandFromLogo(event.target.files?.[0]);event.currentTarget.value="";}}/></label><label className="file-button">Add product photos<input type="file" accept="image/png,image/jpeg,image/webp" multiple onChange={(event)=>{void addImages(event.target.files);event.currentTarget.value="";}}/></label></div>{assets.length>0&&<small>{assets.length} image{assets.length===1?"":"s"} added{brand.logoAsset?" · logo ready":""}</small>}{busy?<button type="button" className="ghost" onClick={()=>generateAbort.current?.abort()}>Stop creating</button>:<button type="button" className="primary" disabled={!prompt.trim()||!hasKey||Boolean(pendingBrief)} onClick={()=>beginVideo(prompt)}>{sampleChosen?"Make my video →":source?"Update my video →":"Make my video →"}</button>}{!hasKey&&<small>{credentials.provider==="hosted"?"Included AI is unavailable on this site. The site owner needs to configure its server key.":"Add your own provider key in the settings above."}</small>}</div>
+          <div className="chat-compose"><div className="prompt-box"><textarea aria-label="Message the video designer" rows={3} value={prompt} placeholder={sampleChosen?"I run a skincare brand for busy women. Show our new serum and end with Shop now.":source?"Make the opening warmer, show my product longer…":"I run a business that…"} onChange={(event)=>{setPrompt(event.target.value);setProposedPrompt(null);setPromptBeforeRefine(null);}} onKeyDown={(event)=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();if(!busy&&hasKey)beginVideo(prompt);}}}/><button type="button" className="prompt-refine" disabled={!prompt.trim()||!hasKey||Boolean(busy)} onClick={()=>void refinePrompt()} title="Refine my idea with AI">{busy==="refining"?"Refining…":"✦ Refine my idea"}</button></div>{promptBeforeRefine&&!proposedPrompt&&<button type="button" className="ghost" onClick={()=>{setPrompt(promptBeforeRefine);setPromptBeforeRefine(null);}}>Undo refinement</button>}{proposedPrompt&&<div className="prompt-review"><strong>Suggested clearer brief</strong><p>{proposedPrompt}</p><div><button type="button" className="primary" onClick={()=>{setPromptBeforeRefine(prompt);setPrompt(proposedPrompt);setProposedPrompt(null);}}>Use this wording</button><button type="button" className="ghost" onClick={()=>setProposedPrompt(null)}>Keep my words</button></div></div>}<div className="chat-uploads"><label className="file-button">Add logo<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event)=>{void createBrandFromLogo(event.target.files?.[0]);event.currentTarget.value="";}}/></label><label className="file-button">Add photos or screenshots<input type="file" accept="image/png,image/jpeg,image/webp" multiple onChange={(event)=>{void addImages(event.target.files);event.currentTarget.value="";}}/></label></div>{assets.length>0&&<small>{assets.length} image{assets.length===1?"":"s"} added{brand.logoAsset?" · logo ready":""}</small>}{busy?<button type="button" className="ghost" onClick={()=>generateAbort.current?.abort()}>Stop creating</button>:<button type="button" className="primary" disabled={!prompt.trim()||!hasKey||Boolean(pendingBrief)} onClick={()=>beginVideo(prompt)}>{sampleChosen?"Make my video →":source?"Update my video →":"Make my video →"}</button>}{!hasKey&&<small>{credentials.provider==="hosted"?"Included AI is unavailable on this site. The site owner needs to configure its server key.":"Add your own provider key in the settings above."}</small>}</div>
           <details className="studio-options"><summary>More creative controls</summary>
           <details className="developer-tools"><summary>Developer tools</summary>
           <div className="usage-summary" aria-live="polite"><strong>AI usage in this browser session</strong>{usageRecords.length?<><p>{usageRecords.length} measured request{usageRecords.length===1?"":"s"} · {usageRecords.reduce((sum,item)=>sum+(item.inputTokens??0),0).toLocaleString()} input tokens · {usageRecords.reduce((sum,item)=>sum+(item.outputTokens??0),0).toLocaleString()} output tokens · {usageRecords.reduce((sum,item)=>sum+(item.thinkingTokens??0),0).toLocaleString()} thinking tokens</p><small>Provider-reported counts only; unavailable counts are omitted. These reset when you refresh.</small></>:<p>No provider token counts received yet.</p>}</div>
@@ -1200,8 +1278,9 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
           <details className="asset-library" open={assets.length>0}>
             <summary>Reference images · {assets.length}/6</summary>
             <label className="field file-button">Add PNG, JPEG, or WebP<input type="file" accept="image/png,image/jpeg,image/webp" multiple disabled={assets.length>=6} onChange={(event)=>{void addImages(event.target.files);event.currentTarget.value="";}}/><small>Up to 5 MB each. When you generate, images are sent to your selected AI provider as visual references and kept in this browser for rendering.</small></label>
-            {assets.map((asset)=><div className="asset-row" key={asset.name}><img src={asset.dataUrl} alt=""/><span>{asset.name}</span><button type="button" className="x" aria-label={`Remove ${asset.name}`} onClick={()=>{setAssets((prior)=>prior.filter((item)=>item.name!==asset.name));if(brand.logoAsset===asset.name)updateBrand({logoAsset:undefined});}}>×</button><button type="button" className="ghost" onClick={()=>updateBrand({logoAsset:asset.name})}>{brand.logoAsset===asset.name?"Brand logo ✓":"Use as logo"}</button></div>)}
+            {assets.map((asset)=><div className="asset-row" key={asset.name}><img src={asset.dataUrl} alt=""/><span>{asset.name}</span><button type="button" className="x" aria-label={`Remove ${asset.name}`} onClick={()=>{setAssets((prior)=>prior.filter((item)=>item.name!==asset.name));if(brand.logoAsset===asset.name)updateBrand({logoAsset:undefined});}}>×</button>{brand.logoAsset!==asset.name&&<button type="button" className="ghost" onClick={()=>{setPhotoToRefine(asset.name);setPhotoMode("mobile");setPhotoFocalX(50);setPhotoPreview(null);}}>Refine photo</button>}<button type="button" className="ghost" onClick={()=>updateBrand({logoAsset:asset.name})}>{brand.logoAsset===asset.name?"Brand logo ✓":"Use as logo"}</button></div>)}
           </details>
+          {photoToRefine&&assets.find((asset)=>asset.name===photoToRefine)&&<div className="photo-refine" role="dialog" aria-label="Refine product photo"><div className="photo-refine-header"><strong>Refine your photo</strong><button type="button" className="ghost" onClick={()=>{setPhotoToRefine(null);setPhotoPreview(null);}}>Close</button></div><p>Keep your original. Choose a free mobile crop or request AI cleanup.</p><label>What kind of image is this?<select value={assets.find((asset)=>asset.name===photoToRefine)?.role||""} onChange={(event)=>setAssets((prior)=>prior.map((asset)=>asset.name===photoToRefine?{...asset,role:event.target.value as AssetRole,reviewed:true}:asset))}><option value="">Choose an image type</option>{ASSET_ROLES.map((role)=><option key={role.id} value={role.id}>{role.label}</option>)}</select></label><div className="photo-refine-options"><button type="button" className={photoMode==="mobile"?"primary":"ghost"} onClick={()=>{setPhotoMode("mobile");setPhotoPreview(null);}}>Fit for mobile · free</button><button type="button" className={photoMode==="clean"?"primary":"ghost"} disabled={!(["product","lifestyle"] as (AssetRole|undefined)[]).includes(assets.find((asset)=>asset.name===photoToRefine)?.role)} onClick={()=>{setPhotoMode("clean");setPhotoPreview(null);}}>Clean up with AI · uses credits</button></div>{photoMode==="mobile"&&!(["screenshot","mockup","graphic"] as (AssetRole|undefined)[]).includes(assets.find((asset)=>asset.name===photoToRefine)?.role)&&<label>Move photo left or right<input type="range" min="0" max="100" value={photoFocalX} onChange={(event)=>{setPhotoFocalX(Number(event.target.value));setPhotoPreview(null);}}/></label>}<div className="photo-refine-comparison"><figure><img src={assets.find((asset)=>asset.name===photoToRefine)!.dataUrl} alt="Original product photo"/><figcaption>Original</figcaption></figure><figure><img src={photoPreview?.dataUrl||assets.find((asset)=>asset.name===photoToRefine)!.dataUrl} alt="Refined photo preview" style={!photoPreview&&photoMode==="mobile"?{objectPosition:`${photoFocalX}% center`,objectFit:(["screenshot","mockup","graphic"] as (AssetRole|undefined)[]).includes(assets.find((asset)=>asset.name===photoToRefine)?.role)?"contain":"cover"}:undefined}/><figcaption>{photoPreview?"New version":photoMode==="mobile"?"Mobile crop preview":"AI result will appear here"}</figcaption></figure></div><div className="photo-refine-actions"><button type="button" className="ghost" disabled={photoBusy||assets.length>=6||!assets.find((asset)=>asset.name===photoToRefine)?.role} onClick={()=>void refinePhoto()}>{photoBusy?"Refining…":photoMode==="mobile"?"Create mobile version":"Generate clean version"}</button>{photoPreview&&<button type="button" className="primary" onClick={acceptPhoto}>Use this version</button>}</div>{assets.length>=6&&<small>Remove an unused reference image to keep a refined copy.</small>}{photoMode==="clean"&&<small>AI may change product details. Compare the preview with the original before using it.</small>}</div>}
 
           <div className="axis-note">
             <span className="swatches" aria-hidden="true">
@@ -1242,7 +1321,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
               <div className="plan-scene-controls"><select aria-label={`Scene ${index + 1} visual`} value={scene.kind} onChange={(event) => {const kind=event.target.value as MotionScene["kind"];updateScene(index,{kind,asset:kind === "logo" ? brand.logoAsset : kind === "image" ? scene.asset ?? assets[0]?.name : scene.asset});}}>
                 {(["type","orbit","signal","split","stack","product","emblem",...(assets.length?["image"]:[]),...(brand.logoAsset?["logo"]:[])] as MotionScene["kind"][]).map((kind)=><option key={kind} value={kind}>{kind}</option>)}
               </select><select aria-label={`Scene ${index + 1} motion`} value={scene.motion} onChange={(event) => updateScene(index,{motion:event.target.value as MotionScene["motion"]})}>{(["rise","wipe","scale","drift","stagger","slam"] as const).map((motion)=><option key={motion}>{motion}</option>)}</select><label>Beats <input type="number" min={2} max={32} value={scene.beats} onChange={(event)=>updateScene(index,{beats:Math.max(2,Math.min(32,Number(event.target.value)||2))})}/></label></div>
-              {scene.kind === "image" && <select aria-label={`Scene ${index + 1} image`} value={scene.asset ?? ""} onChange={(event)=>updateScene(index,{asset:event.target.value})}>{assets.map((asset)=><option key={asset.name} value={asset.name}>{asset.name}</option>)}</select>}
+              {scene.kind === "image" && <><select aria-label={`Scene ${index + 1} image`} value={scene.asset ?? ""} onChange={(event)=>{const asset=assets.find((item)=>item.name===event.target.value);updateScene(index,{asset:event.target.value,imageTreatment:asset?.role==="screenshot"?"phone":asset?.role==="mockup"?"float":asset?.role==="graphic"?"contain":"fill"});}}>{assets.map((asset)=><option key={asset.name} value={asset.name}>{asset.name}</option>)}</select><select aria-label={`Scene ${index + 1} image display`} value={scene.imageTreatment||"fill"} onChange={(event)=>updateScene(index,{imageTreatment:event.target.value as MotionScene["imageTreatment"]})}><option value="fill">Fill the scene</option><option value="contain">Show entire image</option><option value="phone">Show in phone</option><option value="float">Floating mockup</option></select></>}
             </div>)}
           </details> : null}
 

@@ -1,12 +1,14 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 const UPSTREAM = "https://openrouter.ai/api/v1/chat/completions";
+const FREEMODEL_UPSTREAM = "https://freemodel.in/v1/chat/completions";
 // Stay below Vercel's platform request ceiling; the browser compresses visual
 // references before they reach this endpoint.
 const MAX_BODY_BYTES = 4 * 1024 * 1024;
 const MAX_OUTPUT_TOKENS = 12000;
 const DEFAULT_MODEL = "openrouter/free";
 const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash";
+const DEFAULT_FREEMODEL_MODEL = "deepseek-v4.1-flash-1017";
 const WINDOW_MS = 60_000;
 const REQUESTS_PER_WINDOW = 8;
 
@@ -18,6 +20,7 @@ type GeminiUsage = {
   totalTokenCount?: number;
 };
 type RequestWithBody = IncomingMessage & { body?: unknown };
+type IncludedProvider = "gemini" | "freemodel" | "openrouter";
 const attempts = new Map<string, { count: number; expires: number }>();
 
 const reply = (res: ServerResponse, status: number, message: string) => {
@@ -66,16 +69,18 @@ const rateLimited = (req: IncomingMessage) => {
   return record.count > REQUESTS_PER_WINDOW;
 };
 
-export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = process.env.OPENROUTER_API_KEY, geminiKey = process.env.GEMINI_API_KEY) => {
+export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = process.env.OPENROUTER_API_KEY, geminiKey = process.env.GEMINI_API_KEY, freeModelKey = process.env.FREEMODEL_ACTIVE_API_KEY || process.env.FREEMODEL_API_KEY, configuredProvider = process.env.INCLUDED_AI_PROVIDER) => {
+  const preferred = configuredProvider === "freemodel" || configuredProvider === "gemini" || configuredProvider === "openrouter" ? configuredProvider : undefined;
+  const provider: IncludedProvider | null = preferred === "freemodel" && freeModelKey ? "freemodel" : preferred === "gemini" && geminiKey ? "gemini" : preferred === "openrouter" && key ? "openrouter" : geminiKey ? "gemini" : freeModelKey ? "freemodel" : key ? "openrouter" : null;
   if (req.method === "GET") {
     res.statusCode = 200;
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.setHeader("Cache-Control", "no-store");
-    res.end(JSON.stringify({ available: Boolean(geminiKey || key), model: geminiKey ? (process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL) : (process.env.OPENROUTER_MODEL || DEFAULT_MODEL) }));
+    res.end(JSON.stringify({ available: Boolean(provider), provider, model: provider === "gemini" ? (process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL) : provider === "freemodel" ? (process.env.FREEMODEL_MODEL || DEFAULT_FREEMODEL_MODEL) : (process.env.OPENROUTER_MODEL || DEFAULT_MODEL) }));
     return;
   }
   if (req.method !== "POST") return reply(res, 405, "Use POST to generate a video.");
-  if (!geminiKey && !key) return reply(res, 503, "Included AI is not configured. Add GEMINI_API_KEY to the server environment.");
+  if (!provider) return reply(res, 503, "Included AI is not configured. Add an included provider key to the server environment.");
   if (Number(req.headers["content-length"] || 0) > MAX_BODY_BYTES) return reply(res, 413, "Request is too large.");
   if (rateLimited(req)) return reply(res, 429, "Too many requests. Try again in a minute.");
 
@@ -96,7 +101,38 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
   const controller = new AbortController();
   res.on("close", () => controller.abort());
   try {
-    if (geminiKey) {
+    if (provider === "freemodel") {
+      const task = typeof body.task === "string" ? body.task : "";
+      const model = task === "refinement" ? (process.env.FREEMODEL_COPY_MODEL || "claude-haiku-5.5") : (process.env.FREEMODEL_MODEL || DEFAULT_FREEMODEL_MODEL);
+      const upstream = await fetch(FREEMODEL_UPSTREAM, {
+        method: "POST",
+        signal: controller.signal,
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${freeModelKey}` },
+        body: JSON.stringify({
+          model,
+          max_tokens: maxTokens,
+          stream: false,
+          messages: [
+            { role: "system", content: body.system },
+            { role: "user", content: images.length ? [{ type: "text", text: body.prompt }, ...images] : body.prompt },
+          ],
+        }),
+      });
+      const result = await upstream.json() as { error?: { message?: string }; choices?: { message?: { content?: string }; finish_reason?: string }[]; usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number; completion_tokens_details?: { reasoning_tokens?: number } } };
+      if (!upstream.ok) return reply(res, upstream.status, result.error?.message || "FreeModel could not create the video.");
+      const output = result.choices?.[0]?.message?.content || "";
+      if (!output.trim()) return reply(res, 502, "FreeModel returned no design. Try a shorter request.");
+      const usage = result.usage;
+      if (usage) console.info("ai_usage", JSON.stringify({ provider: "freemodel", model, inputTokens: usage.prompt_tokens ?? null, outputTokens: usage.completion_tokens ?? null, thinkingTokens: usage.completion_tokens_details?.reasoning_tokens ?? null, totalTokens: usage.total_tokens ?? null }));
+      res.statusCode = 200;
+      res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+      res.setHeader("Cache-Control", "no-cache, no-transform");
+      res.write(`data: ${JSON.stringify({ choices: [{ delta: { content: output }, finish_reason: "stop" }] })}\n\n`);
+      if (usage) res.write(`data: ${JSON.stringify({ usage: { provider: "hosted", model, inputTokens: usage.prompt_tokens ?? null, outputTokens: usage.completion_tokens ?? null, thinkingTokens: usage.completion_tokens_details?.reasoning_tokens ?? null, totalTokens: usage.total_tokens ?? null } })}\n\n`);
+      res.end("data: [DONE]\n\n");
+      return;
+    }
+    if (provider === "gemini") {
       const model = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
       const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
         method: "POST",

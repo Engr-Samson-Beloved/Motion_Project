@@ -95,12 +95,14 @@ export type Credentials = {
 };
 
 export type AiUsage = {provider: ProviderId; model: string; inputTokens: number | null; outputTokens: number | null; thinkingTokens: number | null; totalTokens: number | null};
+export type AiTask = "planning" | "concept" | "asset-review" | "visual-review" | "refinement" | "code";
 
 export type GenerateOptions = {
   credentials: Credentials;
   system: string;
   prompt: string;
   images?: {name: string; dataUrl: string; type: string}[];
+  task?: AiTask;
   maxTokens?: number;
   signal?: AbortSignal;
   onToken?: (chunk: string) => void;
@@ -265,12 +267,12 @@ const readOpenAiStream = async (body: ReadableStream<Uint8Array>, onToken?: (chu
   return text;
 };
 
-const generateHosted = async ({system, prompt, images = [], maxTokens = MAX_TOKENS, signal, onToken, onUsage}: GenerateOptions) => {
+const generateHosted = async ({system, prompt, images = [], task, maxTokens = MAX_TOKENS, signal, onToken, onUsage}: GenerateOptions) => {
   const response = await fetch("/api/ai", {
     method: "POST",
     signal,
     headers: {"content-type": "application/json"},
-    body: JSON.stringify({system, prompt, images, maxTokens}),
+    body: JSON.stringify({system, prompt, images, task, maxTokens}),
   });
   if (!response.ok || !response.body) throw await httpError(response, "Included AI");
   return readOpenAiStream(response.body, onToken, onUsage, "hosted");

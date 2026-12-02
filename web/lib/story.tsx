@@ -77,7 +77,9 @@ export const makeStoryModule = (inputBrand: BrandProfile, direction: Direction, 
         <Img src={assets[active.asset]} style={{width:"72%",height:"58%",objectFit:"contain"}}/>
       </div>
     ) : active.kind === "image" && active.asset && assets[active.asset] ? (
-      <Img src={assets[active.asset]} style={{width:"100%",height:"100%",objectFit:"cover",borderRadius:24}}/>
+      active.imageTreatment==="phone" ? <div style={{height:"96%",aspectRatio:"9/18",maxWidth:"90%",border:`${Math.max(8,width*0.01)}px solid ${brand.ink}`,borderRadius:Math.max(28,width*0.035),background:brand.ground,boxShadow:`0 30px 90px ${brand.ink}44`,padding:Math.max(5,width*0.005),overflow:"hidden",transform:`translateY(${(1-enter)*70}px) rotate(${(1-enter)*-7}deg)`}}><Img src={assets[active.asset]} style={{width:"100%",height:"100%",objectFit:"contain",borderRadius:Math.max(16,width*0.02)}}/></div>
+      : active.imageTreatment==="float" ? <div style={{width:"88%",height:"86%",padding:"4%",background:brand.ground,border:`2px solid ${brand.line}`,borderRadius:Math.max(18,width*0.02),boxShadow:`0 30px 90px ${brand.ink}33`,transform:`translateY(${(1-enter)*60}px) rotate(${(1-enter)*-5+Math.sin(local/35)*1.5}deg)`}}><Img src={assets[active.asset]} style={{width:"100%",height:"100%",objectFit:"contain"}}/></div>
+      : <Img src={assets[active.asset]} style={{width:"100%",height:"100%",objectFit:active.imageTreatment==="contain"?"contain":"cover",borderRadius:24}}/>
     ) : active.kind === "product" ? (
       <ProductArt motif={plan.motif} brand={brand} frame={local} enter={enter} size={artSize}/>
     ) : active.kind === "emblem" ? (
