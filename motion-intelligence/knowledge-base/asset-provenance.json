@@ -1,0 +1,17 @@
+{
+  "generator": "Built-in image_gen tool via imagegen skill",
+  "sourceMediaUsedAsImageInput": false,
+  "assets": [
+    {
+      "path": "public/motion-intelligence/assets/thoughtful-hoodie.png",
+      "alphaVerified": true,
+      "prompt": "Use case: photorealistic-natural. Asset type: original transparent cutout for an editable motion-graphics reconstruction. A fictional young adult man with tousled dark curly hair wearing a mustard yellow hoodie and charcoal trousers, seated in a crouched casual thoughtful pose, elbows on knees, chin resting in one hand, gazing slightly upward to the left with a bored thoughtful expression. Full body, front three-quarter view, realistic editorial studio photograph, soft dimensional lighting. Isolated subject only on genuine transparent background, clean silhouette. No furniture, no text, no logos, no watermark. Do not resemble a known person."
+    },
+    {
+      "path": "public/motion-intelligence/assets/sculptural-brain.png",
+      "alphaVerified": true,
+      "prompt": "Use case: stylized-concept. Asset type: original transparent sculptural cutout for a motion graphic about storytelling in the mind. Two elegant dark graphite metallic human hands emerging from below, palms facing inward, gently cradling a realistically folded human brain above them. The brain is polished charcoal silver, richly detailed organic gyri, sculptural museum-object quality, soft studio lighting, finely defined edges and high dimensional contrast. Symmetric frontal composition, hands and brain only, wrists extend to lower edge, portrait composition. Genuine transparent background. No pedestal, no text, no logos, no watermark."
+    }
+  ],
+  "limitations": "These are generated original replacement assets, not recovered reference assets. No claim of identical identity or source licensing is made."
+}

@@ -1,0 +1,5 @@
+# Install within a dedicated virtual environment. Full lock from tested host is adjacent.
+numpy>=2,<3
+Pillow>=11,<14
+opencv-python-headless>=4.10,<6
+scenedetect>=0.6,<0.8

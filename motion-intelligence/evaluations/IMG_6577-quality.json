@@ -1,0 +1,101 @@
+{
+  "id": "IMG_6577",
+  "reviewer": "Codex visual inspection; not human approval",
+  "status": "review-draft-with-documented-limitations",
+  "render": {
+    "id": "Reference6577",
+    "status": "rendered",
+    "started": "2026-12-02T15:49:37.452Z",
+    "completed": "2026-12-02T15:50:01.765Z",
+    "path": "outputs/reconstructions/Reference6577.mp4",
+    "fingerprint": "fbf976879e69bf2ab789f9507e91998d339fdb30b6cb1134d669fa5bf4804ecd",
+    "scale": 1,
+    "width": 720,
+    "height": 1280,
+    "frames": 912,
+    "duration": 30.4,
+    "quality": "full-resolution render"
+  },
+  "inspection": {
+    "method": "Inspected timestamped source sheets, rendered comparison sheets and dense transition bursts; computer-vision static and temporal diagnostics. No successful multimodal quality-scoring API call is claimed.",
+    "evidence": [
+      "outputs/comparisons/IMG_6577/sheet-01.jpg",
+      "outputs/comparisons/IMG_6577/transition-burst.jpg",
+      "outputs/comparisons/IMG_6577/side-by-side.mp4"
+    ],
+    "cycles": "Initial preview + three correction passes. Some unchanged compositions were rerendered to keep a consistent source fingerprint."
+  },
+  "scores": [
+    {
+      "category": "Visual composition",
+      "score": 7,
+      "outOf": 10,
+      "reason": "White/green hierarchy, macro clock, audience framing and accumulating system are recognisable; several subject sizes differ."
+    },
+    {
+      "category": "Typography",
+      "score": 6.5,
+      "outOf": 10,
+      "reason": "Editorial serif/sans contrast is retained; font identity, weight and tracking remain substitutes."
+    },
+    {
+      "category": "Animation smoothness",
+      "score": 7,
+      "outOf": 10,
+      "reason": "Frame-driven paths and springs are continuous; the source has more selective directional blur and subtle follow-through."
+    },
+    {
+      "category": "Timing and pacing",
+      "score": 6,
+      "outOf": 10,
+      "reason": "Overall scene durations are preserved; several interior word and badge events are still approximate."
+    },
+    {
+      "category": "Transition quality",
+      "score": 5.5,
+      "outOf": 10,
+      "reason": "Camera displacement is editable but does not recover every original vertical whip or continuous shared-object move."
+    },
+    {
+      "category": "Visual sophistication",
+      "score": 6.5,
+      "outOf": 10,
+      "reason": "Custom clock geometry, leader-line hexagons, counters and marker strokes go beyond text presets; lighting remains simplified."
+    },
+    {
+      "category": "Reference similarity",
+      "score": 6,
+      "outOf": 10,
+      "reason": "The core visual argument is close enough to inspect meaningfully; screenshots, tiny details and creator identity are substituted."
+    },
+    {
+      "category": "Audio synchronization",
+      "score": 1,
+      "outOf": 10,
+      "reason": "Original scene accents exist, but source narration/music and their precise sync are not reproduced."
+    },
+    {
+      "category": "Technical rendering quality",
+      "score": 9,
+      "outOf": 10,
+      "reason": "Full-resolution 30fps render and expected 912 video frames; native audio stream present."
+    }
+  ],
+  "remainingImprovements": [
+    "Refine direction and acceleration of each clock/audience/review transition.",
+    "Match font metrics and final pill spacing using an authorized face.",
+    "Add authorized narration and verify word-level sync."
+  ],
+  "metrics": {
+    "meanBlurredMAE": 0.0294,
+    "meanForegroundIoU": 0.2745,
+    "flowCorrelation": 0.37522750333079136,
+    "meanAbsoluteFlowDifference": 0.3223709738658657
+  },
+  "humanApproval": "pending",
+  "limitations": [
+    "Scores are explicit subjective agent assessments, not measured ground truth or a professional client acceptance.",
+    "Only the first source obtained successful Gemini commentary.",
+    "Source music/narration absent; audio similarity is deliberately low."
+  ]
+}

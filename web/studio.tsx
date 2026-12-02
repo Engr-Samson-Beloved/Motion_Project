@@ -1,4 +1,6 @@
-﻿import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {directMotionPlan,balanceReadingTime} from "./lib/direct-plan";
+import {referenceMemoryPrompt} from "./lib/reference-memory";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FC } from "react";
 
 import { useSandbox } from "./lib/use-sandbox";
@@ -42,9 +44,9 @@ import {
 } from "./lib/storage";
 import { scaleFor, type RenderQuality } from "./lib/render";
 import { sampleFrames } from "./lib/stills";
-import {fitPlanToBeats, parseMotionPlan, planPrompt, planSystemPrompt, preserveFocusedRevision, requestedBeats, requestedSeconds, sourceFromPlan, spreadSceneLayouts, type MotionPlan, type MotionScene} from "./lib/plan";
+import {fitPlanToBeats, parseMotionPlan, planPrompt, planSystemPrompt, preserveFocusedRevision, requestedBeats, requestedSeconds, sourceFromPlan, spreadSceneLayouts, type MotionPlan, type MotionScene, SCENE_KINDS, SCENE_MOTIONS} from "./lib/plan";
 import {conceptPrompt, conceptSystemPrompt, parseCreativeConcepts, planFingerprint, type CreativeConcept} from "./lib/concept";
-import {applyVisualReview,visualReviewPrompt} from "./lib/visual-review";
+import {applyVisualReview,visualReviewPrompt,reviewFrameSamples} from "./lib/visual-review";
 import {findVideoSample} from "./lib/samples";
 
 const DEFAULT_CREDENTIALS: Credentials = {
@@ -431,6 +433,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
       setSampleChosen(true);
       const selectedDirection=findDirection(sample.direction);
       setDirection(selectedDirection);
+      if(!params.has("brand")&&sample.previewBrand){const previewBrand=sample.previewBrand;setBrand(current=>current.id==="neutral"?previewBrand:current);}
       setPlan(sample.plan);
       setSource(sourceFromPlan(sample.plan,selectedDirection.beat));
       setName(sample.title);
@@ -614,21 +617,27 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
 
       try {
         const imageReferences = await Promise.all(assets.map(prepareImageReference));
+        const directedBrief=sampleChosen&&plan?`${userPrompt}\nSelected starting structure: ${plan.thesis}. Adapt its progression to this business; all placeholder words are examples, not customer facts.`:userPrompt;
         setCreationStage("designing");
         if (authoringMode === "planned") {
           const response = await generateWithUsage({
             credentials,
             task:"planning",
-            system: planSystemPrompt,
-            prompt: planPrompt(concept ? `${userPrompt}\n\nCustomer selected this visual direction: ${concept.name}. Visual thesis: ${concept.idea}. Opening: ${concept.opening}. Scene arc: ${concept.sceneArc}. Text motion: ${concept.textTreatment}. Use the ${concept.grammar} grammar and vary the scene layouts. These are creative instructions, not additional factual claims.` : userPrompt, direction.bpm, assets.map((asset) => asset.name), brand, mode === "edit" ? plan ?? undefined : undefined,assetBrief(assets,brand.logoAsset)),
+            system: planSystemPrompt + referenceMemoryPrompt(userPrompt),
+            prompt: planPrompt(concept ? `${directedBrief}\n\nCustomer selected this visual direction: ${concept.name}. Visual thesis: ${concept.idea}. Opening: ${concept.opening}. Scene arc: ${concept.sceneArc}. Text motion: ${concept.textTreatment}. Use the ${concept.grammar} grammar and vary the scene layouts. These are creative instructions, not additional factual claims.` : directedBrief, direction.bpm, assets.map((asset) => asset.name), brand, mode === "edit" ? plan ?? undefined : undefined,assetBrief(assets,brand.logoAsset)),
             images: imageReferences,
             maxTokens: 3500,
             signal: controller.signal,
             onToken: (chunk) => setStreamed((prior) => prior + chunk),
           });
           let rawPlan: MotionPlan;
+          const factualBrief=[directedBrief,assetBrief(assets,brand.logoAsset),mode==="edit"&&plan?plan.scenes.map(scene=>`${scene.headline} ${scene.detail} ${(scene.items||[]).join(" ")}`).join("\n"):""].join("\n");
+          const parseDirected=(candidate:string)=>{
+            const parsed=parseMotionPlan(candidate,assets.map(asset=>asset.name));
+            return mode==="create"||plan?.version===2?directMotionPlan(parsed,factualBrief,brand):parsed;
+          };
           try {
-            rawPlan = parseMotionPlan(response, assets.map((asset) => asset.name));
+            rawPlan = parseDirected(response);
           } catch (validationError) {
             // Some otherwise useful providers occasionally return a near-valid
             // storyboard. Repair it once against the same strict contract rather
@@ -638,14 +647,14 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
             const repair = await generateWithUsage({
               credentials,
               task: "planning",
-              system: planSystemPrompt,
-              prompt: `Repair the candidate scene plan below into the exact JSON schema required by the system. Return JSON only. Keep the customer's supplied facts and wording; do not add claims, links, assets, or business details. Fix only schema, length, scene, and timing problems.\n\nValidation problem: ${validationError instanceof Error ? validationError.message : "Invalid scene plan"}\n\nCandidate plan:\n${response}`,
+              system: planSystemPrompt + referenceMemoryPrompt(userPrompt),
+              prompt: `Repair the candidate scene plan below into the exact JSON schema required by the system. Return JSON only. Keep the customer's supplied facts and wording; do not add claims, links, assets, or business details. Fix only schema, length, scene, and timing problems.\n\nValidation problem: ${validationError instanceof Error ? validationError.message : "Invalid scene plan"}\n\nCustomer brief and supplied facts:\n${factualBrief}\n\nCandidate plan:\n${response}`,
               images: imageReferences,
               maxTokens: 3500,
               signal: controller.signal,
               onToken: (chunk) => setStreamed((prior) => prior + chunk),
             });
-            rawPlan = parseMotionPlan(repair, assets.map((asset) => asset.name));
+            rawPlan = parseDirected(repair);
           }
           rawPlan.scenes=rawPlan.scenes.map((scene)=>{
             if(scene.kind!=="image")return scene;
@@ -656,7 +665,9 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
           const parsedPlan = mode === "edit" && plan ? preserveFocusedRevision(plan,rawPlan,userPrompt) : spreadSceneLayouts(rawPlan);
           const explicitSeconds=requestedSeconds(userPrompt);
           const targetSeconds=explicitSeconds??(mode==="edit"&&plan?.durationInFrames?plan.durationInFrames/30:null);
-          const nextPlan = {...fitPlanToBeats(parsedPlan, explicitSeconds===null?null:requestedBeats(`${explicitSeconds} seconds`,direction.bpm)),durationInFrames:targetSeconds===null?undefined:Math.round(targetSeconds*30)};
+          const directedPlan=mode==="create"||plan?.version===2?directMotionPlan(parsedPlan,factualBrief,brand):{...parsedPlan,version:plan?.version};
+          const fittedPlan = {...fitPlanToBeats(directedPlan, explicitSeconds===null?null:requestedBeats(`${explicitSeconds} seconds`,direction.bpm)),durationInFrames:targetSeconds===null?undefined:Math.round(targetSeconds*30)};
+          const nextPlan=mode==="create"?balanceReadingTime(fittedPlan,direction.bpm):fittedPlan;
           setChangedSceneIds(mode === "edit" && plan ? nextPlan.scenes.filter((scene,index)=>JSON.stringify(scene)!==JSON.stringify(plan.scenes[index])).map((scene)=>scene.id) : []);
           const nextSource = sourceFromPlan(nextPlan, direction.beat);
           setCreationStage("assembling");
@@ -689,7 +700,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
         const first = await generateWithUsage({
           credentials,
           task:"code",
-          system: systemPrompt(brand, direction),
+          system: systemPrompt(brand, direction) + referenceMemoryPrompt(userPrompt),
           prompt: generationPrompt,
           images: imageReferences,
           signal: controller.signal,
@@ -709,7 +720,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
           const fixed = await generateWithUsage({
             credentials,
             task:"code",
-            system: systemPrompt(brand, direction),
+            system: systemPrompt(brand, direction) + referenceMemoryPrompt(userPrompt),
             prompt: `${repairPreamble(first, result.message)}${assetGuidance}`,
             images: imageReferences,
             signal: controller.signal,
@@ -760,7 +771,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
   );
 
   const prepareCreation = useCallback(async (request:string,mode:"create"|"edit") => {
-    if (mode === "edit" || authoringMode === "code" || !creativeV2) {void run(request,mode);return;}
+    if (mode === "edit" || sampleChosen || authoringMode === "code" || !creativeV2) {void run(request,mode);return;}
     setConceptChoice(null);
     setError(null);
     setBusy("concepting");
@@ -770,7 +781,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
     try {
       const references=await Promise.all(assets.map(prepareImageReference));
       const recentStructures=saved.slice(0,12).map((draft)=>draft.visualFingerprint).filter((value):value is string=>Boolean(value));
-      const response=await generateWithUsage({credentials,task:"concept",system:conceptSystemPrompt,prompt:conceptPrompt(request,brand,assets.filter((asset)=>asset.name!==brand.logoAsset).map((asset)=>asset.name),direction.name,recentStructures,assetBrief(assets,brand.logoAsset)),images:references,maxTokens:2200,signal:controller.signal});
+      const response=await generateWithUsage({credentials,task:"concept",system:conceptSystemPrompt+referenceMemoryPrompt(request),prompt:conceptPrompt(request,brand,assets.filter((asset)=>asset.name!==brand.logoAsset).map((asset)=>asset.name),direction.name,recentStructures,assetBrief(assets,brand.logoAsset)),images:references,maxTokens:2200,signal:controller.signal});
       const options=parseCreativeConcepts(response);
       setConceptChoice({request,options});
     } catch(thrown) {
@@ -780,11 +791,11 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
       setCreationStage(null);
       generateAbort.current=null;
     }
-  },[assets,authoringMode,brand,credentials,creativeV2,direction.name,generateWithUsage,run,saved]);
+  },[assets,authoringMode,brand,credentials,creativeV2,direction.name,generateWithUsage,run,saved,sampleChosen]);
 
   const beginVideo = useCallback((request:string) => {
     if (!request.trim() || !hasKey || busy || assetReviewRequest || assetReviewBusy) return;
-    const mode = source ? "edit" as const : "create" as const;
+    const mode = source && !sampleChosen ? "edit" as const : "create" as const;
     if(authoringMode==="planned"&&(!source||sampleChosen)&&!assetReviewRequest&&assets.some((asset)=>asset.name!==brand.logoAsset&&!asset.reviewed)){
       void analyzeUploadedImages(request);return;
     }
@@ -886,7 +897,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
       const fixed = await generateWithUsage({
         credentials,
         task:"code",
-        system: systemPrompt(brand, direction),
+        system: systemPrompt(brand, direction) + referenceMemoryPrompt(sourcePrompt),
         prompt: `${repairPreamble(source, runtimeError.message)}${assetGuidance}`,
         images: imageReferences,
         signal: controller.signal,
@@ -909,16 +920,16 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
       setStreamed("");
       generateAbort.current = null;
     }
-  }, [assets, assetsByName, brand, busy, credentials, direction, generateWithUsage, hasKey, loadSandbox, sandboxState.error, source]);
+  }, [assets, assetsByName, brand, busy, credentials, direction, generateWithUsage, hasKey, loadSandbox, sandboxState.error, source, sourcePrompt]);
 
   const reviewPlannedVisuals=useCallback(async()=>{
     if(!plan||!source||!config||!hasKey||busy)return;
     setBusy("polishing");setError(null);setSaveNotice(null);
     const controller=new AbortController();generateAbort.current=controller;
     try{
-      const frames=sampleFrames(config.durationInFrames,4);
+      const frames=reviewFrameSamples(plan,config.durationInFrames);
       const stills=await captureStills(frames);
-      const response=await generateWithUsage({credentials,task:"visual-review",system:"You are a motion design art director. Return only valid JSON with the requested scene layouts and motion choices.",prompt:visualReviewPrompt(plan),images:stills.map((dataUrl,index)=>({name:`scene-review-${index+1}.jpg`,dataUrl,type:"image/jpeg"})),maxTokens:1100,signal:controller.signal});
+      const response=await generateWithUsage({credentials,task:"visual-review",system:"You are a motion design art director. Return only valid JSON with the requested scene layouts and motion choices.",prompt:visualReviewPrompt(plan,frames),images:stills.map((dataUrl,index)=>({name:`scene-review-${index+1}.jpg`,dataUrl,type:"image/jpeg"})),maxTokens:2300,signal:controller.signal});
       const next=applyVisualReview(plan,response);
       if(JSON.stringify(next.scenes)===JSON.stringify(plan.scenes)){setSaveNotice("The review found no layout or motion change to make.");return;}
       const nextSource=sourceFromPlan(next,direction.beat);
@@ -952,7 +963,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
       let revised: string;
       try {
         revised = await generateWithUsage({
-          credentials, task:"code", system: systemPrompt(brand, direction), prompt: instructions,
+          credentials, task:"code", system: systemPrompt(brand, direction) + referenceMemoryPrompt(sourcePrompt), prompt: instructions,
           images: references, signal: controller.signal,
           onToken: (chunk) => setStreamed((prior) => prior + chunk),
         });
@@ -961,7 +972,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
         if (controller.signal.aborted || !/image|vision|multimodal|unsupported content/i.test(message)) throw thrown;
         setStreamed("");
         revised = await generateWithUsage({
-          credentials, task:"code", system: systemPrompt(brand, direction),
+          credentials, task:"code", system: systemPrompt(brand, direction) + referenceMemoryPrompt(sourcePrompt),
           prompt: `${instructions}\n\nThis model cannot inspect the rendered frames. Diagnose and improve the visual design from the source code and brief alone.`,
           signal: controller.signal,
           onToken: (chunk) => setStreamed((prior) => prior + chunk),
@@ -972,7 +983,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
       if (!result.ok) {
         setStreamed("");
         revised = await generateWithUsage({
-          credentials, task:"code", system: systemPrompt(brand, direction),
+          credentials, task:"code", system: systemPrompt(brand, direction) + referenceMemoryPrompt(sourcePrompt),
           prompt: repairPreamble(revised, result.message), signal: controller.signal,
           onToken: (chunk) => setStreamed((prior) => prior + chunk),
         });
@@ -991,7 +1002,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
       setStreamed("");
       generateAbort.current = null;
     }
-  }, [assetsByName, brand, busy, captureStills, config, credentials, direction, generateWithUsage, hasKey, loadSandbox, source]);
+  }, [assetsByName, brand, busy, captureStills, config, credentials, direction, generateWithUsage, hasKey, loadSandbox, source, sourcePrompt]);
 
   const onSave = useCallback(async () => {
     if (!source) {
@@ -1344,13 +1355,17 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
               <input aria-label={`Scene ${index + 1} headline`} value={scene.headline} maxLength={80} onChange={(event) => updateScene(index,{headline:event.target.value})}/>
               <input aria-label={`Scene ${index + 1} detail`} value={scene.detail} maxLength={130} onChange={(event) => updateScene(index,{detail:event.target.value})}/>
               <div className="plan-scene-controls"><select aria-label={`Scene ${index + 1} visual`} value={scene.kind} onChange={(event) => {const kind=event.target.value as MotionScene["kind"];updateScene(index,{kind,asset:kind === "logo" ? brand.logoAsset : kind === "image" ? scene.asset ?? assets[0]?.name : scene.asset});}}>
-                {(["type","orbit","signal","split","stack","product","emblem",...(assets.length?["image"]:[]),...(brand.logoAsset?["logo"]:[])] as MotionScene["kind"][]).map((kind)=><option key={kind} value={kind}>{kind}</option>)}
-              </select><select aria-label={`Scene ${index + 1} motion`} value={scene.motion} onChange={(event) => updateScene(index,{motion:event.target.value as MotionScene["motion"]})}>{(["rise","wipe","scale","drift","stagger","slam"] as const).map((motion)=><option key={motion}>{motion}</option>)}</select><label>Beats <input type="number" min={2} max={32} value={scene.beats} onChange={(event)=>updateScene(index,{beats:Math.max(2,Math.min(32,Number(event.target.value)||2))})}/></label></div>
+                {(SCENE_KINDS.filter(kind=>(plan.version===2||!["diagram","pills","metric"].includes(kind))&&(kind!=="image"&&kind!=="logo"||kind==="image"&&assets.length>0||kind==="logo"&&Boolean(brand.logoAsset)))).map((kind)=><option key={kind} value={kind}>{kind}</option>)}
+              </select><select aria-label={`Scene ${index + 1} motion`} value={scene.motion} onChange={(event) => updateScene(index,{motion:event.target.value as MotionScene["motion"]})}>{(SCENE_MOTIONS).map((motion)=><option key={motion}>{motion}</option>)}</select><label>Beats <input type="number" min={2} max={32} value={scene.beats} onChange={(event)=>updateScene(index,{beats:Math.max(2,Math.min(32,Number(event.target.value)||2))})}/></label></div>
+              {plan.version===2&&<div className="plan-scene-controls"><label>Scene change<select disabled={index===0} title={index===0?"The opening starts immediately. Scene changes apply to later scenes.":undefined} value={index===0?"cut":scene.transition||"cut"} onChange={event=>{
+                // eslint-disable-next-line @remotion/non-pure-animation -- Data for a frame-driven scene change, not CSS transition.
+                updateScene(index,{transition:event.target.value as MotionScene["transition"]});
+              }}><option value="cut">{index===0?"Start immediately":"Clean cut"}</option><option value="wipe">Reveal</option><option value="push">Slide</option><option value="iris">Circle reveal</option></select></label><label>Type style<select value={scene.textTreatment||"words"} onChange={event=>updateScene(index,{textTreatment:event.target.value as MotionScene["textTreatment"]})}><option value="words">Word reveal</option><option value="mask">Cinematic reveal</option><option value="editorial">Editorial</option><option value="scale">Bold impact</option></select></label><label>Colour field<select value={scene.tone||"base"} onChange={event=>updateScene(index,{tone:event.target.value as MotionScene["tone"]})}><option value="base">Brand background</option><option value="accent">Brand accent</option><option value="ink">Dark contrast</option></select></label></div>}
               {scene.kind === "image" && <><select aria-label={`Scene ${index + 1} image`} value={scene.asset ?? ""} onChange={(event)=>{const asset=assets.find((item)=>item.name===event.target.value);updateScene(index,{asset:event.target.value,imageTreatment:asset?.role==="screenshot"?"phone":asset?.role==="mockup"?"float":asset?.role==="graphic"?"contain":"fill"});}}>{assets.map((asset)=><option key={asset.name} value={asset.name}>{asset.name}</option>)}</select><select aria-label={`Scene ${index + 1} image display`} value={scene.imageTreatment||"fill"} onChange={(event)=>updateScene(index,{imageTreatment:event.target.value as MotionScene["imageTreatment"]})}><option value="fill">Fill the scene</option><option value="contain">Show entire image</option><option value="phone">Show in phone</option><option value="float">Floating mockup</option></select></>}
             </div>)}
           </details> : null}
 
-          {plan?.grammar && source && !busy && authoringMode === "planned" ? <div className="prompt-tools"><button type="button" className="ghost" disabled={!hasKey} onClick={()=>void reviewPlannedVisuals()}>✦ Review this video’s visuals</button><small>Checks four actual frames and suggests layout and motion changes. Your words, assets, and timing stay fixed. This uses one AI request.</small></div> : null}
+          {plan?.grammar && source && !busy && authoringMode === "planned" ? <div className="prompt-tools"><button type="button" className="ghost" disabled={!hasKey} onClick={()=>void reviewPlannedVisuals()}>✦ Review this video’s visuals</button><small>Checks scene-aware frames, including the ending, and refines composition, type and transitions. Your words, assets and timing stay fixed. Uses one AI request.</small></div> : null}
 
           {source && config && !busy && authoringMode === "code" ? (
             <div className="prompt-tools">
@@ -1517,7 +1532,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
           {timelineOpen&&plan&&tab==="preview"&&<section className="creator-timeline" aria-label="Edit video scenes">
             <div className="creator-timeline-head"><strong>Scene timeline</strong><span>{plan.scenes.length} scenes · {((plan.scenes.reduce((total,scene)=>total+scene.beats,0)*sceneFramesPerBeat)/30).toFixed(1)} sec</span></div>
             <div className="creator-timeline-track">{plan.scenes.map((scene,index)=><button key={scene.id} type="button" className={`${selectedScene===index?"selected ":""}${changedSceneIds.includes(scene.id)?"changed":""}`} style={{flex:scene.beats}} onClick={()=>{setSelectedScene(index);seekPreview(plan.scenes.slice(0,index).reduce((total,item)=>total+item.beats,0)*sceneFramesPerBeat);}} title={`${scene.headline} · ${(scene.beats*sceneFramesPerBeat/30).toFixed(1)} seconds`}><span>{index+1} · {(scene.beats*sceneFramesPerBeat/30).toFixed(1)}s{changedSceneIds.includes(scene.id)?" · Changed":""}</span><strong>{scene.headline}</strong></button>)}</div>
-            {plan.scenes[selectedScene]&&<div className="creator-timeline-controls"><label>On-screen words<input value={plan.scenes[selectedScene].headline} maxLength={80} onChange={(event)=>updateScene(selectedScene,{headline:event.target.value})}/></label><label>Supporting line<input value={plan.scenes[selectedScene].detail} maxLength={130} onChange={(event)=>updateScene(selectedScene,{detail:event.target.value})}/></label><label>Duration in beats<input type="number" min={2} max={32} value={plan.scenes[selectedScene].beats} onChange={(event)=>updateScene(selectedScene,{beats:Math.max(2,Math.min(32,Number(event.target.value)||2))})}/></label><label>Visual style<select value={plan.scenes[selectedScene].kind} onChange={(event)=>{const kind=event.target.value as MotionScene["kind"];updateScene(selectedScene,{kind,asset:kind==="logo"?brand.logoAsset:kind==="image"?plan.scenes[selectedScene].asset??assets[0]?.name:plan.scenes[selectedScene].asset});}}>{(["type","orbit","signal","split","stack","product","emblem",...(assets.length?["image"]:[]),...(brand.logoAsset?["logo"]:[])] as MotionScene["kind"][]).map((kind)=><option key={kind}>{kind}</option>)}</select></label><label>Motion<select value={plan.scenes[selectedScene].motion} onChange={(event)=>updateScene(selectedScene,{motion:event.target.value as MotionScene["motion"]})}>{(["rise","wipe","scale","drift","stagger","slam"] as const).map((motion)=><option key={motion}>{motion}</option>)}</select></label></div>}
+            {plan.scenes[selectedScene]&&<div className="creator-timeline-controls"><label>On-screen words<input value={plan.scenes[selectedScene].headline} maxLength={80} onChange={(event)=>updateScene(selectedScene,{headline:event.target.value})}/></label><label>Supporting line<input value={plan.scenes[selectedScene].detail} maxLength={130} onChange={(event)=>updateScene(selectedScene,{detail:event.target.value})}/></label><label>Duration in beats<input type="number" min={2} max={32} value={plan.scenes[selectedScene].beats} onChange={(event)=>updateScene(selectedScene,{beats:Math.max(2,Math.min(32,Number(event.target.value)||2))})}/></label><label>Visual style<select value={plan.scenes[selectedScene].kind} onChange={(event)=>{const kind=event.target.value as MotionScene["kind"];updateScene(selectedScene,{kind,asset:kind==="logo"?brand.logoAsset:kind==="image"?plan.scenes[selectedScene].asset??assets[0]?.name:plan.scenes[selectedScene].asset});}}>{(SCENE_KINDS.filter(kind=>(plan.version===2||!["diagram","pills","metric"].includes(kind))&&(kind!=="image"&&kind!=="logo"||kind==="image"&&assets.length>0||kind==="logo"&&Boolean(brand.logoAsset)))).map((kind)=><option key={kind}>{kind}</option>)}</select></label><label>Motion<select value={plan.scenes[selectedScene].motion} onChange={(event)=>updateScene(selectedScene,{motion:event.target.value as MotionScene["motion"]})}>{(SCENE_MOTIONS).map((motion)=><option key={motion}>{motion}</option>)}</select></label></div>}
             <div className="timeline-chat"><label htmlFor="timeline-chat-input">Ask AI to edit this video</label><div className="timeline-chat-row"><input id="timeline-chat-input" value={prompt} onChange={(event)=>{setPrompt(event.target.value);setProposedPrompt(null);setPromptBeforeRefine(null);}} onKeyDown={(event)=>{if(event.key==="Enter"&&!busy&&hasKey&&!pendingBrief)beginVideo(prompt);}} placeholder="Try: Make the opening more energetic"/><button type="button" className="ghost" disabled={!prompt.trim()||!hasKey||Boolean(busy)} onClick={()=>void refinePrompt()}>✦ Refine</button><button type="button" className="primary" disabled={!prompt.trim()||!hasKey||Boolean(busy)||Boolean(pendingBrief)} onClick={()=>beginVideo(prompt)}>Send change</button></div>{promptBeforeRefine&&!proposedPrompt&&<button type="button" className="ghost" onClick={()=>{setPrompt(promptBeforeRefine);setPromptBeforeRefine(null);}}>Undo refinement</button>}{proposedPrompt&&<div className="prompt-review"><strong>Suggested clearer brief</strong><p>{proposedPrompt}</p><div><button type="button" className="primary" onClick={()=>{setPromptBeforeRefine(prompt);setPrompt(proposedPrompt);setProposedPrompt(null);}}>Use this wording</button><button type="button" className="ghost" onClick={()=>setProposedPrompt(null)}>Keep my words</button></div></div>}{busy&&<small>Updating your draft…</small>}{messages.length>0&&<small>{messages[messages.length-1].text}</small>}</div>
           </section>}
 

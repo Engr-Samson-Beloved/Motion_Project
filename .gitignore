@@ -26,3 +26,34 @@ refs/*
 # data. Look at a new capture before adding it.
 .env*
 !.env.example
+
+# Local motion analysis runtime, source media and generated previews
+.venv-motion/
+Samples/
+samples/
+motion-intelligence/extracted-frames/
+motion-intelligence/analysis/**/audio.wav
+motion-intelligence/analysis/**/analysis-video.mp4
+outputs/
+# Native offline OCR executable is rebuilt from Swift source
+scripts/motion/ocr
+scripts/motion/__pycache__/
+
+# Generated analysis evidence: retain reviewed prose and compact metadata only.
+motion-intelligence/analysis/*
+!motion-intelligence/analysis/IMG_*/
+motion-intelligence/analysis/IMG_*/*
+!motion-intelligence/analysis/IMG_*/analysis.md
+!motion-intelligence/analysis/IMG_*/metadata.json
+
+# Local render diagnostics/checkpoints; keep the curated quality reviews.
+motion-intelligence/evaluations/*
+!motion-intelligence/evaluations/*-quality.md
+!motion-intelligence/evaluations/*-quality.json
+!motion-intelligence/evaluations/scorecard.md
+motion-intelligence/progress.json
+
+# Local feedback can contain customer information; rebuild the index as needed.
+motion-intelligence/knowledge-base/index.json
+motion-intelligence/knowledge-base/feedback.jsonl
+motion-intelligence/knowledge-base/product-feedback.jsonl

@@ -100,6 +100,49 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
     : MAX_OUTPUT_TOKENS;
   const controller = new AbortController();
   res.on("close", () => controller.abort());
+  const runGemini = async (fallback = false) => {
+      const model = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
+      const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        method: "POST",
+        signal: fallback ? AbortSignal.any([controller.signal,AbortSignal.timeout(45000)]) : controller.signal,
+        headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey! },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: body.system }] },
+          contents: [{ role: "user", parts: [
+            { text: body.prompt },
+            ...images.map((image) => ({ inline_data: { mime_type: image.image_url.url.match(/^data:(.*?);base64,/)?.[1] || "image/png", data: image.image_url.url.split(",", 2)[1] || "" } })),
+          ] }],
+          generationConfig: { maxOutputTokens: maxTokens, ...(["planning","concept","asset-review","visual-review"].includes(String(body.task)) ? {responseMimeType:"application/json"} : {}) },
+        }),
+      });
+      const result = await upstream.json() as { error?: { message?: string }; candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[]; usageMetadata?: GeminiUsage };
+      if (!upstream.ok) return reply(res, upstream.status, result.error?.message || "Gemini could not create the video.");
+      const usage = result.usageMetadata;
+      // Provider-reported counts are authoritative. Keep prompts, assets and keys
+      // out of logs; serverless logs are diagnostic, not a durable credit ledger.
+      if (usage) console.info("ai_usage", JSON.stringify({
+        provider: "gemini", model,
+        inputTokens: usage.promptTokenCount ?? null,
+        outputTokens: usage.candidatesTokenCount ?? null,
+        thinkingTokens: usage.thoughtsTokenCount ?? null,
+        totalTokens: usage.totalTokenCount ?? null,
+      }));
+      const output = result.candidates?.[0]?.content?.parts?.filter(part=>!part.thought).map((part) => part.text || "").join("") || "";
+      if (!output.trim()) return reply(res, 502, "Gemini returned no design. Try a shorter request.");
+      res.statusCode = 200;
+      res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+      res.setHeader("Cache-Control", "no-cache, no-transform");
+      res.write(`data: ${JSON.stringify({ choices: [{ delta: { content: output }, finish_reason: "stop" }] })}\n\n`);
+      if (usage) res.write(`data: ${JSON.stringify({ usage: {
+        provider: "hosted", model,
+        inputTokens: usage.promptTokenCount ?? null,
+        outputTokens: usage.candidatesTokenCount ?? null,
+        thinkingTokens: usage.thoughtsTokenCount ?? null,
+        totalTokens: usage.totalTokenCount ?? null,
+      } })}\n\n`);
+      res.end("data: [DONE]\n\n");
+      return;
+  };
   try {
     if (provider === "freemodel") {
       const task = typeof body.task === "string" ? body.task : "";
@@ -116,7 +159,7 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
         try {
           upstream = await fetch(FREEMODEL_UPSTREAM, {
             method: "POST",
-            signal: controller.signal,
+            signal: effort === "good" ? AbortSignal.any([controller.signal,AbortSignal.timeout(35000)]) : controller.signal,
             headers: { "Content-Type": "application/json", "Authorization": `Bearer ${freeModelKey}` },
             body: JSON.stringify({
               model,
@@ -135,9 +178,17 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
           transportError = error instanceof Error ? error.message : "The included AI could not be reached.";
           upstream = undefined;
           result = undefined;
+          if(controller.signal.aborted)return;
+          if(effort === "good" && geminiKey)break;
         }
       }
-      if (!upstream || !result || !upstream.ok) return reply(res, upstream?.status || 503, result?.error?.message || transportError || "Included AI is temporarily unavailable. Try again in a moment.");
+      if (!upstream || !result || !upstream.ok) {
+        if(effort==="good" && geminiKey && !controller.signal.aborted && (!upstream || [429,502,503,504].includes(upstream.status))){
+          res.setHeader("X-AI-Fallback","gemini");
+          return await runGemini(true);
+        }
+        return reply(res, upstream?.status || 503, result?.error?.message || transportError || "Included AI is temporarily unavailable. Try again in a moment.");
+      }
       const output = result.choices?.[0]?.message?.content || "";
       if (!output.trim()) return reply(res, 502, "FreeModel returned no design. Try a shorter request.");
       const usage = result.usage;
@@ -150,49 +201,7 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
       res.end("data: [DONE]\n\n");
       return;
     }
-    if (provider === "gemini") {
-      const model = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
-      const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-        method: "POST",
-        signal: controller.signal,
-        headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey! },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: body.system }] },
-          contents: [{ role: "user", parts: [
-            { text: body.prompt },
-            ...images.map((image) => ({ inline_data: { mime_type: image.image_url.url.match(/^data:(.*?);base64,/)?.[1] || "image/png", data: image.image_url.url.split(",", 2)[1] || "" } })),
-          ] }],
-          generationConfig: { maxOutputTokens: maxTokens },
-        }),
-      });
-      const result = await upstream.json() as { error?: { message?: string }; candidates?: { content?: { parts?: { text?: string }[] } }[]; usageMetadata?: GeminiUsage };
-      if (!upstream.ok) return reply(res, upstream.status, result.error?.message || "Gemini could not create the video.");
-      const usage = result.usageMetadata;
-      // Provider-reported counts are authoritative. Keep prompts, assets and keys
-      // out of logs; serverless logs are diagnostic, not a durable credit ledger.
-      if (usage) console.info("ai_usage", JSON.stringify({
-        provider: "gemini", model,
-        inputTokens: usage.promptTokenCount ?? null,
-        outputTokens: usage.candidatesTokenCount ?? null,
-        thinkingTokens: usage.thoughtsTokenCount ?? null,
-        totalTokens: usage.totalTokenCount ?? null,
-      }));
-      const output = result.candidates?.[0]?.content?.parts?.map((part) => part.text || "").join("") || "";
-      if (!output.trim()) return reply(res, 502, "Gemini returned no design. Try a shorter request.");
-      res.statusCode = 200;
-      res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
-      res.setHeader("Cache-Control", "no-cache, no-transform");
-      res.write(`data: ${JSON.stringify({ choices: [{ delta: { content: output }, finish_reason: "stop" }] })}\n\n`);
-      if (usage) res.write(`data: ${JSON.stringify({ usage: {
-        provider: "hosted", model,
-        inputTokens: usage.promptTokenCount ?? null,
-        outputTokens: usage.candidatesTokenCount ?? null,
-        thinkingTokens: usage.thoughtsTokenCount ?? null,
-        totalTokens: usage.totalTokenCount ?? null,
-      } })}\n\n`);
-      res.end("data: [DONE]\n\n");
-      return;
-    }
+    if (provider === "gemini") return await runGemini();
     const upstream = await fetch(UPSTREAM, {
       method: "POST",
       signal: controller.signal,
@@ -234,7 +243,7 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
     res.end();
   } catch (error) {
     if (!controller.signal.aborted && !res.headersSent) {
-      reply(res, 502, error instanceof Error ? error.message : "Hosted AI request failed.");
+      reply(res, 502, error instanceof Error && ["TimeoutError","AbortError"].includes(error.name) ? "The AI service took too long to respond. Please try again." : error instanceof Error ? error.message : "Hosted AI request failed.");
     } else if (!res.writableEnded) {
       res.end();
     }

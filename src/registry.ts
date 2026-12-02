@@ -1,4 +1,4 @@
-﻿/**
+/**
  * The composition registry.
  *
  * Every piece in this repo is declared here once, and read twice: `Root.tsx`
@@ -191,6 +191,13 @@ const defineLazy = (entry: {
 });
 
 export const COMPOSITIONS: readonly RegistryEntry[] = [
+  defineLazy({id:"Reference6577",lazyComponent:()=>import("./reference-compositions/References").then(m=>({default:m.Reference6577})),durationInFrames:912,width:720,height:1280,title:"Reference 6577 · reconstruction",blurb:"Editable procedural reference study; asset substitutions documented in motion-intelligence.",kind:"social",posterFrame:60}),
+  defineLazy({id:"Reference6578",lazyComponent:()=>import("./reference-compositions/References").then(m=>({default:m.Reference6578})),durationInFrames:510,width:720,height:1280,title:"Reference 6578 · reconstruction",blurb:"Editable procedural reference study; asset substitutions documented in motion-intelligence.",kind:"social",posterFrame:60}),
+  defineLazy({id:"Reference6579",lazyComponent:()=>import("./reference-compositions/References").then(m=>({default:m.Reference6579})),durationInFrames:648,width:718,height:1280,title:"Reference 6579 · reconstruction",blurb:"Editable procedural reference study; asset substitutions documented in motion-intelligence.",kind:"social",posterFrame:60}),
+  defineLazy({id:"Reference6580",lazyComponent:()=>import("./reference-compositions/References").then(m=>({default:m.Reference6580})),durationInFrames:921,width:720,height:1280,title:"Reference 6580 · reconstruction",blurb:"Editable procedural reference study; asset substitutions documented in motion-intelligence.",kind:"social",posterFrame:60}),
+  defineLazy({id:"Reference6581",lazyComponent:()=>import("./reference-compositions/References").then(m=>({default:m.Reference6581})),durationInFrames:402,width:720,height:1280,title:"Reference 6581 · reconstruction",blurb:"Editable procedural reference study; asset substitutions documented in motion-intelligence.",kind:"social",posterFrame:60}),
+  defineLazy({id:"Reference6582",lazyComponent:()=>import("./reference-compositions/References").then(m=>({default:m.Reference6582})),durationInFrames:263,width:720,height:1280,title:"Reference 6582 · reconstruction",blurb:"Editable procedural reference study; asset substitutions documented in motion-intelligence.",kind:"social",posterFrame:60}),
+  defineLazy({id:"LumaCommercial",lazyComponent:()=>import("./generated-compositions/LumaCommercial").then(m=>({default:m.LumaCommercial})),durationInFrames:450,width:720,height:1280,title:"Luma · Make room for light",blurb:"An original fifteen-second commercial for a fictional solar desk-light brand.",kind:"social",posterFrame:235}),
   define({id: "SkoolConnectWhyConnected", component: WhyConnected, durationInFrames: WHY_DURATION, width:1080, height:1920, kind:"social", title:"Why Connection Matters", blurb:"One continuous connected wireframe board. A sixty-second journey from scattered information to a clearer next step.", posterFrame:750}),
   define({id:"SkoolConnectWhyBoard",component:WhyBoard,durationInFrames:1,width:968,height:1334,kind:"still",title:"Why Connection Matters · storyboard",blurb:"Twelve stops on one connected design board."}),
   define({

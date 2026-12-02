@@ -1,0 +1,3205 @@
+{
+  "schemaVersion": 1,
+  "id": "IMG_6579",
+  "metadata": {
+    "id": "IMG_6579",
+    "source": "samples/IMG_6579.MP4",
+    "sha256": "5023c3e149c5a8f24e2ec93e1a1d0928bb90b1b5fe8f0a967dfd74e96b3cd09f",
+    "width": 718,
+    "height": 1280,
+    "fps": 30,
+    "duration": 21.6,
+    "decodedFrames": 648,
+    "extractedFrames": 165,
+    "sampling": "5 fps baseline; native frames when mean flow >2.2px or difference >0.13 at 180x320",
+    "palette": [
+      {
+        "hex": "#101010",
+        "pixels": 2159814
+      },
+      {
+        "hex": "#90d0f0",
+        "pixels": 1153646
+      },
+      {
+        "hex": "#b0d0f0",
+        "pixels": 997707
+      },
+      {
+        "hex": "#d0f0f0",
+        "pixels": 566694
+      },
+      {
+        "hex": "#70b0f0",
+        "pixels": 407947
+      },
+      {
+        "hex": "#70d0f0",
+        "pixels": 315656
+      },
+      {
+        "hex": "#d0d0f0",
+        "pixels": 143747
+      },
+      {
+        "hex": "#101030",
+        "pixels": 78653
+      },
+      {
+        "hex": "#f0f0f0",
+        "pixels": 44821
+      },
+      {
+        "hex": "#303030",
+        "pixels": 39180
+      }
+    ],
+    "flowMean": 0.7771,
+    "candidateSceneCount": 3
+  },
+  "creativeDirection": "Blue motivational visual essay: dimensional everyday metaphors, social proof and escalating calls to act.",
+  "designTokens": {
+    "accent": "#60bce9",
+    "ground": "#82c9f0",
+    "ink": "#070707",
+    "typography": {
+      "sans": "Arial",
+      "editorial": "Georgia italic",
+      "originalIdentity": "unverified"
+    },
+    "safeMargin": 45,
+    "designSize": [
+      720,
+      1280
+    ]
+  },
+  "scenes": [
+    {
+      "id": "IMG_6579-01",
+      "start": 0,
+      "end": 1.15,
+      "kind": "book",
+      "text": "You’ve got a story",
+      "description": "Two blue board covers, off-white page slabs and fine grey print rules with an open-page angle.",
+      "evidence": {
+        "sheet": "motion-intelligence/analysis/IMG_6579/sheet-01.jpg",
+        "frameRange": [
+          0,
+          34
+        ],
+        "status": "Observed content; manually estimated boundaries. Dense frames take precedence over model prose."
+      },
+      "layers": [
+        {
+          "id": "ground",
+          "kind": "background",
+          "zIndex": 0,
+          "properties": {
+            "bounds": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "paletteRole": "scene ground"
+          }
+        },
+        {
+          "id": "subject",
+          "kind": "book",
+          "zIndex": 1,
+          "properties": {
+            "coordinateSystem": "720x1280 design pixels",
+            "geometry": "Two blue board covers, off-white page slabs and fine grey print rules with an open-page angle.",
+            "source": "src/reference-compositions/References.tsx :: book"
+          },
+          "animation": {
+            "status": "inferred reconstruction parameters",
+            "keyframes": [
+              {
+                "time": 0,
+                "scale": 0.95,
+                "opacity": 0
+              },
+              {
+                "time": 0.3,
+                "scale": 1,
+                "opacity": 1
+              }
+            ],
+            "easing": "cubic-bezier(.16,1,.3,1)",
+            "spring": {
+              "damping": 15,
+              "stiffness": 170,
+              "mass": 0.7
+            },
+            "details": "These are initial entrance defaults, not recovered original keys. Per-object paths/delays and non-opacity geometry are explicit in source."
+          }
+        },
+        {
+          "id": "type",
+          "kind": "text",
+          "zIndex": 2,
+          "properties": {
+            "text": "You’ve got a story",
+            "alignment": "scene-specific, generally centred",
+            "sans": "Arial",
+            "serif": "Georgia italic",
+            "fontStatus": "substitute; original unverified",
+            "sizeRange": [
+              17,
+              260
+            ]
+          },
+          "animation": {
+            "status": "estimated",
+            "wordStaggerFrames": 3,
+            "revealFrames": 10
+          }
+        }
+      ],
+      "transition": {
+        "type": "directional camera displacement and blur",
+        "durationSeconds": 0.3,
+        "status": "implementation estimate"
+      },
+      "camera": {
+        "projection": "perspective",
+        "fovDegrees": 34,
+        "status": "reconstruction setting"
+      },
+      "audioEvents": [
+        {
+          "t": 0.24,
+          "strength": 0.1225,
+          "confidence": 0.4
+        },
+        {
+          "t": 0.4,
+          "strength": 0.2029,
+          "confidence": 0.4
+        },
+        {
+          "t": 0.76,
+          "strength": 0.2525,
+          "confidence": 0.4
+        }
+      ],
+      "implementationTechniques": [
+        "book",
+        "procedural Three.js meshes, standard materials"
+      ],
+      "confidence": {
+        "content": 0.8,
+        "timing": 0.65,
+        "originalEasing": 0.25,
+        "originalAssetIdentity": 0
+      },
+      "limitations": [
+        "Exact font, source assets and easing are unrecoverable.",
+        "Edge tracks are unlabelled CV regions, not reliable semantic identities."
+      ],
+      "motionEvidence": {
+        "sampledAtNativeFps": true,
+        "meanFlow": 0.36703142857142856,
+        "peakFlow": 1.0293,
+        "peakTimestamp": 1.0667,
+        "coordinates": "180x320 CV analysis pixels",
+        "interpretation": "Region-agnostic magnitude, not recovered object velocity."
+      },
+      "ocrEvidence": [
+        {
+          "t": 0,
+          "regions": []
+        },
+        {
+          "t": 1,
+          "regions": [
+            {
+              "bounds": [
+                -0.0027026344789330505,
+                0.19295848671285754,
+                0.7522872359664351,
+                0.1402211960915214
+              ],
+              "confidence": 1,
+              "text": "STOIB"
+            },
+            {
+              "bounds": [
+                0.7330621929442326,
+                0.3186176228607851,
+                0.18572746559425646,
+                0.020441102783709697
+              ],
+              "confidence": 1,
+              "text": "©DIVYANSH.FX_"
+            },
+            {
+              "bounds": [
+                0.6185185183238366,
+                0.3464730290363337,
+                0.3037037037037037,
+                0.014522821576763545
+              ],
+              "confidence": 1,
+              "text": "Karan Aujla, Jay Trak Way"
+            },
+            {
+              "bounds": [
+                0.10414395700880227,
+                0.41253033784156135,
+                0.7505101521809896,
+                0.0750724190992933
+              ],
+              "confidence": 1,
+              "text": "You've got a story"
+            }
+          ]
+        }
+      ],
+      "reconstructionGeometry": {
+        "parameterStatus": "Explicit reconstruction values. Do not interpret these as original source keyframes.",
+        "objects": [
+          {
+            "id": "book",
+            "positionDesignPixels": [
+              505,
+              795
+            ],
+            "screenScale": 0.48,
+            "material": "blue covers, off-white pages, fine grey print"
+          }
+        ],
+        "principle": "A recognisable dimensional metaphor supports one line of copy, with a quiet blue field and an off-axis position."
+      },
+      "reconstructionColours": {
+        "status": "authored approximation; measured source palette is in metadata",
+        "background": "linear-gradient(145deg,#6eb9e7,#c3e9ff)",
+        "foreground": "#070707",
+        "accent": "#60bce9"
+      }
+    },
+    {
+      "id": "IMG_6579-02",
+      "start": 1.15,
+      "end": 2.9,
+      "kind": "target",
+      "text": "You’ve got a purpose",
+      "description": "Concentric coloured cylindrical rings, two stand legs and a dimensional arrow.",
+      "evidence": {
+        "sheet": "motion-intelligence/analysis/IMG_6579/sheet-01.jpg",
+        "frameRange": [
+          34,
+          86
+        ],
+        "status": "Observed content; manually estimated boundaries. Dense frames take precedence over model prose."
+      },
+      "layers": [
+        {
+          "id": "ground",
+          "kind": "background",
+          "zIndex": 0,
+          "properties": {
+            "bounds": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "paletteRole": "scene ground"
+          }
+        },
+        {
+          "id": "subject",
+          "kind": "target",
+          "zIndex": 1,
+          "properties": {
+            "coordinateSystem": "720x1280 design pixels",
+            "geometry": "Concentric coloured cylindrical rings, two stand legs and a dimensional arrow.",
+            "source": "src/reference-compositions/References.tsx :: target"
+          },
+          "animation": {
+            "status": "inferred reconstruction parameters",
+            "keyframes": [
+              {
+                "time": 1.15,
+                "scale": 0.95,
+                "opacity": 0
+              },
+              {
+                "time": 1.45,
+                "scale": 1,
+                "opacity": 1
+              }
+            ],
+            "easing": "cubic-bezier(.16,1,.3,1)",
+            "spring": {
+              "damping": 15,
+              "stiffness": 170,
+              "mass": 0.7
+            },
+            "details": "These are initial entrance defaults, not recovered original keys. Per-object paths/delays and non-opacity geometry are explicit in source."
+          }
+        },
+        {
+          "id": "type",
+          "kind": "text",
+          "zIndex": 2,
+          "properties": {
+            "text": "You’ve got a purpose",
+            "alignment": "scene-specific, generally centred",
+            "sans": "Arial",
+            "serif": "Georgia italic",
+            "fontStatus": "substitute; original unverified",
+            "sizeRange": [
+              17,
+              260
+            ]
+          },
+          "animation": {
+            "status": "estimated",
+            "wordStaggerFrames": 3,
+            "revealFrames": 10
+          }
+        }
+      ],
+      "transition": {
+        "type": "directional camera displacement and blur",
+        "durationSeconds": 0.3,
+        "status": "implementation estimate"
+      },
+      "camera": {
+        "projection": "perspective",
+        "fovDegrees": 34,
+        "status": "reconstruction setting"
+      },
+      "audioEvents": [
+        {
+          "t": 1.54,
+          "strength": 0.1541,
+          "confidence": 0.4
+        },
+        {
+          "t": 2.38,
+          "strength": 0.2578,
+          "confidence": 0.4
+        },
+        {
+          "t": 2.62,
+          "strength": 0.16,
+          "confidence": 0.4
+        }
+      ],
+      "implementationTechniques": [
+        "target",
+        "procedural Three.js meshes, standard materials"
+      ],
+      "confidence": {
+        "content": 0.8,
+        "timing": 0.65,
+        "originalEasing": 0.25,
+        "originalAssetIdentity": 0
+      },
+      "limitations": [
+        "Exact font, source assets and easing are unrecoverable.",
+        "Edge tracks are unlabelled CV regions, not reliable semantic identities."
+      ],
+      "motionEvidence": {
+        "sampledAtNativeFps": true,
+        "meanFlow": 0.9652096153846152,
+        "peakFlow": 2.4843,
+        "peakTimestamp": 2.3667,
+        "coordinates": "180x320 CV analysis pixels",
+        "interpretation": "Region-agnostic magnitude, not recovered object velocity."
+      },
+      "ocrEvidence": [
+        {
+          "t": 2,
+          "regions": [
+            {
+              "bounds": [
+                0.7333333331481482,
+                0.3195020746715076,
+                0.18518518518518523,
+                0.016597510373443924
+              ],
+              "confidence": 1,
+              "text": "©DIVYANSH.FX_"
+            },
+            {
+              "bounds": [
+                0.6181538090063005,
+                0.3442877092452272,
+                0.3043626573350695,
+                0.017703446115201027
+              ],
+              "confidence": 1,
+              "text": "Karan Aujla, Jay Trak Way"
+            },
+            {
+              "bounds": [
+                0.10448488765873241,
+                0.42682897109360995,
+                0.8456753766095196,
+                0.074510803855801
+              ],
+              "confidence": 1,
+              "text": "You've got a purpose"
+            }
+          ]
+        }
+      ],
+      "reconstructionGeometry": {
+        "parameterStatus": "Explicit reconstruction values. Do not interpret these as original source keyframes.",
+        "objects": [
+          {
+            "id": "target",
+            "positionDesignPixels": [
+              450,
+              860
+            ],
+            "screenScale": 0.48,
+            "rings": [
+              "#38454b",
+              "#f3f1db",
+              "#0573a0",
+              "#d14628",
+              "#f8ce25"
+            ]
+          }
+        ],
+        "principle": "An arrow connecting the story to a target communicates purpose through a physical trajectory, beyond a label change."
+      },
+      "reconstructionColours": {
+        "status": "authored approximation; measured source palette is in metadata",
+        "background": "linear-gradient(145deg,#6eb9e7,#c3e9ff)",
+        "foreground": "#070707",
+        "accent": "#60bce9"
+      }
+    },
+    {
+      "id": "IMG_6579-03",
+      "start": 2.9,
+      "end": 3.8,
+      "kind": "permission",
+      "text": "but if you’re waiting for permission",
+      "description": "permission sequence with scene-specific hierarchy and text: but if you’re waiting for permission",
+      "evidence": {
+        "sheet": "motion-intelligence/analysis/IMG_6579/sheet-01.jpg",
+        "frameRange": [
+          87,
+          113
+        ],
+        "status": "Observed content; manually estimated boundaries. Dense frames take precedence over model prose."
+      },
+      "layers": [
+        {
+          "id": "ground",
+          "kind": "background",
+          "zIndex": 0,
+          "properties": {
+            "bounds": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "paletteRole": "scene ground"
+          }
+        },
+        {
+          "id": "subject",
+          "kind": "permission",
+          "zIndex": 1,
+          "properties": {
+            "coordinateSystem": "720x1280 design pixels",
+            "geometry": "Typography and supporting geometry; see source",
+            "source": "src/reference-compositions/References.tsx :: permission"
+          },
+          "animation": {
+            "status": "inferred reconstruction parameters",
+            "keyframes": [
+              {
+                "time": 2.9,
+                "scale": 0.95,
+                "opacity": 0
+              },
+              {
+                "time": 3.1999999999999997,
+                "scale": 1,
+                "opacity": 1
+              }
+            ],
+            "easing": "cubic-bezier(.16,1,.3,1)",
+            "spring": {
+              "damping": 15,
+              "stiffness": 170,
+              "mass": 0.7
+            },
+            "details": "These are initial entrance defaults, not recovered original keys. Per-object paths/delays and non-opacity geometry are explicit in source."
+          }
+        },
+        {
+          "id": "type",
+          "kind": "text",
+          "zIndex": 2,
+          "properties": {
+            "text": "but if you’re waiting for permission",
+            "alignment": "scene-specific, generally centred",
+            "sans": "Arial",
+            "serif": "Georgia italic",
+            "fontStatus": "substitute; original unverified",
+            "sizeRange": [
+              17,
+              260
+            ]
+          },
+          "animation": {
+            "status": "estimated",
+            "wordStaggerFrames": 3,
+            "revealFrames": 10
+          }
+        }
+      ],
+      "transition": {
+        "type": "directional camera displacement and blur",
+        "durationSeconds": 0.3,
+        "status": "implementation estimate"
+      },
+      "camera": {
+        "projection": "orthographic 2D",
+        "fovDegrees": 34,
+        "status": "reconstruction setting"
+      },
+      "audioEvents": [
+        {
+          "t": 3.2,
+          "strength": 0.1816,
+          "confidence": 0.4
+        },
+        {
+          "t": 3.36,
+          "strength": 0.2189,
+          "confidence": 0.4
+        }
+      ],
+      "implementationTechniques": [
+        "permission",
+        "SVG/React, frame interpolation, path geometry"
+      ],
+      "confidence": {
+        "content": 0.8,
+        "timing": 0.65,
+        "originalEasing": 0.25,
+        "originalAssetIdentity": 0
+      },
+      "limitations": [
+        "Exact font, source assets and easing are unrecoverable.",
+        "Edge tracks are unlabelled CV regions, not reliable semantic identities."
+      ],
+      "motionEvidence": {
+        "sampledAtNativeFps": true,
+        "meanFlow": 0.16231481481481488,
+        "peakFlow": 0.3658,
+        "peakTimestamp": 2.9667,
+        "coordinates": "180x320 CV analysis pixels",
+        "interpretation": "Region-agnostic magnitude, not recovered object velocity."
+      },
+      "ocrEvidence": [
+        {
+          "t": 3,
+          "regions": [
+            {
+              "bounds": [
+                0.7333333331442902,
+                0.3195020746715076,
+                0.18888888888888888,
+                0.016597510373443924
+              ],
+              "confidence": 1,
+              "text": "©DIVYANSH.FX_"
+            },
+            {
+              "bounds": [
+                0.6185185183214625,
+                0.34647302903766364,
+                0.30740740740740735,
+                0.012448132780082943
+              ],
+              "confidence": 1,
+              "text": "Karan Aujla, Jay Trak Wav"
+            },
+            {
+              "bounds": [
+                0.329554323015302,
+                0.3679813936341374,
+                0.3557811030635128,
+                0.04087607989172726
+              ],
+              "confidence": 1,
+              "text": "but if you're"
+            },
+            {
+              "bounds": [
+                0.10602292796184253,
+                0.40680509542796983,
+                0.3959134419759114,
+                0.043799491344151065
+              ],
+              "confidence": 1,
+              "text": "waiting for"
+            }
+          ]
+        }
+      ],
+      "reconstructionGeometry": {
+        "parameterStatus": "Explicit reconstruction values. Do not interpret these as original source keyframes.",
+        "objects": [
+          {
+            "id": "type",
+            "content": "but if you’re waiting for permission",
+            "anchor": "scene-specific type position; see editable source"
+          }
+        ],
+        "principle": "Maintain the held composition, type hierarchy and short entrance/exit windows."
+      },
+      "reconstructionColours": {
+        "status": "authored approximation; measured source palette is in metadata",
+        "background": "linear-gradient(145deg,#6eb9e7,#c3e9ff)",
+        "foreground": "#070707",
+        "accent": "#60bce9"
+      }
+    },
+    {
+      "id": "IMG_6579-04",
+      "start": 3.8,
+      "end": 4.9,
+      "kind": "clock",
+      "text": "you’re already too late.",
+      "description": "Macro cropped circular dial, radial tick marks and rotating hands; blue film uses a cylinder face and metal rim.",
+      "evidence": {
+        "sheet": "motion-intelligence/analysis/IMG_6579/sheet-01.jpg",
+        "frameRange": [
+          114,
+          146
+        ],
+        "status": "Observed content; manually estimated boundaries. Dense frames take precedence over model prose."
+      },
+      "layers": [
+        {
+          "id": "ground",
+          "kind": "background",
+          "zIndex": 0,
+          "properties": {
+            "bounds": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "paletteRole": "scene ground"
+          }
+        },
+        {
+          "id": "subject",
+          "kind": "clock",
+          "zIndex": 1,
+          "properties": {
+            "coordinateSystem": "720x1280 design pixels",
+            "geometry": "Macro cropped circular dial, radial tick marks and rotating hands; blue film uses a cylinder face and metal rim.",
+            "source": "src/reference-compositions/References.tsx :: clock"
+          },
+          "animation": {
+            "status": "inferred reconstruction parameters",
+            "keyframes": [
+              {
+                "time": 3.8,
+                "scale": 0.95,
+                "opacity": 0
+              },
+              {
+                "time": 4.1,
+                "scale": 1,
+                "opacity": 1
+              }
+            ],
+            "easing": "cubic-bezier(.16,1,.3,1)",
+            "spring": {
+              "damping": 15,
+              "stiffness": 170,
+              "mass": 0.7
+            },
+            "details": "These are initial entrance defaults, not recovered original keys. Per-object paths/delays and non-opacity geometry are explicit in source."
+          }
+        },
+        {
+          "id": "type",
+          "kind": "text",
+          "zIndex": 2,
+          "properties": {
+            "text": "you’re already too late.",
+            "alignment": "scene-specific, generally centred",
+            "sans": "Arial",
+            "serif": "Georgia italic",
+            "fontStatus": "substitute; original unverified",
+            "sizeRange": [
+              17,
+              260
+            ]
+          },
+          "animation": {
+            "status": "estimated",
+            "wordStaggerFrames": 3,
+            "revealFrames": 10
+          }
+        }
+      ],
+      "transition": {
+        "type": "directional camera displacement and blur",
+        "durationSeconds": 0.3,
+        "status": "implementation estimate"
+      },
+      "camera": {
+        "projection": "perspective",
+        "fovDegrees": 34,
+        "status": "reconstruction setting"
+      },
+      "audioEvents": [
+        {
+          "t": 4.44,
+          "strength": 0.1243,
+          "confidence": 0.4
+        }
+      ],
+      "implementationTechniques": [
+        "clock",
+        "SVG/React, frame interpolation, path geometry"
+      ],
+      "confidence": {
+        "content": 0.8,
+        "timing": 0.65,
+        "originalEasing": 0.25,
+        "originalAssetIdentity": 0
+      },
+      "limitations": [
+        "Exact font, source assets and easing are unrecoverable.",
+        "Edge tracks are unlabelled CV regions, not reliable semantic identities."
+      ],
+      "motionEvidence": {
+        "sampledAtNativeFps": true,
+        "meanFlow": 0.6785333333333332,
+        "peakFlow": 2.5011,
+        "peakTimestamp": 4.1667,
+        "coordinates": "180x320 CV analysis pixels",
+        "interpretation": "Region-agnostic magnitude, not recovered object velocity."
+      },
+      "ocrEvidence": [
+        {
+          "t": 4,
+          "regions": [
+            {
+              "bounds": [
+                0.7330406120706854,
+                0.3164686285279036,
+                0.18577062818739154,
+                0.02058971373372065
+              ],
+              "confidence": 1,
+              "text": "©DIVYANSH.FX_"
+            },
+            {
+              "bounds": [
+                0.6185185183531746,
+                0.3443983402359958,
+                0.3037037037037037,
+                0.014522821576763545
+              ],
+              "confidence": 1,
+              "text": "aran Aujla, Jay Trak Wavy"
+            }
+          ]
+        }
+      ],
+      "reconstructionGeometry": {
+        "parameterStatus": "Inferred 3D reconstruction",
+        "objects": [
+          {
+            "id": "clocks",
+            "worldPositions": [
+              [
+                -1.35,
+                2.4
+              ],
+              [
+                1.4,
+                1.9
+              ],
+              [
+                -1.4,
+                -1.7
+              ],
+              [
+                1.4,
+                -2.5
+              ]
+            ],
+            "scale": 0.48,
+            "material": "cream face, brown metal rim",
+            "lighting": "ambient 1.4, directional 3, cool point 30"
+          }
+        ],
+        "principle": "Repeated cropped clocks press time into the margins and preserve a clear text centre."
+      },
+      "reconstructionColours": {
+        "status": "authored approximation; measured source palette is in metadata",
+        "background": "linear-gradient(145deg,#6eb9e7,#c3e9ff)",
+        "foreground": "#070707",
+        "accent": "#60bce9"
+      }
+    },
+    {
+      "id": "IMG_6579-05",
+      "start": 4.9,
+      "end": 7.85,
+      "kind": "people",
+      "text": "every minute you hold back|someone else is rising.",
+      "description": "people sequence with scene-specific hierarchy and text: every minute you hold back|someone else is rising.",
+      "evidence": {
+        "sheet": "motion-intelligence/analysis/IMG_6579/sheet-01.jpg",
+        "frameRange": [
+          147,
+          235
+        ],
+        "status": "Observed content; manually estimated boundaries. Dense frames take precedence over model prose."
+      },
+      "layers": [
+        {
+          "id": "ground",
+          "kind": "background",
+          "zIndex": 0,
+          "properties": {
+            "bounds": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "paletteRole": "scene ground"
+          }
+        },
+        {
+          "id": "subject",
+          "kind": "people",
+          "zIndex": 1,
+          "properties": {
+            "coordinateSystem": "720x1280 design pixels",
+            "geometry": "Typography and supporting geometry; see source",
+            "source": "src/reference-compositions/References.tsx :: people"
+          },
+          "animation": {
+            "status": "inferred reconstruction parameters",
+            "keyframes": [
+              {
+                "time": 4.9,
+                "scale": 0.95,
+                "opacity": 0
+              },
+              {
+                "time": 5.2,
+                "scale": 1,
+                "opacity": 1
+              }
+            ],
+            "easing": "cubic-bezier(.16,1,.3,1)",
+            "spring": {
+              "damping": 15,
+              "stiffness": 170,
+              "mass": 0.7
+            },
+            "details": "These are initial entrance defaults, not recovered original keys. Per-object paths/delays and non-opacity geometry are explicit in source."
+          }
+        },
+        {
+          "id": "type",
+          "kind": "text",
+          "zIndex": 2,
+          "properties": {
+            "text": "every minute you hold back|someone else is rising.",
+            "alignment": "scene-specific, generally centred",
+            "sans": "Arial",
+            "serif": "Georgia italic",
+            "fontStatus": "substitute; original unverified",
+            "sizeRange": [
+              17,
+              260
+            ]
+          },
+          "animation": {
+            "status": "estimated",
+            "wordStaggerFrames": 3,
+            "revealFrames": 10
+          }
+        }
+      ],
+      "transition": {
+        "type": "directional camera displacement and blur",
+        "durationSeconds": 0.3,
+        "status": "implementation estimate"
+      },
+      "camera": {
+        "projection": "orthographic 2D",
+        "fovDegrees": 34,
+        "status": "reconstruction setting"
+      },
+      "audioEvents": [
+        {
+          "t": 5.26,
+          "strength": 0.153,
+          "confidence": 0.4
+        },
+        {
+          "t": 6.8,
+          "strength": 0.1256,
+          "confidence": 0.4
+        }
+      ],
+      "implementationTechniques": [
+        "people",
+        "SVG/React, frame interpolation, path geometry"
+      ],
+      "confidence": {
+        "content": 0.8,
+        "timing": 0.65,
+        "originalEasing": 0.25,
+        "originalAssetIdentity": 0
+      },
+      "limitations": [
+        "Exact font, source assets and easing are unrecoverable.",
+        "Edge tracks are unlabelled CV regions, not reliable semantic identities."
+      ],
+      "motionEvidence": {
+        "sampledAtNativeFps": true,
+        "meanFlow": 0.5924573033707864,
+        "peakFlow": 4.9733,
+        "peakTimestamp": 5.0667,
+        "coordinates": "180x320 CV analysis pixels",
+        "interpretation": "Region-agnostic magnitude, not recovered object velocity."
+      },
+      "ocrEvidence": [
+        {
+          "t": 5,
+          "regions": [
+            {
+              "bounds": [
+                0.7333333331271044,
+                0.3195020746652206,
+                0.18888888888888888,
+                0.020746887966805128
+              ],
+              "confidence": 1,
+              "text": "©DIVYANSH.FX_"
+            },
+            {
+              "bounds": [
+                0.6185185183391204,
+                0.3464730290342972,
+                0.3037037037037037,
+                0.014522821576763434
+              ],
+              "confidence": 1,
+              "text": "aran Aujla, Jay Trak Wavy"
+            },
+            {
+              "bounds": [
+                0.17037036658730167,
+                0.47302904528749257,
+                0.825925925925926,
+                0.049792531120331995
+              ],
+              "confidence": 1,
+              "text": "you're already too late."
+            }
+          ]
+        },
+        {
+          "t": 6,
+          "regions": [
+            {
+              "bounds": [
+                0.7329913023835933,
+                0.31578638526551916,
+                0.18648257785373268,
+                0.022522718579937262
+              ],
+              "confidence": 1,
+              "text": "©DIVYANSH.FX_"
+            },
+            {
+              "bounds": [
+                0.6181415329041337,
+                0.34364552797545433,
+                0.3081785131383825,
+                0.019649895394986072
+              ],
+              "confidence": 1,
+              "text": "aran Aujla, Jay Trak : Wavy"
+            },
+            {
+              "bounds": [
+                0.18148148124772312,
+                0.3921161825598598,
+                0.5925925925925926,
+                0.03112033195020758
+              ],
+              "confidence": 1,
+              "text": "every minute you hold back"
+            }
+          ]
+        },
+        {
+          "t": 7,
+          "regions": [
+            {
+              "bounds": [
+                0.7329913023835933,
+                0.31578638526551916,
+                0.18648257785373268,
+                0.022522718579937262
+              ],
+              "confidence": 1,
+              "text": "©DIVYANSH.FX_"
+            },
+            {
+              "bounds": [
+                0.6179499282869502,
+                0.34309100244613955,
+                0.30836438779477715,
+                0.019706112715218715
+              ],
+              "confidence": 1,
+              "text": "Caran Aujla, Jay Trak • Wav"
+            },
+            {
+              "bounds": [
+                0.19999999988364467,
+                0.39004149376216357,
+                0.5888888888888889,
+                0.03112033195020747
+              ],
+              "confidence": 1,
+              "text": "every minute you hold back"
+            },
+            {
+              "bounds": [
+                0.11851851830610025,
+                0.4273858920999105,
+                0.47777777777777775,
+                0.03319502074688796
+              ],
+              "confidence": 1,
+              "text": "someone else"
+            }
+          ]
+        }
+      ],
+      "reconstructionGeometry": {
+        "parameterStatus": "Explicit reconstruction values. Do not interpret these as original source keyframes.",
+        "objects": [
+          {
+            "id": "type",
+            "content": "every minute you hold back|someone else is rising.",
+            "anchor": "scene-specific type position; see editable source"
+          }
+        ],
+        "principle": "Maintain the held composition, type hierarchy and short entrance/exit windows."
+      },
+      "reconstructionColours": {
+        "status": "authored approximation; measured source palette is in metadata",
+        "background": "linear-gradient(145deg,#6eb9e7,#c3e9ff)",
+        "foreground": "#070707",
+        "accent": "#60bce9"
+      }
+    },
+    {
+      "id": "IMG_6579-06",
+      "start": 7.85,
+      "end": 9.05,
+      "kind": "brain",
+      "text": "stop over thinking",
+      "description": "Forty-eight irregular pink lobes arranged on an ellipsoidal shell above a blue cylinder; approximate anatomical substitute.",
+      "evidence": {
+        "sheet": "motion-intelligence/analysis/IMG_6579/sheet-01.jpg",
+        "frameRange": [
+          235,
+          271
+        ],
+        "status": "Observed content; manually estimated boundaries. Dense frames take precedence over model prose."
+      },
+      "layers": [
+        {
+          "id": "ground",
+          "kind": "background",
+          "zIndex": 0,
+          "properties": {
+            "bounds": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "paletteRole": "scene ground"
+          }
+        },
+        {
+          "id": "subject",
+          "kind": "brain",
+          "zIndex": 1,
+          "properties": {
+            "coordinateSystem": "720x1280 design pixels",
+            "geometry": "Forty-eight irregular pink lobes arranged on an ellipsoidal shell above a blue cylinder; approximate anatomical substitute.",
+            "source": "src/reference-compositions/References.tsx :: brain"
+          },
+          "animation": {
+            "status": "inferred reconstruction parameters",
+            "keyframes": [
+              {
+                "time": 7.85,
+                "scale": 0.95,
+                "opacity": 0
+              },
+              {
+                "time": 8.15,
+                "scale": 1,
+                "opacity": 1
+              }
+            ],
+            "easing": "cubic-bezier(.16,1,.3,1)",
+            "spring": {
+              "damping": 15,
+              "stiffness": 170,
+              "mass": 0.7
+            },
+            "details": "These are initial entrance defaults, not recovered original keys. Per-object paths/delays and non-opacity geometry are explicit in source."
+          }
+        },
+        {
+          "id": "type",
+          "kind": "text",
+          "zIndex": 2,
+          "properties": {
+            "text": "stop over thinking",
+            "alignment": "scene-specific, generally centred",
+            "sans": "Arial",
+            "serif": "Georgia italic",
+            "fontStatus": "substitute; original unverified",
+            "sizeRange": [
+              17,
+              260
+            ]
+          },
+          "animation": {
+            "status": "estimated",
+            "wordStaggerFrames": 3,
+            "revealFrames": 10
+          }
+        }
+      ],
+      "transition": {
+        "type": "directional camera displacement and blur",
+        "durationSeconds": 0.3,
+        "status": "implementation estimate"
+      },
+      "camera": {
+        "projection": "perspective",
+        "fovDegrees": 34,
+        "status": "reconstruction setting"
+      },
+      "audioEvents": [
+        {
+          "t": 8.38,
+          "strength": 0.1404,
+          "confidence": 0.4
+        }
+      ],
+      "implementationTechniques": [
+        "brain",
+        "procedural Three.js meshes, standard materials"
+      ],
+      "confidence": {
+        "content": 0.8,
+        "timing": 0.65,
+        "originalEasing": 0.25,
+        "originalAssetIdentity": 0
+      },
+      "limitations": [
+        "Exact font, source assets and easing are unrecoverable.",
+        "Edge tracks are unlabelled CV regions, not reliable semantic identities."
+      ],
+      "motionEvidence": {
+        "sampledAtNativeFps": true,
+        "meanFlow": 4.538575000000001,
+        "peakFlow": 13.5973,
+        "peakTimestamp": 8.4667,
+        "coordinates": "180x320 CV analysis pixels",
+        "interpretation": "Region-agnostic magnitude, not recovered object velocity."
+      },
+      "ocrEvidence": [
+        {
+          "t": 8,
+          "regions": [
+            {
+              "bounds": [
+                0.7333333331481482,
+                0.3195020746671853,
+                0.18518518518518523,
+                0.020746887966805017
+              ],
+              "confidence": 1,
+              "text": "©DIVYANSH.FX_"
+            },
+            {
+              "bounds": [
+                0.6181940154476598,
+                0.3442850687397314,
+                0.3080320852774161,
+                0.017818579535266665
+              ],
+              "confidence": 1,
+              "text": "Karan Aujla, Jay Trak Wav"
+            },
+            {
+              "bounds": [
+                -0.014227642555053776,
+                0.3303562403175533,
+                0.2377145555284288,
+                0.08721283560471904
+              ],
+              "confidence": 1,
+              "text": "top"
+            },
+            {
+              "bounds": [
+                0.24020054767584412,
+                0.4057053554854173,
+                0.4604312190303096,
+                0.029149464057194208
+              ],
+              "confidence": 1,
+              "text": "suesy nmute you nold ba"
+            },
+            {
+              "bounds": [
+                0.18065624181513337,
+                0.42562469068451414,
+                0.6684920134367766,
+                0.04390978912100263
+              ],
+              "confidence": 1,
+              "text": "someone else is rising."
+            }
+          ]
+        },
+        {
+          "t": 9,
+          "regions": [
+            {
+              "bounds": [
+                0.14406040448827953,
+                0.3917518640403468,
+                0.7157157050238716,
+                0.05240644557842078
+              ],
+              "confidence": 1,
+              "text": "stop over thinking"
+            }
+          ]
+        }
+      ],
+      "reconstructionGeometry": {
+        "parameterStatus": "Explicit reconstruction values. Do not interpret these as original source keyframes.",
+        "objects": [
+          {
+            "id": "type",
+            "content": "stop over thinking",
+            "anchor": "scene-specific type position; see editable source"
+          }
+        ],
+        "principle": "Maintain the held composition, type hierarchy and short entrance/exit windows."
+      },
+      "reconstructionColours": {
+        "status": "authored approximation; measured source palette is in metadata",
+        "background": "linear-gradient(145deg,#6eb9e7,#c3e9ff)",
+        "foreground": "#070707",
+        "accent": "#60bce9"
+      }
+    },
+    {
+      "id": "IMG_6579-07",
+      "start": 9.05,
+      "end": 10.1,
+      "kind": "doing",
+      "text": "start doing",
+      "description": "doing sequence with scene-specific hierarchy and text: start doing",
+      "evidence": {
+        "sheet": "motion-intelligence/analysis/IMG_6579/sheet-01.jpg",
+        "frameRange": [
+          271,
+          302
+        ],
+        "status": "Observed content; manually estimated boundaries. Dense frames take precedence over model prose."
+      },
+      "layers": [
+        {
+          "id": "ground",
+          "kind": "background",
+          "zIndex": 0,
+          "properties": {
+            "bounds": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "paletteRole": "scene ground"
+          }
+        },
+        {
+          "id": "subject",
+          "kind": "doing",
+          "zIndex": 1,
+          "properties": {
+            "coordinateSystem": "720x1280 design pixels",
+            "geometry": "Typography and supporting geometry; see source",
+            "source": "src/reference-compositions/References.tsx :: doing"
+          },
+          "animation": {
+            "status": "inferred reconstruction parameters",
+            "keyframes": [
+              {
+                "time": 9.05,
+                "scale": 0.95,
+                "opacity": 0
+              },
+              {
+                "time": 9.350000000000001,
+                "scale": 1,
+                "opacity": 1
+              }
+            ],
+            "easing": "cubic-bezier(.16,1,.3,1)",
+            "spring": {
+              "damping": 15,
+              "stiffness": 170,
+              "mass": 0.7
+            },
+            "details": "These are initial entrance defaults, not recovered original keys. Per-object paths/delays and non-opacity geometry are explicit in source."
+          }
+        },
+        {
+          "id": "type",
+          "kind": "text",
+          "zIndex": 2,
+          "properties": {
+            "text": "start doing",
+            "alignment": "scene-specific, generally centred",
+            "sans": "Arial",
+            "serif": "Georgia italic",
+            "fontStatus": "substitute; original unverified",
+            "sizeRange": [
+              17,
+              260
+            ]
+          },
+          "animation": {
+            "status": "estimated",
+            "wordStaggerFrames": 3,
+            "revealFrames": 10
+          }
+        }
+      ],
+      "transition": {
+        "type": "directional camera displacement and blur",
+        "durationSeconds": 0.3,
+        "status": "implementation estimate"
+      },
+      "camera": {
+        "projection": "orthographic 2D",
+        "fovDegrees": 34,
+        "status": "reconstruction setting"
+      },
+      "audioEvents": [
+        {
+          "t": 9.46,
+          "strength": 0.2093,
+          "confidence": 0.4
+        },
+        {
+          "t": 9.64,
+          "strength": 0.1422,
+          "confidence": 0.4
+        }
+      ],
+      "implementationTechniques": [
+        "doing",
+        "SVG/React, frame interpolation, path geometry"
+      ],
+      "confidence": {
+        "content": 0.8,
+        "timing": 0.65,
+        "originalEasing": 0.25,
+        "originalAssetIdentity": 0
+      },
+      "limitations": [
+        "Exact font, source assets and easing are unrecoverable.",
+        "Edge tracks are unlabelled CV regions, not reliable semantic identities."
+      ],
+      "motionEvidence": {
+        "sampledAtNativeFps": true,
+        "meanFlow": 2.178922580645162,
+        "peakFlow": 35.5381,
+        "peakTimestamp": 9.2333,
+        "coordinates": "180x320 CV analysis pixels",
+        "interpretation": "Region-agnostic magnitude, not recovered object velocity."
+      },
+      "ocrEvidence": [
+        {
+          "t": 10,
+          "regions": [
+            {
+              "bounds": [
+                0.07407407388888887,
+                0.5850622406458595,
+                0.18518518518518517,
+                0.016597510373444035
+              ],
+              "confidence": 1,
+              "text": "@DIVYANSH.FX_"
+            },
+            {
+              "bounds": [
+                0.2774676633860714,
+                0.5813253734409813,
+                0.46469647442853007,
+                0.049982284609212835
+              ],
+              "confidence": 1,
+              "text": "start doing"
+            }
+          ]
+        }
+      ],
+      "reconstructionGeometry": {
+        "parameterStatus": "Explicit reconstruction values. Do not interpret these as original source keyframes.",
+        "objects": [
+          {
+            "id": "type",
+            "content": "start doing",
+            "anchor": "scene-specific type position; see editable source"
+          }
+        ],
+        "principle": "Maintain the held composition, type hierarchy and short entrance/exit windows."
+      },
+      "reconstructionColours": {
+        "status": "authored approximation; measured source palette is in metadata",
+        "background": "linear-gradient(145deg,#6eb9e7,#c3e9ff)",
+        "foreground": "#070707",
+        "accent": "#60bce9"
+      }
+    },
+    {
+      "id": "IMG_6579-08",
+      "start": 10.1,
+      "end": 11.9,
+      "kind": "profile",
+      "text": "Your Brand|it’s yours to build.",
+      "description": "profile sequence with scene-specific hierarchy and text: Your Brand|it’s yours to build.",
+      "evidence": {
+        "sheet": "motion-intelligence/analysis/IMG_6579/sheet-01.jpg",
+        "frameRange": [
+          303,
+          356
+        ],
+        "status": "Observed content; manually estimated boundaries. Dense frames take precedence over model prose."
+      },
+      "layers": [
+        {
+          "id": "ground",
+          "kind": "background",
+          "zIndex": 0,
+          "properties": {
+            "bounds": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "paletteRole": "scene ground"
+          }
+        },
+        {
+          "id": "subject",
+          "kind": "profile",
+          "zIndex": 1,
+          "properties": {
+            "coordinateSystem": "720x1280 design pixels",
+            "geometry": "Typography and supporting geometry; see source",
+            "source": "src/reference-compositions/References.tsx :: profile"
+          },
+          "animation": {
+            "status": "inferred reconstruction parameters",
+            "keyframes": [
+              {
+                "time": 10.1,
+                "scale": 0.95,
+                "opacity": 0
+              },
+              {
+                "time": 10.4,
+                "scale": 1,
+                "opacity": 1
+              }
+            ],
+            "easing": "cubic-bezier(.16,1,.3,1)",
+            "spring": {
+              "damping": 15,
+              "stiffness": 170,
+              "mass": 0.7
+            },
+            "details": "These are initial entrance defaults, not recovered original keys. Per-object paths/delays and non-opacity geometry are explicit in source."
+          }
+        },
+        {
+          "id": "type",
+          "kind": "text",
+          "zIndex": 2,
+          "properties": {
+            "text": "Your Brand|it’s yours to build.",
+            "alignment": "scene-specific, generally centred",
+            "sans": "Arial",
+            "serif": "Georgia italic",
+            "fontStatus": "substitute; original unverified",
+            "sizeRange": [
+              17,
+              260
+            ]
+          },
+          "animation": {
+            "status": "estimated",
+            "wordStaggerFrames": 3,
+            "revealFrames": 10
+          }
+        }
+      ],
+      "transition": {
+        "type": "directional camera displacement and blur",
+        "durationSeconds": 0.3,
+        "status": "implementation estimate"
+      },
+      "camera": {
+        "projection": "orthographic 2D",
+        "fovDegrees": 34,
+        "status": "reconstruction setting"
+      },
+      "audioEvents": [
+        {
+          "t": 10.32,
+          "strength": 0.1615,
+          "confidence": 0.4
+        },
+        {
+          "t": 10.46,
+          "strength": 0.1239,
+          "confidence": 0.4
+        },
+        {
+          "t": 11.18,
+          "strength": 0.1714,
+          "confidence": 0.4
+        },
+        {
+          "t": 11.78,
+          "strength": 0.2073,
+          "confidence": 0.4
+        }
+      ],
+      "implementationTechniques": [
+        "profile",
+        "SVG/React, frame interpolation, path geometry"
+      ],
+      "confidence": {
+        "content": 0.8,
+        "timing": 0.65,
+        "originalEasing": 0.25,
+        "originalAssetIdentity": 0
+      },
+      "limitations": [
+        "Exact font, source assets and easing are unrecoverable.",
+        "Edge tracks are unlabelled CV regions, not reliable semantic identities."
+      ],
+      "motionEvidence": {
+        "sampledAtNativeFps": true,
+        "meanFlow": 1.5933203703703707,
+        "peakFlow": 6.2974,
+        "peakTimestamp": 10.4667,
+        "coordinates": "180x320 CV analysis pixels",
+        "interpretation": "Region-agnostic magnitude, not recovered object velocity."
+      },
+      "ocrEvidence": [
+        {
+          "t": 11,
+          "regions": [
+            {
+              "bounds": [
+                0.22495499982122086,
+                0.31960376658812073,
+                0.5388363308376736,
+                0.05709346003552185
+              ],
+              "confidence": 1,
+              "text": "Your Brand"
+            },
+            {
+              "bounds": [
+                0.14074074066137565,
+                0.3983402486662715,
+                0.12222222222222223,
+                0.04149377593360992
+              ],
+              "confidence": 1,
+              "text": "it's"
+            },
+            {
+              "bounds": [
+                0.2629012211960017,
+                0.4624896880272198,
+                0.22975311279296884,
+                0.027302781575942903
+              ],
+              "confidence": 1,
+              "text": "divyansh.fx •"
+            },
+            {
+              "bounds": [
+                0.19585550077962133,
+                0.5346096540952658,
+                0.09717788696289059,
+                0.022066998778537128
+              ],
+              "confidence": 1,
+              "text": "divygnsh"
+            },
+            {
+              "bounds": [
+                0.34814814794238685,
+                0.5414937758529277,
+                0.037037037037037035,
+                0.014522821576763434
+              ],
+              "confidence": 1,
+              "text": "33"
+            },
+            {
+              "bounds": [
+                0.3515251251477941,
+                0.5143703038578185,
+                0.27108467949761283,
+                0.01714612438470986
+              ],
+              "confidence": 1,
+              "text": "Divyansh | Video Editor 1"
+            },
+            {
+              "bounds": [
+                0.49999999981481486,
+                0.5414937758932689,
+                0.06666666666666671,
+                0.014522821576763434
+              ],
+              "confidence": 1,
+              "text": "5,992"
+            },
+            {
+              "bounds": [
+                0.49991283673844933,
+                0.5578761717786651,
+                0.09647062089708114,
+                0.012878361579293451
+              ],
+              "confidence": 1,
+              "text": "followers"
+            },
+            {
+              "bounds": [
+                0.34638736773361856,
+                0.558499420911189,
+                0.06636308740686486,
+                0.017107680625440658
+              ],
+              "confidence": 1,
+              "text": "posts"
+            },
+            {
+              "bounds": [
+                0.6814814812962964,
+                0.5414937758759797,
+                0.033333333333333326,
+                0.010373443983402453
+              ],
+              "confidence": 1,
+              "text": "66"
+            },
+            {
+              "bounds": [
+                0.6814814812610229,
+                0.5580912862724758,
+                0.09259259259259256,
+                0.014522821576763434
+              ],
+              "confidence": 1,
+              "text": "following"
+            },
+            {
+              "bounds": [
+                0.07777777735572781,
+                0.5850622406397762,
+                0.37037037037037035,
+                0.020746887966804906
+              ],
+              "confidence": 1,
+              "text": "©DIVYANSHFX+ form video editor"
+            },
+            {
+              "bounds": [
+                0.16631540344582021,
+                0.6055736116959298,
+                0.4155549791124131,
+                0.020249333124437774
+              ],
+              "confidence": 1,
+              "text": "| Crafting engaging stories in seconds"
+            },
+            {
+              "bounds": [
+                0.16250369546225937,
+                0.6222221191539824,
+                0.44534174601236975,
+                0.020449276287031415
+              ],
+              "confidence": 1,
+              "text": "| Let's turn your ideas into viral moments"
+            },
+            {
+              "bounds": [
+                0.16258258245128424,
+                0.6406827403827722,
+                0.30445884422019676,
+                0.019250869750976562
+              ],
+              "confidence": 1,
+              "text": "@ discord.gg/6wQkwBdDKm"
+            },
+            {
+              "bounds": [
+                0.3142020999370282,
+                0.6520222842131994,
+                0.5235679909035011,
+                0.02965855004876472
+              ],
+              "confidence": 1,
+              "text": "Followed by shubham_patel_07, _offx.deepanshu an"
+            },
+            {
+              "bounds": [
+                0.31475689481695446,
+                0.6782866399558408,
+                0.09270843223289205,
+                0.01272132584662855
+              ],
+              "confidence": 1,
+              "text": "9 others"
+            },
+            {
+              "bounds": [
+                0.2478140164806492,
+                0.714601466123559,
+                0.13756285773383248,
+                0.014381490307724731
+              ],
+              "confidence": 1,
+              "text": "Following v"
+            },
+            {
+              "bounds": [
+                0.5924709953930417,
+                0.7092414485702007,
+                0.0965394903112341,
+                0.013052372516932809
+              ],
+              "confidence": 1,
+              "text": "Message"
+            },
+            {
+              "bounds": [
+                0.1800871451615986,
+                0.8391628018952385,
+                0.08037037319607201,
+                0.017341958042002337
+              ],
+              "confidence": 1,
+              "text": "Growth"
+            }
+          ]
+        }
+      ],
+      "reconstructionGeometry": {
+        "parameterStatus": "Explicit reconstruction values. Do not interpret these as original source keyframes.",
+        "objects": [
+          {
+            "id": "type",
+            "content": "Your Brand|it’s yours to build.",
+            "anchor": "scene-specific type position; see editable source"
+          }
+        ],
+        "principle": "Maintain the held composition, type hierarchy and short entrance/exit windows."
+      },
+      "reconstructionColours": {
+        "status": "authored approximation; measured source palette is in metadata",
+        "background": "linear-gradient(145deg,#6eb9e7,#c3e9ff)",
+        "foreground": "#070707",
+        "accent": "#60bce9"
+      }
+    },
+    {
+      "id": "IMG_6579-09",
+      "start": 11.9,
+      "end": 13.6,
+      "kind": "filters",
+      "text": "No filter|No excuses",
+      "description": "filters sequence with scene-specific hierarchy and text: No filter|No excuses",
+      "evidence": {
+        "sheet": "motion-intelligence/analysis/IMG_6579/sheet-01.jpg",
+        "frameRange": [
+          357,
+          407
+        ],
+        "status": "Observed content; manually estimated boundaries. Dense frames take precedence over model prose."
+      },
+      "layers": [
+        {
+          "id": "ground",
+          "kind": "background",
+          "zIndex": 0,
+          "properties": {
+            "bounds": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "paletteRole": "scene ground"
+          }
+        },
+        {
+          "id": "subject",
+          "kind": "filters",
+          "zIndex": 1,
+          "properties": {
+            "coordinateSystem": "720x1280 design pixels",
+            "geometry": "Typography and supporting geometry; see source",
+            "source": "src/reference-compositions/References.tsx :: filters"
+          },
+          "animation": {
+            "status": "inferred reconstruction parameters",
+            "keyframes": [
+              {
+                "time": 11.9,
+                "scale": 0.95,
+                "opacity": 0
+              },
+              {
+                "time": 12.200000000000001,
+                "scale": 1,
+                "opacity": 1
+              }
+            ],
+            "easing": "cubic-bezier(.16,1,.3,1)",
+            "spring": {
+              "damping": 15,
+              "stiffness": 170,
+              "mass": 0.7
+            },
+            "details": "These are initial entrance defaults, not recovered original keys. Per-object paths/delays and non-opacity geometry are explicit in source."
+          }
+        },
+        {
+          "id": "type",
+          "kind": "text",
+          "zIndex": 2,
+          "properties": {
+            "text": "No filter|No excuses",
+            "alignment": "scene-specific, generally centred",
+            "sans": "Arial",
+            "serif": "Georgia italic",
+            "fontStatus": "substitute; original unverified",
+            "sizeRange": [
+              17,
+              260
+            ]
+          },
+          "animation": {
+            "status": "estimated",
+            "wordStaggerFrames": 3,
+            "revealFrames": 10
+          }
+        }
+      ],
+      "transition": {
+        "type": "directional camera displacement and blur",
+        "durationSeconds": 0.3,
+        "status": "implementation estimate"
+      },
+      "camera": {
+        "projection": "orthographic 2D",
+        "fovDegrees": 34,
+        "status": "reconstruction setting"
+      },
+      "audioEvents": [
+        {
+          "t": 11.9,
+          "strength": 0.1778,
+          "confidence": 0.4
+        },
+        {
+          "t": 13.54,
+          "strength": 0.1327,
+          "confidence": 0.4
+        }
+      ],
+      "implementationTechniques": [
+        "filters",
+        "SVG/React, frame interpolation, path geometry"
+      ],
+      "confidence": {
+        "content": 0.8,
+        "timing": 0.65,
+        "originalEasing": 0.25,
+        "originalAssetIdentity": 0
+      },
+      "limitations": [
+        "Exact font, source assets and easing are unrecoverable.",
+        "Edge tracks are unlabelled CV regions, not reliable semantic identities."
+      ],
+      "motionEvidence": {
+        "sampledAtNativeFps": true,
+        "meanFlow": 0.7732431372549026,
+        "peakFlow": 6.3212,
+        "peakTimestamp": 12,
+        "coordinates": "180x320 CV analysis pixels",
+        "interpretation": "Region-agnostic magnitude, not recovered object velocity."
+      },
+      "ocrEvidence": [
+        {
+          "t": 12,
+          "regions": [
+            {
+              "bounds": [
+                0.051273572811869936,
+                0.2410785873045438,
+                0.531047792787905,
+                0.05475531771964559
+              ],
+              "confidence": 1,
+              "text": "Your Brand"
+            },
+            {
+              "bounds": [
+                -0.0008280728374238586,
+                0.29290102237193216,
+                0.6863502219871237,
+                0.05851139765062774
+              ],
+              "confidence": 1,
+              "text": ":'s yours to build"
+            },
+            {
+              "bounds": [
+                0.08094749853602332,
+                0.38357318620611247,
+                0.20131506743254482,
+                0.025036993857735945
+              ],
+              "confidence": 1,
+              "text": "divyansh.fx_"
+            },
+            {
+              "bounds": [
+                0.022222222029320986,
+                0.45643153523080915,
+                0.09259259259259259,
+                0.018672199170124526
+              ],
+              "confidence": 1,
+              "text": "divyansh"
+            },
+            {
+              "bounds": [
+                0.17037037018772194,
+                0.4377593360896379,
+                0.2740740740740741,
+                0.014522821576763434
+              ],
+              "confidence": 1,
+              "text": "Divyansh | Video Editor E"
+            },
+            {
+              "bounds": [
+                0.16666666648148148,
+                0.4626556015871369,
+                0.037037037037037035,
+                0.014522821576763545
+              ],
+              "confidence": 1,
+              "text": "33"
+            },
+            {
+              "bounds": [
+                0.17037037017361112,
+                0.48132780079097515,
+                0.06296296296296297,
+                0.012448132780082943
+              ],
+              "confidence": 1,
+              "text": "posts"
+            },
+            {
+              "bounds": [
+                0.31851851834362144,
+                0.4626556016194099,
+                0.07037037037037036,
+                0.014522821576763434
+              ],
+              "confidence": 1,
+              "text": "5,992"
+            },
+            {
+              "bounds": [
+                0.32111388659201257,
+                0.47821835430951687,
+                0.09836519029405377,
+                0.016173259845907784
+              ],
+              "confidence": 1,
+              "text": "followers"
+            },
+            {
+              "bounds": [
+                0.5074074071957672,
+                0.46265560157083585,
+                0.03703703703703698,
+                0.012448132780082943
+              ],
+              "confidence": 1,
+              "text": "66"
+            },
+            {
+              "bounds": [
+                0.503495905620479,
+                0.47965075849024885,
+                0.10083507961697047,
+                0.013412314331877728
+              ],
+              "confidence": 1,
+              "text": "following"
+            },
+            {
+              "bounds": [
+                0.014444683342284248,
+                0.5089233642576022,
+                0.2527101022225839,
+                0.017991868292147717
+              ],
+              "confidence": 1,
+              "text": "| Short-form video editor"
+            },
+            {
+              "bounds": [
+                0.0037037035076252713,
+                0.5290456431169148,
+                0.08888888888888889,
+                0.012448132780083054
+              ],
+              "confidence": 1,
+              "text": "| Crafti"
+            },
+            {
+              "bounds": [
+                0.14814814797491035,
+                0.5290456431434881,
+                0.24444444444444444,
+                0.012448132780082943
+              ],
+              "confidence": 1,
+              "text": "gaging stories in seconds"
+            },
+            {
+              "bounds": [
+                1.4024975814453245e-9,
+                0.5435684648618644,
+                0.08518517812093099,
+                0.014522821576763434
+              ],
+              "confidence": 0.5,
+              "text": "P I Let's"
+            },
+            {
+              "bounds": [
+                0.09629629507122509,
+                0.5373443982604533,
+                0.32592592592592595,
+                0.020746887966804906
+              ],
+              "confidence": 1,
+              "text": "• our ideas into viral moments"
+            },
+            {
+              "bounds": [
+                6.998879132214387e-9,
+                0.5580912863867605,
+                0.28518515692816837,
+                0.01659750987879971
+              ],
+              "confidence": 1,
+              "text": "2 discord.gg/6wQkwBdDKm"
+            },
+            {
+              "bounds": [
+                0.07777777763299665,
+                0.5809128630573369,
+                0.5925925925925926,
+                0.02904564315352698
+              ],
+              "confidence": 1,
+              "text": "@DIVyNSH.FX shubham.patel 07..offx. deepanshu an"
+            },
+            {
+              "bounds": [
+                0.06651480477783399,
+                0.6303026169470803,
+                0.13734075758192277,
+                0.017403064427039427
+              ],
+              "confidence": 1,
+              "text": "Following •"
+            },
+            {
+              "bounds": [
+                0.40623081935169103,
+                0.6297310929517738,
+                0.10954572183114508,
+                0.018758164401865618
+              ],
+              "confidence": 1,
+              "text": "Message"
+            },
+            {
+              "bounds": [
+                0.003449404494566616,
+                0.7526193208887929,
+                0.07458267211914063,
+                0.013433557328346835
+              ],
+              "confidence": 1,
+              "text": "Growth"
+            }
+          ]
+        },
+        {
+          "t": 13,
+          "regions": [
+            {
+              "bounds": [
+                0.35555555492283947,
+                0.43749999950011786,
+                0.3333333333333333,
+                0.05005186721991706
+              ],
+              "confidence": 1,
+              "text": "No filter"
+            },
+            {
+              "bounds": [
+                0.3699952781161865,
+                0.5453588030361409,
+                0.27856770268193,
+                0.02890186586815291
+              ],
+              "confidence": 1,
+              "text": "No excuses"
+            },
+            {
+              "bounds": [
+                0.07765101660715659,
+                0.5846938117197957,
+                0.18914241084346065,
+                0.02148374581238044
+              ],
+              "confidence": 1,
+              "text": "@DIVYANSH.FX_"
+            }
+          ]
+        }
+      ],
+      "reconstructionGeometry": {
+        "parameterStatus": "Explicit reconstruction values. Do not interpret these as original source keyframes.",
+        "objects": [
+          {
+            "id": "type",
+            "content": "No filter|No excuses",
+            "anchor": "scene-specific type position; see editable source"
+          }
+        ],
+        "principle": "Maintain the held composition, type hierarchy and short entrance/exit windows."
+      },
+      "reconstructionColours": {
+        "status": "authored approximation; measured source palette is in metadata",
+        "background": "linear-gradient(145deg,#6eb9e7,#c3e9ff)",
+        "foreground": "#070707",
+        "accent": "#60bce9"
+      }
+    },
+    {
+      "id": "IMG_6579-10",
+      "start": 13.6,
+      "end": 14.8,
+      "kind": "darktype",
+      "text": "Start messy",
+      "description": "darktype sequence with scene-specific hierarchy and text: Start messy",
+      "evidence": {
+        "sheet": "motion-intelligence/analysis/IMG_6579/sheet-02.jpg",
+        "frameRange": [
+          408,
+          443
+        ],
+        "status": "Observed content; manually estimated boundaries. Dense frames take precedence over model prose."
+      },
+      "layers": [
+        {
+          "id": "ground",
+          "kind": "background",
+          "zIndex": 0,
+          "properties": {
+            "bounds": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "paletteRole": "scene ground"
+          }
+        },
+        {
+          "id": "subject",
+          "kind": "darktype",
+          "zIndex": 1,
+          "properties": {
+            "coordinateSystem": "720x1280 design pixels",
+            "geometry": "Typography and supporting geometry; see source",
+            "source": "src/reference-compositions/References.tsx :: darktype"
+          },
+          "animation": {
+            "status": "inferred reconstruction parameters",
+            "keyframes": [
+              {
+                "time": 13.6,
+                "scale": 0.95,
+                "opacity": 0
+              },
+              {
+                "time": 13.9,
+                "scale": 1,
+                "opacity": 1
+              }
+            ],
+            "easing": "cubic-bezier(.16,1,.3,1)",
+            "spring": {
+              "damping": 15,
+              "stiffness": 170,
+              "mass": 0.7
+            },
+            "details": "These are initial entrance defaults, not recovered original keys. Per-object paths/delays and non-opacity geometry are explicit in source."
+          }
+        },
+        {
+          "id": "type",
+          "kind": "text",
+          "zIndex": 2,
+          "properties": {
+            "text": "Start messy",
+            "alignment": "scene-specific, generally centred",
+            "sans": "Arial",
+            "serif": "Georgia italic",
+            "fontStatus": "substitute; original unverified",
+            "sizeRange": [
+              17,
+              260
+            ]
+          },
+          "animation": {
+            "status": "estimated",
+            "wordStaggerFrames": 3,
+            "revealFrames": 10
+          }
+        }
+      ],
+      "transition": {
+        "type": "directional camera displacement and blur",
+        "durationSeconds": 0.3,
+        "status": "implementation estimate"
+      },
+      "camera": {
+        "projection": "orthographic 2D",
+        "fovDegrees": 34,
+        "status": "reconstruction setting"
+      },
+      "audioEvents": [
+        {
+          "t": 14.24,
+          "strength": 0.1447,
+          "confidence": 0.4
+        }
+      ],
+      "implementationTechniques": [
+        "darktype",
+        "SVG/React, frame interpolation, path geometry"
+      ],
+      "confidence": {
+        "content": 0.8,
+        "timing": 0.65,
+        "originalEasing": 0.25,
+        "originalAssetIdentity": 0
+      },
+      "limitations": [
+        "Exact font, source assets and easing are unrecoverable.",
+        "Edge tracks are unlabelled CV regions, not reliable semantic identities."
+      ],
+      "motionEvidence": {
+        "sampledAtNativeFps": true,
+        "meanFlow": 0.03970833333333333,
+        "peakFlow": 0.3931,
+        "peakTimestamp": 13.9667,
+        "coordinates": "180x320 CV analysis pixels",
+        "interpretation": "Region-agnostic magnitude, not recovered object velocity."
+      },
+      "ocrEvidence": [
+        {
+          "t": 14,
+          "regions": [
+            {
+              "bounds": [
+                0.3703703699952516,
+                0.4273858920603255,
+                0.3148148148148148,
+                0.043568464730290524
+              ],
+              "confidence": 1,
+              "text": "No filter"
+            },
+            {
+              "bounds": [
+                0.28148147903292187,
+                0.524896265329645,
+                0.4629629629629629,
+                0.04149377593360992
+              ],
+              "confidence": 1,
+              "text": "No excuses"
+            },
+            {
+              "bounds": [
+                0.07766668511928425,
+                0.5847400500829038,
+                0.18911107381184894,
+                0.02139126908235034
+              ],
+              "confidence": 1,
+              "text": "@DIVYANSH.FX_"
+            }
+          ]
+        }
+      ],
+      "reconstructionGeometry": {
+        "parameterStatus": "Explicit reconstruction values. Do not interpret these as original source keyframes.",
+        "objects": [
+          {
+            "id": "type",
+            "content": "Start messy",
+            "anchor": "scene-specific type position; see editable source"
+          }
+        ],
+        "principle": "Maintain the held composition, type hierarchy and short entrance/exit windows."
+      },
+      "reconstructionColours": {
+        "status": "authored approximation; measured source palette is in metadata",
+        "background": "#050505",
+        "foreground": "#ffffff",
+        "accent": "#60bce9"
+      }
+    },
+    {
+      "id": "IMG_6579-11",
+      "start": 14.8,
+      "end": 15.85,
+      "kind": "darktype",
+      "text": "Start imperfect.",
+      "description": "darktype sequence with scene-specific hierarchy and text: Start imperfect.",
+      "evidence": {
+        "sheet": "motion-intelligence/analysis/IMG_6579/sheet-02.jpg",
+        "frameRange": [
+          444,
+          475
+        ],
+        "status": "Observed content; manually estimated boundaries. Dense frames take precedence over model prose."
+      },
+      "layers": [
+        {
+          "id": "ground",
+          "kind": "background",
+          "zIndex": 0,
+          "properties": {
+            "bounds": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "paletteRole": "scene ground"
+          }
+        },
+        {
+          "id": "subject",
+          "kind": "darktype",
+          "zIndex": 1,
+          "properties": {
+            "coordinateSystem": "720x1280 design pixels",
+            "geometry": "Typography and supporting geometry; see source",
+            "source": "src/reference-compositions/References.tsx :: darktype"
+          },
+          "animation": {
+            "status": "inferred reconstruction parameters",
+            "keyframes": [
+              {
+                "time": 14.8,
+                "scale": 0.95,
+                "opacity": 0
+              },
+              {
+                "time": 15.100000000000001,
+                "scale": 1,
+                "opacity": 1
+              }
+            ],
+            "easing": "cubic-bezier(.16,1,.3,1)",
+            "spring": {
+              "damping": 15,
+              "stiffness": 170,
+              "mass": 0.7
+            },
+            "details": "These are initial entrance defaults, not recovered original keys. Per-object paths/delays and non-opacity geometry are explicit in source."
+          }
+        },
+        {
+          "id": "type",
+          "kind": "text",
+          "zIndex": 2,
+          "properties": {
+            "text": "Start imperfect.",
+            "alignment": "scene-specific, generally centred",
+            "sans": "Arial",
+            "serif": "Georgia italic",
+            "fontStatus": "substitute; original unverified",
+            "sizeRange": [
+              17,
+              260
+            ]
+          },
+          "animation": {
+            "status": "estimated",
+            "wordStaggerFrames": 3,
+            "revealFrames": 10
+          }
+        }
+      ],
+      "transition": {
+        "type": "directional camera displacement and blur",
+        "durationSeconds": 0.3,
+        "status": "implementation estimate"
+      },
+      "camera": {
+        "projection": "orthographic 2D",
+        "fovDegrees": 34,
+        "status": "reconstruction setting"
+      },
+      "audioEvents": [
+        {
+          "t": 15.22,
+          "strength": 0.1435,
+          "confidence": 0.4
+        },
+        {
+          "t": 15.6,
+          "strength": 0.1411,
+          "confidence": 0.4
+        }
+      ],
+      "implementationTechniques": [
+        "darktype",
+        "SVG/React, frame interpolation, path geometry"
+      ],
+      "confidence": {
+        "content": 0.8,
+        "timing": 0.65,
+        "originalEasing": 0.25,
+        "originalAssetIdentity": 0
+      },
+      "limitations": [
+        "Exact font, source assets and easing are unrecoverable.",
+        "Edge tracks are unlabelled CV regions, not reliable semantic identities."
+      ],
+      "motionEvidence": {
+        "sampledAtNativeFps": true,
+        "meanFlow": 0.03131875,
+        "peakFlow": 0.5249,
+        "peakTimestamp": 14.9,
+        "coordinates": "180x320 CV analysis pixels",
+        "interpretation": "Region-agnostic magnitude, not recovered object velocity."
+      },
+      "ocrEvidence": [
+        {
+          "t": 15,
+          "regions": [
+            {
+              "bounds": [
+                0.2402555808929537,
+                0.4993326018038924,
+                0.17134068806966143,
+                0.04075388295027227
+              ],
+              "confidence": 1,
+              "text": "Start"
+            },
+            {
+              "bounds": [
+                0.07762788823887093,
+                0.5846251511263101,
+                0.18918866757993344,
+                0.021621066999633287
+              ],
+              "confidence": 1,
+              "text": "@DIVYANSH.FX_"
+            }
+          ]
+        }
+      ],
+      "reconstructionGeometry": {
+        "parameterStatus": "Explicit reconstruction values. Do not interpret these as original source keyframes.",
+        "objects": [
+          {
+            "id": "type",
+            "content": "Start imperfect.",
+            "anchor": "scene-specific type position; see editable source"
+          }
+        ],
+        "principle": "Maintain the held composition, type hierarchy and short entrance/exit windows."
+      },
+      "reconstructionColours": {
+        "status": "authored approximation; measured source palette is in metadata",
+        "background": "#050505",
+        "foreground": "#ffffff",
+        "accent": "#60bce9"
+      }
+    },
+    {
+      "id": "IMG_6579-12",
+      "start": 15.85,
+      "end": 17.55,
+      "kind": "darktype",
+      "text": "But start right now.",
+      "description": "darktype sequence with scene-specific hierarchy and text: But start right now.",
+      "evidence": {
+        "sheet": "motion-intelligence/analysis/IMG_6579/sheet-02.jpg",
+        "frameRange": [
+          475,
+          526
+        ],
+        "status": "Observed content; manually estimated boundaries. Dense frames take precedence over model prose."
+      },
+      "layers": [
+        {
+          "id": "ground",
+          "kind": "background",
+          "zIndex": 0,
+          "properties": {
+            "bounds": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "paletteRole": "scene ground"
+          }
+        },
+        {
+          "id": "subject",
+          "kind": "darktype",
+          "zIndex": 1,
+          "properties": {
+            "coordinateSystem": "720x1280 design pixels",
+            "geometry": "Typography and supporting geometry; see source",
+            "source": "src/reference-compositions/References.tsx :: darktype"
+          },
+          "animation": {
+            "status": "inferred reconstruction parameters",
+            "keyframes": [
+              {
+                "time": 15.85,
+                "scale": 0.95,
+                "opacity": 0
+              },
+              {
+                "time": 16.15,
+                "scale": 1,
+                "opacity": 1
+              }
+            ],
+            "easing": "cubic-bezier(.16,1,.3,1)",
+            "spring": {
+              "damping": 15,
+              "stiffness": 170,
+              "mass": 0.7
+            },
+            "details": "These are initial entrance defaults, not recovered original keys. Per-object paths/delays and non-opacity geometry are explicit in source."
+          }
+        },
+        {
+          "id": "type",
+          "kind": "text",
+          "zIndex": 2,
+          "properties": {
+            "text": "But start right now.",
+            "alignment": "scene-specific, generally centred",
+            "sans": "Arial",
+            "serif": "Georgia italic",
+            "fontStatus": "substitute; original unverified",
+            "sizeRange": [
+              17,
+              260
+            ]
+          },
+          "animation": {
+            "status": "estimated",
+            "wordStaggerFrames": 3,
+            "revealFrames": 10
+          }
+        }
+      ],
+      "transition": {
+        "type": "directional camera displacement and blur",
+        "durationSeconds": 0.3,
+        "status": "implementation estimate"
+      },
+      "camera": {
+        "projection": "orthographic 2D",
+        "fovDegrees": 34,
+        "status": "reconstruction setting"
+      },
+      "audioEvents": [
+        {
+          "t": 16.08,
+          "strength": 0.2098,
+          "confidence": 0.4
+        },
+        {
+          "t": 16.3,
+          "strength": 0.1228,
+          "confidence": 0.4
+        }
+      ],
+      "implementationTechniques": [
+        "darktype",
+        "SVG/React, frame interpolation, path geometry"
+      ],
+      "confidence": {
+        "content": 0.8,
+        "timing": 0.65,
+        "originalEasing": 0.25,
+        "originalAssetIdentity": 0
+      },
+      "limitations": [
+        "Exact font, source assets and easing are unrecoverable.",
+        "Edge tracks are unlabelled CV regions, not reliable semantic identities."
+      ],
+      "motionEvidence": {
+        "sampledAtNativeFps": true,
+        "meanFlow": 0.02279607843137255,
+        "peakFlow": 0.7097,
+        "peakTimestamp": 16,
+        "coordinates": "180x320 CV analysis pixels",
+        "interpretation": "Region-agnostic magnitude, not recovered object velocity."
+      },
+      "ocrEvidence": [
+        {
+          "t": 16,
+          "regions": [
+            {
+              "bounds": [
+                0.1888888882010582,
+                0.4875518669531713,
+                0.12592592592592594,
+                0.03734439834024894
+              ],
+              "confidence": 1,
+              "text": "But"
+            },
+            {
+              "bounds": [
+                0.07777777758051527,
+                0.5850622406390943,
+                0.1888888888888889,
+                0.022821576763485507
+              ],
+              "confidence": 1,
+              "text": "@DIVYANSH.FX_"
+            }
+          ]
+        },
+        {
+          "t": 17,
+          "regions": [
+            {
+              "bounds": [
+                0.18668560982176194,
+                0.48126793143397073,
+                0.6339745415581597,
+                0.05717252596779976
+              ],
+              "confidence": 1,
+              "text": "But start right now."
+            },
+            {
+              "bounds": [
+                0.07763038898486153,
+                0.5846731108513752,
+                0.189183666087963,
+                0.023599836341572922
+              ],
+              "confidence": 1,
+              "text": "@DIVYANSH.FX_"
+            }
+          ]
+        }
+      ],
+      "reconstructionGeometry": {
+        "parameterStatus": "Explicit reconstruction values. Do not interpret these as original source keyframes.",
+        "objects": [
+          {
+            "id": "type",
+            "content": "But start right now.",
+            "anchor": "scene-specific type position; see editable source"
+          }
+        ],
+        "principle": "Maintain the held composition, type hierarchy and short entrance/exit windows."
+      },
+      "reconstructionColours": {
+        "status": "authored approximation; measured source palette is in metadata",
+        "background": "#050505",
+        "foreground": "#ffffff",
+        "accent": "#60bce9"
+      }
+    },
+    {
+      "id": "IMG_6579-13",
+      "start": 17.55,
+      "end": 21.6,
+      "kind": "outro",
+      "text": "MOTION STUDY",
+      "description": "outro sequence with scene-specific hierarchy and text: MOTION STUDY",
+      "evidence": {
+        "sheet": "motion-intelligence/analysis/IMG_6579/sheet-02.jpg",
+        "frameRange": [
+          526,
+          647
+        ],
+        "status": "Observed content; manually estimated boundaries. Dense frames take precedence over model prose."
+      },
+      "layers": [
+        {
+          "id": "ground",
+          "kind": "background",
+          "zIndex": 0,
+          "properties": {
+            "bounds": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "paletteRole": "scene ground"
+          }
+        },
+        {
+          "id": "subject",
+          "kind": "outro",
+          "zIndex": 1,
+          "properties": {
+            "coordinateSystem": "720x1280 design pixels",
+            "geometry": "Typography and supporting geometry; see source",
+            "source": "src/reference-compositions/References.tsx :: outro"
+          },
+          "animation": {
+            "status": "inferred reconstruction parameters",
+            "keyframes": [
+              {
+                "time": 17.55,
+                "scale": 0.95,
+                "opacity": 0
+              },
+              {
+                "time": 17.85,
+                "scale": 1,
+                "opacity": 1
+              }
+            ],
+            "easing": "cubic-bezier(.16,1,.3,1)",
+            "spring": {
+              "damping": 15,
+              "stiffness": 170,
+              "mass": 0.7
+            },
+            "details": "These are initial entrance defaults, not recovered original keys. Per-object paths/delays and non-opacity geometry are explicit in source."
+          }
+        },
+        {
+          "id": "type",
+          "kind": "text",
+          "zIndex": 2,
+          "properties": {
+            "text": "MOTION STUDY",
+            "alignment": "scene-specific, generally centred",
+            "sans": "Arial",
+            "serif": "Georgia italic",
+            "fontStatus": "substitute; original unverified",
+            "sizeRange": [
+              17,
+              260
+            ]
+          },
+          "animation": {
+            "status": "estimated",
+            "wordStaggerFrames": 3,
+            "revealFrames": 10
+          }
+        }
+      ],
+      "transition": {
+        "type": "directional camera displacement and blur",
+        "durationSeconds": 0.3,
+        "status": "implementation estimate"
+      },
+      "camera": {
+        "projection": "orthographic 2D",
+        "fovDegrees": 34,
+        "status": "reconstruction setting"
+      },
+      "audioEvents": [
+        {
+          "t": 17.96,
+          "strength": 0.3328,
+          "confidence": 0.4
+        },
+        {
+          "t": 18.3,
+          "strength": 0.1849,
+          "confidence": 0.4
+        },
+        {
+          "t": 18.48,
+          "strength": 0.2593,
+          "confidence": 0.4
+        }
+      ],
+      "implementationTechniques": [
+        "outro",
+        "SVG/React, frame interpolation, path geometry"
+      ],
+      "confidence": {
+        "content": 0.8,
+        "timing": 0.65,
+        "originalEasing": 0.25,
+        "originalAssetIdentity": 0
+      },
+      "limitations": [
+        "Exact font, source assets and easing are unrecoverable.",
+        "Edge tracks are unlabelled CV regions, not reliable semantic identities."
+      ],
+      "motionEvidence": {
+        "sampledAtNativeFps": true,
+        "meanFlow": 0.008285950413223135,
+        "peakFlow": 0.2766,
+        "peakTimestamp": 17.6,
+        "coordinates": "180x320 CV analysis pixels",
+        "interpretation": "Region-agnostic magnitude, not recovered object velocity."
+      },
+      "ocrEvidence": [
+        {
+          "t": 18,
+          "regions": [
+            {
+              "bounds": [
+                0.366666667489712,
+                0.5601659749308436,
+                0.2666666666666667,
+                0.03112033195020747
+              ],
+              "confidence": 1,
+              "text": "@DIVYANSH.FX_"
+            }
+          ]
+        },
+        {
+          "t": 19,
+          "regions": [
+            {
+              "bounds": [
+                0.35866900942109087,
+                0.5643549552836782,
+                0.2864332693594474,
+                0.03171502109385127
+              ],
+              "confidence": 1,
+              "text": "@DIVYANSH.FX_"
+            }
+          ]
+        },
+        {
+          "t": 20,
+          "regions": [
+            {
+              "bounds": [
+                0.35864466594024164,
+                0.5645739016979568,
+                0.2864819561993634,
+                0.03127712827500462
+              ],
+              "confidence": 1,
+              "text": "@DIVYANSH.FX_"
+            }
+          ]
+        },
+        {
+          "t": 21,
+          "regions": [
+            {
+              "bounds": [
+                0.3585866219224556,
+                0.5641139115154143,
+                0.28669806586371527,
+                0.03219862300825316
+              ],
+              "confidence": 1,
+              "text": "@DIVYANSH.FX_"
+            }
+          ]
+        }
+      ],
+      "reconstructionGeometry": {
+        "parameterStatus": "Explicit reconstruction values. Do not interpret these as original source keyframes.",
+        "objects": [
+          {
+            "id": "type",
+            "content": "MOTION STUDY",
+            "anchor": "scene-specific type position; see editable source"
+          }
+        ],
+        "principle": "Maintain the held composition, type hierarchy and short entrance/exit windows."
+      },
+      "reconstructionColours": {
+        "status": "authored approximation; measured source palette is in metadata",
+        "background": "#050505",
+        "foreground": "#ffffff",
+        "accent": "#60bce9"
+      }
+    }
+  ],
+  "assetRequirements": [
+    "Procedural SVG",
+    "System font substitutes",
+    "Original synthesized sound",
+    "Procedural 3D and vector portraits"
+  ],
+  "substitutions": [
+    "Creator identity replaced with MOTION STUDY.",
+    "Photographs/screenshots replaced with vector portraits, illustrative landscapes and fictional UI.",
+    "Original synthesis replaces unverified source music and voiceover.",
+    "Stylised brain replaces detailed anatomical asset; source hands omitted."
+  ],
+  "audio": {
+    "present": true,
+    "onsets": [
+      {
+        "t": 0.24,
+        "strength": 0.1225,
+        "confidence": 0.4
+      },
+      {
+        "t": 0.4,
+        "strength": 0.2029,
+        "confidence": 0.4
+      },
+      {
+        "t": 0.76,
+        "strength": 0.2525,
+        "confidence": 0.4
+      },
+      {
+        "t": 1.54,
+        "strength": 0.1541,
+        "confidence": 0.4
+      },
+      {
+        "t": 2.38,
+        "strength": 0.2578,
+        "confidence": 0.4
+      },
+      {
+        "t": 2.62,
+        "strength": 0.16,
+        "confidence": 0.4
+      },
+      {
+        "t": 3.2,
+        "strength": 0.1816,
+        "confidence": 0.4
+      },
+      {
+        "t": 3.36,
+        "strength": 0.2189,
+        "confidence": 0.4
+      },
+      {
+        "t": 4.44,
+        "strength": 0.1243,
+        "confidence": 0.4
+      },
+      {
+        "t": 5.26,
+        "strength": 0.153,
+        "confidence": 0.4
+      },
+      {
+        "t": 6.8,
+        "strength": 0.1256,
+        "confidence": 0.4
+      },
+      {
+        "t": 8.38,
+        "strength": 0.1404,
+        "confidence": 0.4
+      },
+      {
+        "t": 9.46,
+        "strength": 0.2093,
+        "confidence": 0.4
+      },
+      {
+        "t": 9.64,
+        "strength": 0.1422,
+        "confidence": 0.4
+      },
+      {
+        "t": 10.32,
+        "strength": 0.1615,
+        "confidence": 0.4
+      },
+      {
+        "t": 10.46,
+        "strength": 0.1239,
+        "confidence": 0.4
+      },
+      {
+        "t": 11.18,
+        "strength": 0.1714,
+        "confidence": 0.4
+      },
+      {
+        "t": 11.78,
+        "strength": 0.2073,
+        "confidence": 0.4
+      },
+      {
+        "t": 11.9,
+        "strength": 0.1778,
+        "confidence": 0.4
+      },
+      {
+        "t": 13.54,
+        "strength": 0.1327,
+        "confidence": 0.4
+      },
+      {
+        "t": 14.24,
+        "strength": 0.1447,
+        "confidence": 0.4
+      },
+      {
+        "t": 15.22,
+        "strength": 0.1435,
+        "confidence": 0.4
+      },
+      {
+        "t": 15.6,
+        "strength": 0.1411,
+        "confidence": 0.4
+      },
+      {
+        "t": 16.08,
+        "strength": 0.2098,
+        "confidence": 0.4
+      },
+      {
+        "t": 16.3,
+        "strength": 0.1228,
+        "confidence": 0.4
+      },
+      {
+        "t": 17.96,
+        "strength": 0.3328,
+        "confidence": 0.4
+      },
+      {
+        "t": 18.3,
+        "strength": 0.1849,
+        "confidence": 0.4
+      },
+      {
+        "t": 18.48,
+        "strength": 0.2593,
+        "confidence": 0.4
+      }
+    ],
+    "limitations": "Energy onsets are candidate transients, not verified musical beats or word timings.",
+    "rms": 0.1573,
+    "reconstruction": "Original synthesis. Does not reproduce narration or source music; onset candidates are not verified beats."
+  },
+  "modelAnalysis": null,
+  "limitations": [
+    "Not a source-project recovery.",
+    "No human approval recorded."
+  ],
+  "approvalStatus": "pending-human-review",
+  "ocr": {
+    "engine": "Offline Apple Vision VNRecognizeTextRequest",
+    "samples": 22,
+    "limitations": "OCR confuses distortion, small watermarks and partially revealed letters. Manually review exact wording."
+  }
+}

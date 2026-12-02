@@ -1,0 +1,101 @@
+{
+  "id": "IMG_6581",
+  "reviewer": "Codex visual inspection; not human approval",
+  "status": "review-draft-with-documented-limitations",
+  "render": {
+    "id": "Reference6581",
+    "status": "rendered",
+    "started": "2026-12-02T15:50:01.765Z",
+    "completed": "2026-12-02T15:50:13.505Z",
+    "path": "outputs/reconstructions/Reference6581.mp4",
+    "fingerprint": "fbf976879e69bf2ab789f9507e91998d339fdb30b6cb1134d669fa5bf4804ecd",
+    "scale": 1,
+    "width": 720,
+    "height": 1280,
+    "frames": 402,
+    "duration": 13.419,
+    "quality": "full-resolution render"
+  },
+  "inspection": {
+    "method": "Inspected timestamped source sheets, rendered comparison sheets and dense transition bursts; computer-vision static and temporal diagnostics. No successful multimodal quality-scoring API call is claimed.",
+    "evidence": [
+      "outputs/comparisons/IMG_6581/sheet-01.jpg",
+      "outputs/comparisons/IMG_6581/transition-burst.jpg",
+      "outputs/comparisons/IMG_6581/side-by-side.mp4"
+    ],
+    "cycles": "Initial preview + three correction passes. Some unchanged compositions were rerendered to keep a consistent source fingerprint."
+  },
+  "scores": [
+    {
+      "category": "Visual composition",
+      "score": 7,
+      "outOf": 10,
+      "reason": "Polarity, word hierarchy and held positions are broadly comparable; operative-word sizes/positions still differ."
+    },
+    {
+      "category": "Typography",
+      "score": 6.5,
+      "outOf": 10,
+      "reason": "Larger edit/we hierarchy improves the result; source face metrics and tightly nested helper words are not exact."
+    },
+    {
+      "category": "Animation smoothness",
+      "score": 7.5,
+      "outOf": 10,
+      "reason": "Frame-driven rapid cuts and word reveals are smooth; source mesh-like distortion is not fully reproduced."
+    },
+    {
+      "category": "Timing and pacing",
+      "score": 7,
+      "outOf": 10,
+      "reason": "Offline 5fps OCR corrected the word order and cadence; sub-0.1s transition alignment remains uncertain."
+    },
+    {
+      "category": "Transition quality",
+      "score": 6,
+      "outOf": 10,
+      "reason": "Hard polarity changes work, but the source has more complex deformed word transitions."
+    },
+    {
+      "category": "Visual sophistication",
+      "score": 6,
+      "outOf": 10,
+      "reason": "This reference is intentionally typographic; sophistication depends on exact deformation and rhythm, which remain partially approximated."
+    },
+    {
+      "category": "Reference similarity",
+      "score": 6.5,
+      "outOf": 10,
+      "reason": "Word sequence, polarity and duration are recognisable; typeface, nonlinear warps and creator endcard differ."
+    },
+    {
+      "category": "Audio synchronization",
+      "score": 1,
+      "outOf": 10,
+      "reason": "Original synthesis is not the original beat/voice synchronization."
+    },
+    {
+      "category": "Technical rendering quality",
+      "score": 9,
+      "outOf": 10,
+      "reason": "720×1280, 30fps, 402 frames; continuous render and valid streams."
+    }
+  ],
+  "remainingImprovements": [
+    "Implement measured mesh/GLSL word deformation around the create transition.",
+    "Match font metrics and baseline relationships with an authorized typeface.",
+    "Use native-frame OCR and authorized audio for exact beat alignment."
+  ],
+  "metrics": {
+    "meanBlurredMAE": 0.0691,
+    "meanForegroundIoU": 0.643,
+    "flowCorrelation": 0.43408465382525196,
+    "meanAbsoluteFlowDifference": 0.15016335502634157
+  },
+  "humanApproval": "pending",
+  "limitations": [
+    "Scores are explicit subjective agent assessments, not measured ground truth or a professional client acceptance.",
+    "Only the first source obtained successful Gemini commentary.",
+    "Source music/narration absent; audio similarity is deliberately low."
+  ]
+}

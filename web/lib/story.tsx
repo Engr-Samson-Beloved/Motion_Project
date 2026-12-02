@@ -1,3 +1,4 @@
+import {DirectedFilm} from "./directed/DirectedFilm";
 import React from "react";
 import {AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig} from "remotion";
 import type {AssetMap} from "./assets";
@@ -34,7 +35,7 @@ const ProductArt: React.FC<{motif:MotionPlan["motif"]; brand:BrandProfile; frame
 const EmblemArt: React.FC<{brand:BrandProfile;frame:number;enter:number;size:number}> = ({brand,frame,enter,size}) => <div style={{width:size*0.8,height:size*0.8,position:"relative",display:"grid",placeItems:"center",transform:`scale(${0.7+enter*0.3})`}}><div style={{position:"absolute",inset:"14%",border:`6px solid ${brand.accent}`,borderRadius:"30%",transform:`rotate(${45+frame*0.2}deg)`}}/><div style={{position:"absolute",inset:"24%",border:`3px solid ${brand.ink}`,borderRadius:"50%",transform:`rotate(${-frame*0.15}deg)`}}/><span style={{fontFamily:brand.headingFont,fontWeight:900,fontSize:size*0.22,color:brand.ink,zIndex:1}}>{(brand.name || "B").trim().charAt(0).toUpperCase()}</span></div>;
 
 export const makeStoryModule = (inputBrand: BrandProfile, direction: Direction, assets: AssetMap) => {
-  const StoryFilm: React.FC<{plan: MotionPlan}> = ({plan}) => {
+  const LegacyStoryFilm: React.FC<{plan: MotionPlan}> = ({plan}) => {
     const motifAccent: Record<NonNullable<MotionPlan["motif"]>,string> = {food:"#F4A340",beauty:"#E58DA8",commerce:"#E7B655",software:"#7AAEFF",wellness:"#8FC7A1",service:"#91B7C9",general:"#FF4D17"};
     const brand = inputBrand.id === "neutral" ? {...inputBrand,name:plan.brandName || "Your brand",accent:motifAccent[plan.motif || "general"]} : inputBrand;
     const frame = useCurrentFrame();
@@ -168,5 +169,6 @@ export const makeStoryModule = (inputBrand: BrandProfile, direction: Direction, 
       <div style={{position:"absolute",bottom:height*0.04,left:margin,fontFamily:brand.monoFont,fontSize:Math.max(15,width*0.017),color:brand.muted,maxWidth:"72%",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{active.kind === "logo" ? (brand.callToAction || brand.name) : plan.thesis}</div>
     </AbsoluteFill>;
   };
+  const StoryFilm:React.FC<{plan:MotionPlan}>=({plan})=>plan.version===2?<DirectedFilm plan={plan} brand={inputBrand} direction={direction} assets={assets}/>:<LegacyStoryFilm plan={plan}/>;
   return {StoryFilm};
 };

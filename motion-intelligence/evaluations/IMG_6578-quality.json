@@ -1,0 +1,101 @@
+{
+  "id": "IMG_6578",
+  "reviewer": "Codex visual inspection; not human approval",
+  "status": "review-draft-with-documented-limitations",
+  "render": {
+    "id": "Reference6578",
+    "status": "rendered",
+    "started": "2026-12-02T15:45:20.313Z",
+    "completed": "2026-12-02T15:45:35.341Z",
+    "path": "outputs/reconstructions/Reference6578.mp4",
+    "fingerprint": "dff603b48a1846315237a1ec7a9e900781e87a9e9a44f7e537be9d0de89b8163",
+    "scale": 1,
+    "width": 720,
+    "height": 1280,
+    "frames": 510,
+    "duration": 17.003,
+    "quality": "full-resolution render"
+  },
+  "inspection": {
+    "method": "Inspected timestamped source sheets, rendered comparison sheets and dense transition bursts; computer-vision static and temporal diagnostics. No successful multimodal quality-scoring API call is claimed.",
+    "evidence": [
+      "outputs/comparisons/IMG_6578/sheet-01.jpg",
+      "outputs/comparisons/IMG_6578/transition-burst.jpg",
+      "outputs/comparisons/IMG_6578/side-by-side.mp4"
+    ],
+    "cycles": "Initial preview + three correction passes. Some unchanged compositions were rerendered to keep a consistent source fingerprint."
+  },
+  "scores": [
+    {
+      "category": "Visual composition",
+      "score": 6.5,
+      "outOf": 10,
+      "reason": "Compact controls and large negative space are preserved; replacement tiles and notification scale differ."
+    },
+    {
+      "category": "Typography",
+      "score": 6,
+      "outOf": 10,
+      "reason": "UI hierarchy is readable, but the exact interface face, small captions and weights are not recovered."
+    },
+    {
+      "category": "Animation smoothness",
+      "score": 7,
+      "outOf": 10,
+      "reason": "Procedural tessellation and elastic confirmations are deterministic; the material fold remains less rich than the photographic source."
+    },
+    {
+      "category": "Timing and pacing",
+      "score": 6,
+      "outOf": 10,
+      "reason": "Overall ordering and duration agree; the exact gallery fold-to-button correspondence remains approximate."
+    },
+    {
+      "category": "Transition quality",
+      "score": 5.5,
+      "outOf": 10,
+      "reason": "A tessellated strip avoids a pure cut, but the original maintains image-texture continuity and more fluid confirmation morphing."
+    },
+    {
+      "category": "Visual sophistication",
+      "score": 6.5,
+      "outOf": 10,
+      "reason": "Custom charts, UI states, a deforming strip and 3D document provide distinct techniques; some source cursor/reaction microdetails are missing."
+    },
+    {
+      "category": "Reference similarity",
+      "score": 5.5,
+      "outOf": 10,
+      "reason": "Source photos are replaced by original geometric landscapes; detailed cursor and payment-fill choreography are not identical."
+    },
+    {
+      "category": "Audio synchronization",
+      "score": 1,
+      "outOf": 10,
+      "reason": "Original synthesized accents do not reproduce the reference soundtrack."
+    },
+    {
+      "category": "Technical rendering quality",
+      "score": 9,
+      "outOf": 10,
+      "reason": "Full-resolution 30fps, 510 video frames; no missing output."
+    }
+  ],
+  "remainingImprovements": [
+    "Map authorized replacement photo textures across the deforming strip.",
+    "Track the confirmation outline and retain one-to-one geometry through the morph.",
+    "Reproduce cursor motion and payment fill timing from native frames."
+  ],
+  "metrics": {
+    "meanBlurredMAE": 0.0421,
+    "meanForegroundIoU": 0.3376,
+    "flowCorrelation": 0.07161792375446764,
+    "meanAbsoluteFlowDifference": 0.6854244077884605
+  },
+  "humanApproval": "pending",
+  "limitations": [
+    "Scores are explicit subjective agent assessments, not measured ground truth or a professional client acceptance.",
+    "Only the first source obtained successful Gemini commentary.",
+    "Source music/narration absent; audio similarity is deliberately low."
+  ]
+}

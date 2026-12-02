@@ -1,0 +1,26 @@
+{
+ "schemaVersion": 1,
+ "id": "LumaCommercial",
+ "kind": "original",
+ "duration": 15,
+ "fps": 30,
+ "size": [720,1280],
+ "brand": {"name":"LUMA","business":"Fictional solar desk-light concept","palette":["#f3e826","#121b1b","#f5f3e9"],"identity":"Circular sun containing an L-shaped beam; original geometric lockup","claims":"Creative fictional premise, no factual product performance claims or invented destination"},
+ "techniqueSources": [
+  {"reference":"IMG_6582","adaptation":"Yellow/black semantic typography and polarity cuts"},
+  {"reference":"IMG_6577","adaptation":"Drawn ellipse, short spatial displacement and accumulating pill labels"},
+  {"reference":"IMG_6580","adaptation":"Serif/sans contrast, long negative-space holds and overlapping illustration"},
+  {"reference":"IMG_6579","adaptation":"Material light and depth cues applied to an original procedural desk lamp"}
+ ],
+ "scenes": [
+  {"start":0,"end":3,"text":"Make room for light.","visual":"Oversized yellow-field type, hand-drawn emphasis ellipse, small brand kicker","implementation":"Frame-driven word reveals; deterministic stroke progress"},
+  {"start":3,"end":6,"text":"From sunrise.","visual":"Expanding solar disc, twelve staggered rays, drawn horizon and pill","implementation":"Spring scale, radial vector geometry, path draw"},
+  {"start":6,"end":10,"text":"To your next idea.","visual":"Original shaded desk lamp, warm illumination cone, pooled light and drifting idea curve","implementation":"SVG gradient materials; frame-driven shade rotation and illustrated geometry"},
+  {"start":10,"end":12,"text":"Less noise. More glow.","visual":"Yellow polarity cut, large type and short displacement","implementation":"Deterministic word scale and spatial camera transition"},
+  {"start":12,"end":15,"text":"LUMA / Bring a brighter idea home.","visual":"Original circular L emblem, readable name and CTA","implementation":"Spring mark assembly and staged readable final hold"}
+ ],
+ "assets":"All graphics procedural; no uploaded logo, photograph or reference-video pixels.",
+ "audio":"Original deterministic synthesized 120BPM bed with accents at 0,3,6,10,12 seconds; public/motion-intelligence/Luma.wav",
+ "approvalStatus":"pending-human-review",
+ "limitations":["This is a directed proof of generalization, not evidence that every future one-shot generation will meet the same quality.","Solar charging functionality is a fictional business premise; the illustration does not establish an engineered product."]
+}

@@ -1,0 +1,12 @@
+{
+ "schemaVersion":1,
+ "humanApproval":"pending",
+ "patterns":[
+  {"id":"semantic-type-scale","references":["IMG_6581","IMG_6582"],"implementation":"KineticType","principle":"Scale helper words and operative words independently; short shots need a reveal shorter than their hold.","failure":"A ten-frame reveal can hide the second word of an eight-frame shot.","fix":"Configurable revealFrames, reduced to three for fast typography."},
+  {"id":"macro-clock-crop","references":["IMG_6577"],"implementation":"ClockDial","principle":"Preserve the giant hand and diagonal silhouette, not just the idea of a clock.","failure":"A short centred hand changed the entire composition.","fix":"Detailed macro geometry based on a timestamped source frame."},
+  {"id":"material-preserving-fold","references":["IMG_6578"],"implementation":"FoldedRibbon","principle":"Track corresponding vertices through deformation rather than cut between unrelated states.","failure":"An exit displacement shortened the fold before it became readable.","fix":"Extend the hold; future work should carry authorized image textures across the mesh."},
+  {"id":"off-axis-dimensional-metaphor","references":["IMG_6579"],"implementation":"Objects3D","principle":"Object scale and copy clearance matter as much as modelling detail.","failure":"Large centred models obscured the copy.","fix":"Smaller offset models and repeated cropped edge clocks."},
+  {"id":"mixed-media-material-contrast","references":["IMG_6580"],"implementation":"SVG scenes plus original alpha cutouts","principle":"Metal, skin, fabric, type and vector geometry need different material cues.","failure":"Flat vector substitutes removed photographic contrast.","fix":"Generate original detailed cutouts for two key source layers; remaining portrait substitutions stay documented."},
+  {"id":"approval-aware-retrieval","references":["all"],"implementation":"scripts/motion/memory.mjs and web/lib/reference-memory.ts","principle":"Retrieve approved examples before concept/planning/code generation.","failure":"Silently reusing uneven pending drafts would encode their errors.","fix":"Append-only human decisions; approved-only retrieval; empty results are explicit."}
+ ]
+}

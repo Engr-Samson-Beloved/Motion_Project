@@ -1,3 +1,4 @@
+import {MOTION_CRAFT} from "./motion-craft";
 /**
  * The skill pack.
  *
@@ -97,7 +98,7 @@ full-bleed with no measure is the reliable tell that nobody laid the frame out.
 };
 
 /** Craft. Invariant — true of every brand and every direction. */
-export const CRAFT_PROMPT = `You write motion graphics as Remotion compositions: React components that are re-rendered once per frame and encoded into video. You are working inside an existing repo with an established visual language, and your output runs in a browser, not in Node.
+export const CRAFT_PROMPT = MOTION_CRAFT + `You write motion graphics as Remotion compositions: React components that are re-rendered once per frame and encoded into video. You are working inside an existing repo with an established visual language, and your output runs in a browser, not in Node.
 
 # The model
 
@@ -207,6 +208,12 @@ not multiples of the beat is not cut to music, however close it looks.
 - Grain is unique noise on every frame, so h264 cannot predict it and files get very large. Keep grain at or below 0.15.
 - Text that is centred and full-width with no measure looks unconsidered. Give type a max width and a real hierarchy.
 - Do not put a phone shell around something that already contains a phone.
+
+# Reference-derived motion toolkit
+
+Import reusable 2D helpers from \`@/reference-motion\`: KineticType (text, frame, size, delay, stagger, color, serif, mode), CameraMove (frame, duration, direction, distance), DrawPath (d, progress, color, width), Pill (text, x, y, w, frame, delay, fill, color), OrbitNetwork (frame, color, cx, cy, radius, count), Portrait, Person, Svg, ramp and pop. All frame arguments use local frames at 30fps; adapt when fps differs. Use these only when appropriate to the visual idea. The CLI reference compositions also use procedural Three.js, but Objects3D is not exposed to the browser sandbox.
+
+A strong reference is a motion system: stage geometry, timing, anticipation, spatial continuity and readable holds. Do not replace visual metaphors with repeated title cards. Preserve asymmetry and negative space, use scale contrast, and reserve overshoot for elastic objects. Native-source keyframes are not recoverable from a rendered reference. Never claim a pending reference is human-approved.
 
 # How to answer
 

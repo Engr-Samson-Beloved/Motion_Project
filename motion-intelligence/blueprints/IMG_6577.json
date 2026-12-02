@@ -1,0 +1,3341 @@
+{
+  "schemaVersion": 1,
+  "id": "IMG_6577",
+  "metadata": {
+    "id": "IMG_6577",
+    "source": "samples/IMG_6577.MP4",
+    "sha256": "417d1557d23aa167c2eeec0cdcf5d16781cb4a25370618c3e13f2f218ee41fe2",
+    "width": 720,
+    "height": 1280,
+    "fps": 30,
+    "duration": 30.4,
+    "decodedFrames": 912,
+    "extractedFrames": 178,
+    "sampling": "5 fps baseline; native frames when mean flow >2.2px or difference >0.13 at 180x320",
+    "palette": [
+      {
+        "hex": "#f0f0f0",
+        "pixels": 7221913
+      },
+      {
+        "hex": "#505050",
+        "pixels": 1142999
+      },
+      {
+        "hex": "#10b010",
+        "pixels": 80829
+      },
+      {
+        "hex": "#10d010",
+        "pixels": 59552
+      },
+      {
+        "hex": "#101010",
+        "pixels": 55295
+      },
+      {
+        "hex": "#303030",
+        "pixels": 27455
+      },
+      {
+        "hex": "#d0d0d0",
+        "pixels": 20336
+      },
+      {
+        "hex": "#d0f0d0",
+        "pixels": 18599
+      },
+      {
+        "hex": "#b0b0b0",
+        "pixels": 13100
+      },
+      {
+        "hex": "#30b030",
+        "pixels": 8926
+      }
+    ],
+    "flowMean": 0.3193,
+    "candidateSceneCount": 2
+  },
+  "creativeDirection": "Clarity as a business advantage: spacious green editorial diagrams, a macro clock and accumulating language pills.",
+  "designTokens": {
+    "accent": "#46ce00",
+    "ground": "#fefdfd",
+    "ink": "#070707",
+    "typography": {
+      "sans": "Arial",
+      "editorial": "Georgia italic",
+      "originalIdentity": "unverified"
+    },
+    "safeMargin": 45,
+    "designSize": [
+      720,
+      1280
+    ]
+  },
+  "scenes": [
+    {
+      "id": "IMG_6577-01",
+      "start": 0,
+      "end": 1.3,
+      "kind": "attention",
+      "text": "Attention is expensive",
+      "description": "attention sequence with scene-specific hierarchy and text: Attention is expensive",
+      "evidence": {
+        "sheet": "motion-intelligence/analysis/IMG_6577/sheet-01.jpg",
+        "frameRange": [
+          0,
+          38
+        ],
+        "status": "Observed content; manually estimated boundaries. Dense frames take precedence over model prose."
+      },
+      "layers": [
+        {
+          "id": "ground",
+          "kind": "background",
+          "zIndex": 0,
+          "properties": {
+            "bounds": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "paletteRole": "scene ground"
+          }
+        },
+        {
+          "id": "subject",
+          "kind": "attention",
+          "zIndex": 1,
+          "properties": {
+            "coordinateSystem": "720x1280 design pixels",
+            "geometry": "Typography and supporting geometry; see source",
+            "source": "src/reference-compositions/References.tsx :: attention"
+          },
+          "animation": {
+            "status": "inferred reconstruction parameters",
+            "keyframes": [
+              {
+                "time": 0,
+                "scale": 0.95,
+                "opacity": 0
+              },
+              {
+                "time": 0.3,
+                "scale": 1,
+                "opacity": 1
+              }
+            ],
+            "easing": "cubic-bezier(.16,1,.3,1)",
+            "spring": {
+              "damping": 15,
+              "stiffness": 170,
+              "mass": 0.7
+            },
+            "details": "These are initial entrance defaults, not recovered original keys. Per-object paths/delays and non-opacity geometry are explicit in source."
+          }
+        },
+        {
+          "id": "type",
+          "kind": "text",
+          "zIndex": 2,
+          "properties": {
+            "text": "Attention is expensive",
+            "alignment": "scene-specific, generally centred",
+            "sans": "Arial",
+            "serif": "Georgia italic",
+            "fontStatus": "substitute; original unverified",
+            "sizeRange": [
+              17,
+              260
+            ]
+          },
+          "animation": {
+            "status": "estimated",
+            "wordStaggerFrames": 3,
+            "revealFrames": 10
+          }
+        }
+      ],
+      "transition": {
+        "type": "directional camera displacement and blur",
+        "durationSeconds": 0.3,
+        "status": "implementation estimate"
+      },
+      "camera": {
+        "projection": "orthographic 2D",
+        "fovDegrees": 34,
+        "status": "reconstruction setting"
+      },
+      "audioEvents": [
+        {
+          "t": 0.18,
+          "strength": 0.1536,
+          "confidence": 0.4
+        },
+        {
+          "t": 0.82,
+          "strength": 0.1451,
+          "confidence": 0.4
+        }
+      ],
+      "implementationTechniques": [
+        "attention",
+        "SVG/React, frame interpolation, path geometry"
+      ],
+      "confidence": {
+        "content": 0.8,
+        "timing": 0.65,
+        "originalEasing": 0.25,
+        "originalAssetIdentity": 0
+      },
+      "limitations": [
+        "Exact font, source assets and easing are unrecoverable.",
+        "Edge tracks are unlabelled CV regions, not reliable semantic identities."
+      ],
+      "motionEvidence": {
+        "sampledAtNativeFps": true,
+        "meanFlow": 0.42928461538461515,
+        "peakFlow": 2.4309,
+        "peakTimestamp": 0.1333,
+        "coordinates": "180x320 CV analysis pixels",
+        "interpretation": "Region-agnostic magnitude, not recovered object velocity."
+      },
+      "ocrEvidence": [
+        {
+          "t": 0,
+          "regions": []
+        },
+        {
+          "t": 1,
+          "regions": [
+            {
+              "bounds": [
+                0.7333333331438415,
+                0.31874999998062026,
+                0.1777777777777777,
+                0.016666666666666607
+              ],
+              "confidence": 1,
+              "text": "SDIVYANSH FS"
+            },
+            {
+              "bounds": [
+                0.10671453409746502,
+                0.47639513588137194,
+                0.7902496903030961,
+                0.052276460329691576
+              ],
+              "confidence": 1,
+              "text": "Attention is expensive"
+            }
+          ]
+        }
+      ],
+      "reconstructionGeometry": {
+        "parameterStatus": "Explicit reconstruction values. Do not interpret these as original source keyframes.",
+        "objects": [
+          {
+            "id": "type",
+            "content": "Attention is expensive",
+            "anchor": "scene-specific type position; see editable source"
+          }
+        ],
+        "principle": "Maintain the held composition, type hierarchy and short entrance/exit windows."
+      },
+      "reconstructionColours": {
+        "status": "authored approximation; measured source palette is in metadata",
+        "background": "#fefdfd",
+        "foreground": "#070707",
+        "accent": "#46ce00"
+      }
+    },
+    {
+      "id": "IMG_6577-02",
+      "start": 1.3,
+      "end": 2.8,
+      "kind": "clock",
+      "text": "Because every second",
+      "description": "Macro cropped circular dial, radial tick marks and rotating hands; blue film uses a cylinder face and metal rim.",
+      "evidence": {
+        "sheet": "motion-intelligence/analysis/IMG_6577/sheet-01.jpg",
+        "frameRange": [
+          39,
+          83
+        ],
+        "status": "Observed content; manually estimated boundaries. Dense frames take precedence over model prose."
+      },
+      "layers": [
+        {
+          "id": "ground",
+          "kind": "background",
+          "zIndex": 0,
+          "properties": {
+            "bounds": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "paletteRole": "scene ground"
+          }
+        },
+        {
+          "id": "subject",
+          "kind": "clock",
+          "zIndex": 1,
+          "properties": {
+            "coordinateSystem": "720x1280 design pixels",
+            "geometry": "Macro cropped circular dial, radial tick marks and rotating hands; blue film uses a cylinder face and metal rim.",
+            "source": "src/reference-compositions/References.tsx :: clock"
+          },
+          "animation": {
+            "status": "inferred reconstruction parameters",
+            "keyframes": [
+              {
+                "time": 1.3,
+                "scale": 0.95,
+                "opacity": 0
+              },
+              {
+                "time": 1.6,
+                "scale": 1,
+                "opacity": 1
+              }
+            ],
+            "easing": "cubic-bezier(.16,1,.3,1)",
+            "spring": {
+              "damping": 15,
+              "stiffness": 170,
+              "mass": 0.7
+            },
+            "details": "These are initial entrance defaults, not recovered original keys. Per-object paths/delays and non-opacity geometry are explicit in source."
+          }
+        },
+        {
+          "id": "type",
+          "kind": "text",
+          "zIndex": 2,
+          "properties": {
+            "text": "Because every second",
+            "alignment": "scene-specific, generally centred",
+            "sans": "Arial",
+            "serif": "Georgia italic",
+            "fontStatus": "substitute; original unverified",
+            "sizeRange": [
+              17,
+              260
+            ]
+          },
+          "animation": {
+            "status": "estimated",
+            "wordStaggerFrames": 3,
+            "revealFrames": 10
+          }
+        }
+      ],
+      "transition": {
+        "type": "directional camera displacement and blur",
+        "durationSeconds": 0.3,
+        "status": "implementation estimate"
+      },
+      "camera": {
+        "projection": "orthographic 2D",
+        "fovDegrees": 34,
+        "status": "reconstruction setting"
+      },
+      "audioEvents": [
+        {
+          "t": 1.44,
+          "strength": 0.1705,
+          "confidence": 0.4
+        },
+        {
+          "t": 1.64,
+          "strength": 0.1662,
+          "confidence": 0.4
+        },
+        {
+          "t": 2.1,
+          "strength": 0.1525,
+          "confidence": 0.4
+        },
+        {
+          "t": 2.28,
+          "strength": 0.115,
+          "confidence": 0.4
+        }
+      ],
+      "implementationTechniques": [
+        "clock",
+        "SVG/React, frame interpolation, path geometry"
+      ],
+      "confidence": {
+        "content": 0.8,
+        "timing": 0.65,
+        "originalEasing": 0.25,
+        "originalAssetIdentity": 0
+      },
+      "limitations": [
+        "Exact font, source assets and easing are unrecoverable.",
+        "Edge tracks are unlabelled CV regions, not reliable semantic identities."
+      ],
+      "motionEvidence": {
+        "sampledAtNativeFps": true,
+        "meanFlow": 1.6922177777777778,
+        "peakFlow": 12.6815,
+        "peakTimestamp": 2.6333,
+        "coordinates": "180x320 CV analysis pixels",
+        "interpretation": "Region-agnostic magnitude, not recovered object velocity."
+      },
+      "ocrEvidence": [
+        {
+          "t": 2,
+          "regions": [
+            {
+              "bounds": [
+                0.6150997130931002,
+                0.6060897398380133,
+                0.10512821056224675,
+                0.07467949390411377
+              ],
+              "confidence": 0.30000001192092896,
+              "text": "x usueKap"
+            },
+            {
+              "bounds": [
+                0.3716219603819988,
+                0.7383764375097303,
+                0.2338058895534939,
+                0.03645833333333337
+              ],
+              "confidence": 1,
+              "text": "Because"
+            },
+            {
+              "bounds": [
+                0.3605200242035466,
+                0.7653495588622502,
+                0.4761309023256655,
+                0.06048939625422167
+              ],
+              "confidence": 1,
+              "text": "every second"
+            },
+            {
+              "bounds": [
+                0.4148148146275947,
+                0.8229166666597986,
+                0.34074074074074073,
+                0.012499999999999956
+              ],
+              "confidence": 1,
+              "text": "Because every second your audience"
+            },
+            {
+              "bounds": [
+                0.437037034962963,
+                0.8333333331875,
+                0.3037037037037037,
+                0.014583333333333282
+              ],
+              "confidence": 1,
+              "text": "spends trying to understand your"
+            },
+            {
+              "bounds": [
+                0.5407407405632716,
+                0.8499999999739584,
+                0.09259259259259256,
+                0.012499999999999956
+              ],
+              "confidence": 1,
+              "text": "message"
+            }
+          ]
+        }
+      ],
+      "reconstructionGeometry": {
+        "parameterStatus": "Explicit reconstruction values. Do not interpret these as original source keyframes.",
+        "objects": [
+          {
+            "id": "dial",
+            "geometry": "arc/tick array",
+            "bounds": [
+              -0.14,
+              0.24,
+              1.32,
+              0.44
+            ]
+          },
+          {
+            "id": "hand",
+            "pivot": [
+              45,
+              990
+            ],
+            "length": 760,
+            "rotationDegrees": [
+              22,
+              31.9
+            ],
+            "note": "Green clock implementation only; blue clocks are repeated 3D edge objects."
+          }
+        ],
+        "principle": "Macro cropping makes time tangible. The hand crosses the field diagonally and leaves a stable caption pocket."
+      },
+      "reconstructionColours": {
+        "status": "authored approximation; measured source palette is in metadata",
+        "background": "#fefdfd",
+        "foreground": "#070707",
+        "accent": "#46ce00"
+      }
+    },
+    {
+      "id": "IMG_6577-03",
+      "start": 2.8,
+      "end": 4.25,
+      "kind": "audience",
+      "text": "Your audience spends",
+      "description": "Five silhouettes with centre emphasis; mustard film uses four vector portraits surrounding an original social card.",
+      "evidence": {
+        "sheet": "motion-intelligence/analysis/IMG_6577/sheet-01.jpg",
+        "frameRange": [
+          84,
+          127
+        ],
+        "status": "Observed content; manually estimated boundaries. Dense frames take precedence over model prose."
+      },
+      "layers": [
+        {
+          "id": "ground",
+          "kind": "background",
+          "zIndex": 0,
+          "properties": {
+            "bounds": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "paletteRole": "scene ground"
+          }
+        },
+        {
+          "id": "subject",
+          "kind": "audience",
+          "zIndex": 1,
+          "properties": {
+            "coordinateSystem": "720x1280 design pixels",
+            "geometry": "Five silhouettes with centre emphasis; mustard film uses four vector portraits surrounding an original social card.",
+            "source": "src/reference-compositions/References.tsx :: audience"
+          },
+          "animation": {
+            "status": "inferred reconstruction parameters",
+            "keyframes": [
+              {
+                "time": 2.8,
+                "scale": 0.95,
+                "opacity": 0
+              },
+              {
+                "time": 3.0999999999999996,
+                "scale": 1,
+                "opacity": 1
+              }
+            ],
+            "easing": "cubic-bezier(.16,1,.3,1)",
+            "spring": {
+              "damping": 15,
+              "stiffness": 170,
+              "mass": 0.7
+            },
+            "details": "These are initial entrance defaults, not recovered original keys. Per-object paths/delays and non-opacity geometry are explicit in source."
+          }
+        },
+        {
+          "id": "type",
+          "kind": "text",
+          "zIndex": 2,
+          "properties": {
+            "text": "Your audience spends",
+            "alignment": "scene-specific, generally centred",
+            "sans": "Arial",
+            "serif": "Georgia italic",
+            "fontStatus": "substitute; original unverified",
+            "sizeRange": [
+              17,
+              260
+            ]
+          },
+          "animation": {
+            "status": "estimated",
+            "wordStaggerFrames": 3,
+            "revealFrames": 10
+          }
+        }
+      ],
+      "transition": {
+        "type": "directional camera displacement and blur",
+        "durationSeconds": 0.3,
+        "status": "implementation estimate"
+      },
+      "camera": {
+        "projection": "orthographic 2D",
+        "fovDegrees": 34,
+        "status": "reconstruction setting"
+      },
+      "audioEvents": [],
+      "implementationTechniques": [
+        "audience",
+        "SVG/React, frame interpolation, path geometry"
+      ],
+      "confidence": {
+        "content": 0.8,
+        "timing": 0.65,
+        "originalEasing": 0.25,
+        "originalAssetIdentity": 0
+      },
+      "limitations": [
+        "Exact font, source assets and easing are unrecoverable.",
+        "Edge tracks are unlabelled CV regions, not reliable semantic identities."
+      ],
+      "motionEvidence": {
+        "sampledAtNativeFps": true,
+        "meanFlow": 1.6228386363636367,
+        "peakFlow": 4.7279,
+        "peakTimestamp": 3.9,
+        "coordinates": "180x320 CV analysis pixels",
+        "interpretation": "Region-agnostic magnitude, not recovered object velocity."
+      },
+      "ocrEvidence": [
+        {
+          "t": 3,
+          "regions": [
+            {
+              "bounds": [
+                0.23268229684503056,
+                0.12053373137179435,
+                0.5605467054578992,
+                0.04717318614323929
+              ],
+              "confidence": 1,
+              "text": "Your audience"
+            },
+            {
+              "bounds": [
+                0.7925925924897119,
+                0.3187499999537037,
+                0.11851851851851847,
+                0.01666666666666672
+              ],
+              "confidence": 0.5,
+              "text": "VANSEES"
+            },
+            {
+              "bounds": [
+                0.3259259257386832,
+                0.4499999999895834,
+                0.35185185185185186,
+                0.018749999999999933
+              ],
+              "confidence": 1,
+              "text": "Your m sBonco spenda secont"
+            },
+            {
+              "bounds": [
+                0.28888888597222234,
+                0.46249999976562495,
+                0.4333333333333333,
+                0.018750000000000044
+              ],
+              "confidence": 1,
+              "text": "deciding if Voure Worth ther attention."
+            }
+          ]
+        },
+        {
+          "t": 4,
+          "regions": []
+        }
+      ],
+      "reconstructionGeometry": {
+        "parameterStatus": "Explicit reconstruction values. Do not interpret these as original source keyframes.",
+        "objects": [
+          {
+            "id": "silhouettes",
+            "count": 5,
+            "centres": [
+              [
+                130,
+                620
+              ],
+              [
+                245,
+                620
+              ],
+              [
+                360,
+                620
+              ],
+              [
+                475,
+                620
+              ],
+              [
+                590,
+                620
+              ]
+            ],
+            "centreScale": 1.4
+          },
+          {
+            "id": "viewfinder",
+            "bounds": [
+              80,
+              220,
+              560,
+              740
+            ]
+          }
+        ],
+        "principle": "The black centre silhouette separates the viewer from a green peer group; corner brackets establish a visual focus without a full enclosing card."
+      },
+      "reconstructionColours": {
+        "status": "authored approximation; measured source palette is in metadata",
+        "background": "#fefdfd",
+        "foreground": "#070707",
+        "accent": "#46ce00"
+      }
+    },
+    {
+      "id": "IMG_6577-04",
+      "start": 4.25,
+      "end": 6.2,
+      "kind": "reviews",
+      "text": "Trying to understand",
+      "description": "Three small review cards scattered asymmetrically around the centre phrase; stars, portrait and prose hierarchy.",
+      "evidence": {
+        "sheet": "motion-intelligence/analysis/IMG_6577/sheet-01.jpg",
+        "frameRange": [
+          127,
+          185
+        ],
+        "status": "Observed content; manually estimated boundaries. Dense frames take precedence over model prose."
+      },
+      "layers": [
+        {
+          "id": "ground",
+          "kind": "background",
+          "zIndex": 0,
+          "properties": {
+            "bounds": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "paletteRole": "scene ground"
+          }
+        },
+        {
+          "id": "subject",
+          "kind": "reviews",
+          "zIndex": 1,
+          "properties": {
+            "coordinateSystem": "720x1280 design pixels",
+            "geometry": "Three small review cards scattered asymmetrically around the centre phrase; stars, portrait and prose hierarchy.",
+            "source": "src/reference-compositions/References.tsx :: reviews"
+          },
+          "animation": {
+            "status": "inferred reconstruction parameters",
+            "keyframes": [
+              {
+                "time": 4.25,
+                "scale": 0.95,
+                "opacity": 0
+              },
+              {
+                "time": 4.55,
+                "scale": 1,
+                "opacity": 1
+              }
+            ],
+            "easing": "cubic-bezier(.16,1,.3,1)",
+            "spring": {
+              "damping": 15,
+              "stiffness": 170,
+              "mass": 0.7
+            },
+            "details": "These are initial entrance defaults, not recovered original keys. Per-object paths/delays and non-opacity geometry are explicit in source."
+          }
+        },
+        {
+          "id": "type",
+          "kind": "text",
+          "zIndex": 2,
+          "properties": {
+            "text": "Trying to understand",
+            "alignment": "scene-specific, generally centred",
+            "sans": "Arial",
+            "serif": "Georgia italic",
+            "fontStatus": "substitute; original unverified",
+            "sizeRange": [
+              17,
+              260
+            ]
+          },
+          "animation": {
+            "status": "estimated",
+            "wordStaggerFrames": 3,
+            "revealFrames": 10
+          }
+        }
+      ],
+      "transition": {
+        "type": "directional camera displacement and blur",
+        "durationSeconds": 0.3,
+        "status": "implementation estimate"
+      },
+      "camera": {
+        "projection": "orthographic 2D",
+        "fovDegrees": 34,
+        "status": "reconstruction setting"
+      },
+      "audioEvents": [
+        {
+          "t": 5.24,
+          "strength": 0.1408,
+          "confidence": 0.4
+        },
+        {
+          "t": 6.06,
+          "strength": 0.1284,
+          "confidence": 0.4
+        }
+      ],
+      "implementationTechniques": [
+        "reviews",
+        "SVG/React, frame interpolation, path geometry"
+      ],
+      "confidence": {
+        "content": 0.8,
+        "timing": 0.65,
+        "originalEasing": 0.25,
+        "originalAssetIdentity": 0
+      },
+      "limitations": [
+        "Exact font, source assets and easing are unrecoverable.",
+        "Edge tracks are unlabelled CV regions, not reliable semantic identities."
+      ],
+      "motionEvidence": {
+        "sampledAtNativeFps": true,
+        "meanFlow": 0.5160724137931033,
+        "peakFlow": 3.6652,
+        "peakTimestamp": 6.1333,
+        "coordinates": "180x320 CV analysis pixels",
+        "interpretation": "Region-agnostic magnitude, not recovered object velocity."
+      },
+      "ocrEvidence": [
+        {
+          "t": 5,
+          "regions": [
+            {
+              "bounds": [
+                0.7296296294444445,
+                0.31874999998062026,
+                0.17407407407407405,
+                0.016666666666666607
+              ],
+              "confidence": 1,
+              "text": "SDNYANSHF"
+            },
+            {
+              "bounds": [
+                0.10740740722222229,
+                0.4791666666538461,
+                0.7888888888888889,
+                0.050000000000000044
+              ],
+              "confidence": 1,
+              "text": "Trying to understand"
+            }
+          ]
+        },
+        {
+          "t": 6,
+          "regions": [
+            {
+              "bounds": [
+                0.0962962958741537,
+                0.26249999996191753,
+                0.8148148148148149,
+                0.0708333333333333
+              ],
+              "confidence": 1,
+              "text": "trying te understans"
+            }
+          ]
+        }
+      ],
+      "reconstructionGeometry": {
+        "parameterStatus": "Explicit reconstruction values. Do not interpret these as original source keyframes.",
+        "objects": [
+          {
+            "id": "cards",
+            "bounds": [
+              [
+                70,
+                315,
+                170,
+                210
+              ],
+              [
+                475,
+                420,
+                170,
+                210
+              ],
+              [
+                360,
+                810,
+                170,
+                210
+              ]
+            ],
+            "staggerFrames": [
+              15,
+              20,
+              25
+            ]
+          }
+        ],
+        "principle": "Small dispersed proof fragments orbit a single central thought; scale restraint preserves the negative-space rhythm."
+      },
+      "reconstructionColours": {
+        "status": "authored approximation; measured source palette is in metadata",
+        "background": "#fefdfd",
+        "foreground": "#070707",
+        "accent": "#46ce00"
+      }
+    },
+    {
+      "id": "IMG_6577-05",
+      "start": 6.2,
+      "end": 7.2,
+      "kind": "counter",
+      "text": "Is a second",
+      "description": "Grey track and green progress arc with rising numeric centre.",
+      "evidence": {
+        "sheet": "motion-intelligence/analysis/IMG_6577/sheet-01.jpg",
+        "frameRange": [
+          186,
+          215
+        ],
+        "status": "Observed content; manually estimated boundaries. Dense frames take precedence over model prose."
+      },
+      "layers": [
+        {
+          "id": "ground",
+          "kind": "background",
+          "zIndex": 0,
+          "properties": {
+            "bounds": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "paletteRole": "scene ground"
+          }
+        },
+        {
+          "id": "subject",
+          "kind": "counter",
+          "zIndex": 1,
+          "properties": {
+            "coordinateSystem": "720x1280 design pixels",
+            "geometry": "Grey track and green progress arc with rising numeric centre.",
+            "source": "src/reference-compositions/References.tsx :: counter"
+          },
+          "animation": {
+            "status": "inferred reconstruction parameters",
+            "keyframes": [
+              {
+                "time": 6.2,
+                "scale": 0.95,
+                "opacity": 0
+              },
+              {
+                "time": 6.5,
+                "scale": 1,
+                "opacity": 1
+              }
+            ],
+            "easing": "cubic-bezier(.16,1,.3,1)",
+            "spring": {
+              "damping": 15,
+              "stiffness": 170,
+              "mass": 0.7
+            },
+            "details": "These are initial entrance defaults, not recovered original keys. Per-object paths/delays and non-opacity geometry are explicit in source."
+          }
+        },
+        {
+          "id": "type",
+          "kind": "text",
+          "zIndex": 2,
+          "properties": {
+            "text": "Is a second",
+            "alignment": "scene-specific, generally centred",
+            "sans": "Arial",
+            "serif": "Georgia italic",
+            "fontStatus": "substitute; original unverified",
+            "sizeRange": [
+              17,
+              260
+            ]
+          },
+          "animation": {
+            "status": "estimated",
+            "wordStaggerFrames": 3,
+            "revealFrames": 10
+          }
+        }
+      ],
+      "transition": {
+        "type": "directional camera displacement and blur",
+        "durationSeconds": 0.3,
+        "status": "implementation estimate"
+      },
+      "camera": {
+        "projection": "orthographic 2D",
+        "fovDegrees": 34,
+        "status": "reconstruction setting"
+      },
+      "audioEvents": [
+        {
+          "t": 6.9,
+          "strength": 0.1213,
+          "confidence": 0.4
+        },
+        {
+          "t": 7.04,
+          "strength": 0.148,
+          "confidence": 0.4
+        }
+      ],
+      "implementationTechniques": [
+        "counter",
+        "SVG/React, frame interpolation, path geometry"
+      ],
+      "confidence": {
+        "content": 0.8,
+        "timing": 0.65,
+        "originalEasing": 0.25,
+        "originalAssetIdentity": 0
+      },
+      "limitations": [
+        "Exact font, source assets and easing are unrecoverable.",
+        "Edge tracks are unlabelled CV regions, not reliable semantic identities."
+      ],
+      "motionEvidence": {
+        "sampledAtNativeFps": true,
+        "meanFlow": 0.61723,
+        "peakFlow": 2.0344,
+        "peakTimestamp": 6.2333,
+        "coordinates": "180x320 CV analysis pixels",
+        "interpretation": "Region-agnostic magnitude, not recovered object velocity."
+      },
+      "ocrEvidence": [
+        {
+          "t": 7,
+          "regions": [
+            {
+              "bounds": [
+                0.7296296294444445,
+                0.31874999998299314,
+                0.18888888888888888,
+                0.01666666666666672
+              ],
+              "confidence": 1,
+              "text": "CDNYANSHES"
+            }
+          ]
+        }
+      ],
+      "reconstructionGeometry": {
+        "parameterStatus": "Explicit reconstruction values. Do not interpret these as original source keyframes.",
+        "objects": [
+          {
+            "id": "type",
+            "content": "Is a second",
+            "anchor": "scene-specific type position; see editable source"
+          }
+        ],
+        "principle": "Maintain the held composition, type hierarchy and short entrance/exit windows."
+      },
+      "reconstructionColours": {
+        "status": "authored approximation; measured source palette is in metadata",
+        "background": "#fefdfd",
+        "foreground": "#070707",
+        "accent": "#46ce00"
+      }
+    },
+    {
+      "id": "IMG_6577-06",
+      "start": 7.2,
+      "end": 11.35,
+      "kind": "hexagons",
+      "text": "Losing prospects|Losing momentum|Losing opportunities",
+      "description": "Three hexagonal badges at (230,550), (490,550), (360,780), leader lines and white vector glyphs.",
+      "evidence": {
+        "sheet": "motion-intelligence/analysis/IMG_6577/sheet-01.jpg",
+        "frameRange": [
+          216,
+          340
+        ],
+        "status": "Observed content; manually estimated boundaries. Dense frames take precedence over model prose."
+      },
+      "layers": [
+        {
+          "id": "ground",
+          "kind": "background",
+          "zIndex": 0,
+          "properties": {
+            "bounds": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "paletteRole": "scene ground"
+          }
+        },
+        {
+          "id": "subject",
+          "kind": "hexagons",
+          "zIndex": 1,
+          "properties": {
+            "coordinateSystem": "720x1280 design pixels",
+            "geometry": "Three hexagonal badges at (230,550), (490,550), (360,780), leader lines and white vector glyphs.",
+            "source": "src/reference-compositions/References.tsx :: hexagons"
+          },
+          "animation": {
+            "status": "inferred reconstruction parameters",
+            "keyframes": [
+              {
+                "time": 7.2,
+                "scale": 0.95,
+                "opacity": 0
+              },
+              {
+                "time": 7.5,
+                "scale": 1,
+                "opacity": 1
+              }
+            ],
+            "easing": "cubic-bezier(.16,1,.3,1)",
+            "spring": {
+              "damping": 15,
+              "stiffness": 170,
+              "mass": 0.7
+            },
+            "details": "These are initial entrance defaults, not recovered original keys. Per-object paths/delays and non-opacity geometry are explicit in source."
+          }
+        },
+        {
+          "id": "type",
+          "kind": "text",
+          "zIndex": 2,
+          "properties": {
+            "text": "Losing prospects|Losing momentum|Losing opportunities",
+            "alignment": "scene-specific, generally centred",
+            "sans": "Arial",
+            "serif": "Georgia italic",
+            "fontStatus": "substitute; original unverified",
+            "sizeRange": [
+              17,
+              260
+            ]
+          },
+          "animation": {
+            "status": "estimated",
+            "wordStaggerFrames": 3,
+            "revealFrames": 10
+          }
+        }
+      ],
+      "transition": {
+        "type": "directional camera displacement and blur",
+        "durationSeconds": 0.3,
+        "status": "implementation estimate"
+      },
+      "camera": {
+        "projection": "orthographic 2D",
+        "fovDegrees": 34,
+        "status": "reconstruction setting"
+      },
+      "audioEvents": [
+        {
+          "t": 8.24,
+          "strength": 0.3538,
+          "confidence": 0.4
+        },
+        {
+          "t": 9.62,
+          "strength": 0.3767,
+          "confidence": 0.4
+        },
+        {
+          "t": 10.16,
+          "strength": 0.1424,
+          "confidence": 0.4
+        },
+        {
+          "t": 10.66,
+          "strength": 0.1762,
+          "confidence": 0.4
+        }
+      ],
+      "implementationTechniques": [
+        "hexagons",
+        "SVG/React, frame interpolation, path geometry"
+      ],
+      "confidence": {
+        "content": 0.8,
+        "timing": 0.65,
+        "originalEasing": 0.25,
+        "originalAssetIdentity": 0
+      },
+      "limitations": [
+        "Exact font, source assets and easing are unrecoverable.",
+        "Edge tracks are unlabelled CV regions, not reliable semantic identities."
+      ],
+      "motionEvidence": {
+        "sampledAtNativeFps": true,
+        "meanFlow": 0.12843120000000005,
+        "peakFlow": 2.1135,
+        "peakTimestamp": 11.2333,
+        "coordinates": "180x320 CV analysis pixels",
+        "interpretation": "Region-agnostic magnitude, not recovered object velocity."
+      },
+      "ocrEvidence": [
+        {
+          "t": 8,
+          "regions": [
+            {
+              "bounds": [
+                0.09259259239635158,
+                0.19374999998445275,
+                0.27037037037037037,
+                0.02083333333333326
+              ],
+              "confidence": 1,
+              "text": "Losing prospects"
+            },
+            {
+              "bounds": [
+                0.7333333331481481,
+                0.31874999998106057,
+                0.1703703703703704,
+                0.01666666666666672
+              ],
+              "confidence": 1,
+              "text": "CONYANSHFA"
+            }
+          ]
+        },
+        {
+          "t": 9,
+          "regions": [
+            {
+              "bounds": [
+                0.09259259240483542,
+                0.19374999998553244,
+                0.27037037037037037,
+                0.02083333333333326
+              ],
+              "confidence": 1,
+              "text": "Losing prospects"
+            },
+            {
+              "bounds": [
+                0.6179531745412907,
+                0.18941855491166648,
+                0.2972618668167679,
+                0.024931256969769833
+              ],
+              "confidence": 1,
+              "text": "Losing momentum"
+            }
+          ]
+        },
+        {
+          "t": 10,
+          "regions": [
+            {
+              "bounds": [
+                0.09259259240483542,
+                0.19374999998553244,
+                0.27037037037037037,
+                0.02083333333333326
+              ],
+              "confidence": 1,
+              "text": "Losing prospects"
+            },
+            {
+              "bounds": [
+                0.6179250634389153,
+                0.19145897008817137,
+                0.29366638748734086,
+                0.025067110856374142
+              ],
+              "confidence": 1,
+              "text": "Losing momentum"
+            },
+            {
+              "bounds": [
+                0.07037037019290121,
+                0.5833333333138022,
+                0.1925925925925926,
+                0.018749999999999933
+              ],
+              "confidence": 0.30000001192092896,
+              "text": "UNKANSEE"
+            },
+            {
+              "bounds": [
+                0.5179043631376266,
+                0.793068350182373,
+                0.32333605730975123,
+                0.0259311536947886
+              ],
+              "confidence": 1,
+              "text": "Losing opportunities"
+            }
+          ]
+        },
+        {
+          "t": 11,
+          "regions": [
+            {
+              "bounds": [
+                0.09208600549738293,
+                0.1935526866520505,
+                0.27134342900028935,
+                0.02473289370536813
+              ],
+              "confidence": 1,
+              "text": "Losing prospects"
+            },
+            {
+              "bounds": [
+                0.6142458530622591,
+                0.19294424755731965,
+                0.2936734517415365,
+                0.024017312129338553
+              ],
+              "confidence": 1,
+              "text": "Losing momentum"
+            },
+            {
+              "bounds": [
+                0.0700490356010845,
+                0.5805312692040026,
+                0.19338856449833625,
+                0.02099095384279892
+              ],
+              "confidence": 0.30000001192092896,
+              "text": "DIVVANSE"
+            },
+            {
+              "bounds": [
+                0.5144981860302011,
+                0.7891378462641326,
+                0.3192779823585793,
+                0.024610199530919363
+              ],
+              "confidence": 1,
+              "text": "Losing opportunities"
+            }
+          ]
+        }
+      ],
+      "reconstructionGeometry": {
+        "parameterStatus": "Explicit reconstruction values. Do not interpret these as original source keyframes.",
+        "objects": [
+          {
+            "id": "badges",
+            "centres": [
+              [
+                230,
+                550
+              ],
+              [
+                490,
+                550
+              ],
+              [
+                360,
+                780
+              ]
+            ],
+            "radius": 115,
+            "delaysFrames": [
+              0,
+              32,
+              64
+            ],
+            "fill": "#46ce00"
+          }
+        ],
+        "principle": "A triad builds consequences cumulatively; leader lines attach the labels to a meaningful system rather than decorative icon scatter."
+      },
+      "reconstructionColours": {
+        "status": "authored approximation; measured source palette is in metadata",
+        "background": "#fefdfd",
+        "foreground": "#070707",
+        "accent": "#46ce00"
+      }
+    },
+    {
+      "id": "IMG_6577-07",
+      "start": 11.35,
+      "end": 13.1,
+      "kind": "words",
+      "text": "The brands leading the market.",
+      "description": "words sequence with scene-specific hierarchy and text: The brands leading the market.",
+      "evidence": {
+        "sheet": "motion-intelligence/analysis/IMG_6577/sheet-01.jpg",
+        "frameRange": [
+          340,
+          392
+        ],
+        "status": "Observed content; manually estimated boundaries. Dense frames take precedence over model prose."
+      },
+      "layers": [
+        {
+          "id": "ground",
+          "kind": "background",
+          "zIndex": 0,
+          "properties": {
+            "bounds": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "paletteRole": "scene ground"
+          }
+        },
+        {
+          "id": "subject",
+          "kind": "words",
+          "zIndex": 1,
+          "properties": {
+            "coordinateSystem": "720x1280 design pixels",
+            "geometry": "Typography and supporting geometry; see source",
+            "source": "src/reference-compositions/References.tsx :: words"
+          },
+          "animation": {
+            "status": "inferred reconstruction parameters",
+            "keyframes": [
+              {
+                "time": 11.35,
+                "scale": 0.95,
+                "opacity": 0
+              },
+              {
+                "time": 11.65,
+                "scale": 1,
+                "opacity": 1
+              }
+            ],
+            "easing": "cubic-bezier(.16,1,.3,1)",
+            "spring": {
+              "damping": 15,
+              "stiffness": 170,
+              "mass": 0.7
+            },
+            "details": "These are initial entrance defaults, not recovered original keys. Per-object paths/delays and non-opacity geometry are explicit in source."
+          }
+        },
+        {
+          "id": "type",
+          "kind": "text",
+          "zIndex": 2,
+          "properties": {
+            "text": "The brands leading the market.",
+            "alignment": "scene-specific, generally centred",
+            "sans": "Arial",
+            "serif": "Georgia italic",
+            "fontStatus": "substitute; original unverified",
+            "sizeRange": [
+              17,
+              260
+            ]
+          },
+          "animation": {
+            "status": "estimated",
+            "wordStaggerFrames": 3,
+            "revealFrames": 10
+          }
+        }
+      ],
+      "transition": {
+        "type": "directional camera displacement and blur",
+        "durationSeconds": 0.3,
+        "status": "implementation estimate"
+      },
+      "camera": {
+        "projection": "orthographic 2D",
+        "fovDegrees": 34,
+        "status": "reconstruction setting"
+      },
+      "audioEvents": [
+        {
+          "t": 12.52,
+          "strength": 0.1208,
+          "confidence": 0.4
+        }
+      ],
+      "implementationTechniques": [
+        "words",
+        "SVG/React, frame interpolation, path geometry"
+      ],
+      "confidence": {
+        "content": 0.8,
+        "timing": 0.65,
+        "originalEasing": 0.25,
+        "originalAssetIdentity": 0
+      },
+      "limitations": [
+        "Exact font, source assets and easing are unrecoverable.",
+        "Edge tracks are unlabelled CV regions, not reliable semantic identities."
+      ],
+      "motionEvidence": {
+        "sampledAtNativeFps": true,
+        "meanFlow": 0.06084807692307692,
+        "peakFlow": 0.346,
+        "peakTimestamp": 13.0667,
+        "coordinates": "180x320 CV analysis pixels",
+        "interpretation": "Region-agnostic magnitude, not recovered object velocity."
+      },
+      "ocrEvidence": [
+        {
+          "t": 12,
+          "regions": [
+            {
+              "bounds": [
+                0.07755908240776624,
+                0.5805405288720749,
+                0.18562257554796005,
+                0.02016894221305854
+              ],
+              "confidence": 1,
+              "text": "CONVANSE"
+            },
+            {
+              "bounds": [
+                0.44444444418981477,
+                0.47916666643229167,
+                0.12222222222222223,
+                0.03749999999999998
+              ],
+              "confidence": 1,
+              "text": "the"
+            }
+          ]
+        },
+        {
+          "t": 13,
+          "regions": [
+            {
+              "bounds": [
+                0.0740740738888889,
+                0.5812499999800532,
+                0.1888888888888889,
+                0.018749999999999933
+              ],
+              "confidence": 0.30000001192092896,
+              "text": "DINVANSE"
+            }
+          ]
+        }
+      ],
+      "reconstructionGeometry": {
+        "parameterStatus": "Explicit reconstruction values. Do not interpret these as original source keyframes.",
+        "objects": [
+          {
+            "id": "type",
+            "content": "The brands leading the market.",
+            "anchor": "scene-specific type position; see editable source"
+          }
+        ],
+        "principle": "Maintain the held composition, type hierarchy and short entrance/exit windows."
+      },
+      "reconstructionColours": {
+        "status": "authored approximation; measured source palette is in metadata",
+        "background": "#fefdfd",
+        "foreground": "#070707",
+        "accent": "#46ce00"
+      }
+    },
+    {
+      "id": "IMG_6577-08",
+      "start": 13.1,
+      "end": 14,
+      "kind": "serif",
+      "text": "Aren’t louder.",
+      "description": "serif sequence with scene-specific hierarchy and text: Aren’t louder.",
+      "evidence": {
+        "sheet": "motion-intelligence/analysis/IMG_6577/sheet-02.jpg",
+        "frameRange": [
+          393,
+          419
+        ],
+        "status": "Observed content; manually estimated boundaries. Dense frames take precedence over model prose."
+      },
+      "layers": [
+        {
+          "id": "ground",
+          "kind": "background",
+          "zIndex": 0,
+          "properties": {
+            "bounds": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "paletteRole": "scene ground"
+          }
+        },
+        {
+          "id": "subject",
+          "kind": "serif",
+          "zIndex": 1,
+          "properties": {
+            "coordinateSystem": "720x1280 design pixels",
+            "geometry": "Typography and supporting geometry; see source",
+            "source": "src/reference-compositions/References.tsx :: serif"
+          },
+          "animation": {
+            "status": "inferred reconstruction parameters",
+            "keyframes": [
+              {
+                "time": 13.1,
+                "scale": 0.95,
+                "opacity": 0
+              },
+              {
+                "time": 13.4,
+                "scale": 1,
+                "opacity": 1
+              }
+            ],
+            "easing": "cubic-bezier(.16,1,.3,1)",
+            "spring": {
+              "damping": 15,
+              "stiffness": 170,
+              "mass": 0.7
+            },
+            "details": "These are initial entrance defaults, not recovered original keys. Per-object paths/delays and non-opacity geometry are explicit in source."
+          }
+        },
+        {
+          "id": "type",
+          "kind": "text",
+          "zIndex": 2,
+          "properties": {
+            "text": "Aren’t louder.",
+            "alignment": "scene-specific, generally centred",
+            "sans": "Arial",
+            "serif": "Georgia italic",
+            "fontStatus": "substitute; original unverified",
+            "sizeRange": [
+              17,
+              260
+            ]
+          },
+          "animation": {
+            "status": "estimated",
+            "wordStaggerFrames": 3,
+            "revealFrames": 10
+          }
+        }
+      ],
+      "transition": {
+        "type": "directional camera displacement and blur",
+        "durationSeconds": 0.3,
+        "status": "implementation estimate"
+      },
+      "camera": {
+        "projection": "orthographic 2D",
+        "fovDegrees": 34,
+        "status": "reconstruction setting"
+      },
+      "audioEvents": [],
+      "implementationTechniques": [
+        "serif",
+        "SVG/React, frame interpolation, path geometry"
+      ],
+      "confidence": {
+        "content": 0.8,
+        "timing": 0.65,
+        "originalEasing": 0.25,
+        "originalAssetIdentity": 0
+      },
+      "limitations": [
+        "Exact font, source assets and easing are unrecoverable.",
+        "Edge tracks are unlabelled CV regions, not reliable semantic identities."
+      ],
+      "motionEvidence": {
+        "sampledAtNativeFps": true,
+        "meanFlow": 0.18414074074074074,
+        "peakFlow": 0.6064,
+        "peakTimestamp": 13.9333,
+        "coordinates": "180x320 CV analysis pixels",
+        "interpretation": "Region-agnostic magnitude, not recovered object velocity."
+      },
+      "ocrEvidence": [],
+      "reconstructionGeometry": {
+        "parameterStatus": "Explicit reconstruction values. Do not interpret these as original source keyframes.",
+        "objects": [
+          {
+            "id": "type",
+            "content": "Aren’t louder.",
+            "anchor": "scene-specific type position; see editable source"
+          }
+        ],
+        "principle": "Maintain the held composition, type hierarchy and short entrance/exit windows."
+      },
+      "reconstructionColours": {
+        "status": "authored approximation; measured source palette is in metadata",
+        "background": "#fefdfd",
+        "foreground": "#070707",
+        "accent": "#46ce00"
+      }
+    },
+    {
+      "id": "IMG_6577-09",
+      "start": 14,
+      "end": 21.25,
+      "kind": "pills",
+      "text": "They’re clearer.|Sharper|More intentional|They remove friction|They accelerate understanding|They make decisions feel effortless",
+      "description": "Six rounded tags in three growing rows, mixed fill/outline and staggered accumulation.",
+      "evidence": {
+        "sheet": "motion-intelligence/analysis/IMG_6577/sheet-02.jpg",
+        "frameRange": [
+          420,
+          637
+        ],
+        "status": "Observed content; manually estimated boundaries. Dense frames take precedence over model prose."
+      },
+      "layers": [
+        {
+          "id": "ground",
+          "kind": "background",
+          "zIndex": 0,
+          "properties": {
+            "bounds": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "paletteRole": "scene ground"
+          }
+        },
+        {
+          "id": "subject",
+          "kind": "pills",
+          "zIndex": 1,
+          "properties": {
+            "coordinateSystem": "720x1280 design pixels",
+            "geometry": "Six rounded tags in three growing rows, mixed fill/outline and staggered accumulation.",
+            "source": "src/reference-compositions/References.tsx :: pills"
+          },
+          "animation": {
+            "status": "inferred reconstruction parameters",
+            "keyframes": [
+              {
+                "time": 14,
+                "scale": 0.95,
+                "opacity": 0
+              },
+              {
+                "time": 14.3,
+                "scale": 1,
+                "opacity": 1
+              }
+            ],
+            "easing": "cubic-bezier(.16,1,.3,1)",
+            "spring": {
+              "damping": 15,
+              "stiffness": 170,
+              "mass": 0.7
+            },
+            "details": "These are initial entrance defaults, not recovered original keys. Per-object paths/delays and non-opacity geometry are explicit in source."
+          }
+        },
+        {
+          "id": "type",
+          "kind": "text",
+          "zIndex": 2,
+          "properties": {
+            "text": "They’re clearer.|Sharper|More intentional|They remove friction|They accelerate understanding|They make decisions feel effortless",
+            "alignment": "scene-specific, generally centred",
+            "sans": "Arial",
+            "serif": "Georgia italic",
+            "fontStatus": "substitute; original unverified",
+            "sizeRange": [
+              17,
+              260
+            ]
+          },
+          "animation": {
+            "status": "estimated",
+            "wordStaggerFrames": 3,
+            "revealFrames": 10
+          }
+        }
+      ],
+      "transition": {
+        "type": "directional camera displacement and blur",
+        "durationSeconds": 0.3,
+        "status": "implementation estimate"
+      },
+      "camera": {
+        "projection": "orthographic 2D",
+        "fovDegrees": 34,
+        "status": "reconstruction setting"
+      },
+      "audioEvents": [
+        {
+          "t": 14.1,
+          "strength": 0.1945,
+          "confidence": 0.4
+        },
+        {
+          "t": 15.34,
+          "strength": 0.1517,
+          "confidence": 0.4
+        },
+        {
+          "t": 15.7,
+          "strength": 0.1158,
+          "confidence": 0.4
+        },
+        {
+          "t": 16.2,
+          "strength": 0.1664,
+          "confidence": 0.4
+        },
+        {
+          "t": 16.9,
+          "strength": 0.1582,
+          "confidence": 0.4
+        },
+        {
+          "t": 17.76,
+          "strength": 0.1468,
+          "confidence": 0.4
+        },
+        {
+          "t": 18.64,
+          "strength": 0.121,
+          "confidence": 0.4
+        },
+        {
+          "t": 19.24,
+          "strength": 0.1581,
+          "confidence": 0.4
+        },
+        {
+          "t": 19.82,
+          "strength": 0.1238,
+          "confidence": 0.4
+        },
+        {
+          "t": 20.26,
+          "strength": 0.1418,
+          "confidence": 0.4
+        }
+      ],
+      "implementationTechniques": [
+        "pills",
+        "SVG/React, frame interpolation, path geometry"
+      ],
+      "confidence": {
+        "content": 0.8,
+        "timing": 0.65,
+        "originalEasing": 0.25,
+        "originalAssetIdentity": 0
+      },
+      "limitations": [
+        "Exact font, source assets and easing are unrecoverable.",
+        "Edge tracks are unlabelled CV regions, not reliable semantic identities."
+      ],
+      "motionEvidence": {
+        "sampledAtNativeFps": true,
+        "meanFlow": 0.17096376146788997,
+        "peakFlow": 1.9504,
+        "peakTimestamp": 21.2333,
+        "coordinates": "180x320 CV analysis pixels",
+        "interpretation": "Region-agnostic magnitude, not recovered object velocity."
+      },
+      "ocrEvidence": [
+        {
+          "t": 14,
+          "regions": [
+            {
+              "bounds": [
+                0.077398228152395,
+                0.5819722265595405,
+                0.18594197873716,
+                0.019440931081771806
+              ],
+              "confidence": 0.30000001192092896,
+              "text": "CONYANSE"
+            }
+          ]
+        },
+        {
+          "t": 15,
+          "regions": [
+            {
+              "bounds": [
+                0.15796827252916773,
+                0.3663895482995396,
+                0.30225341231734665,
+                0.031796021262804786
+              ],
+              "confidence": 1,
+              "text": "They're cleare."
+            },
+            {
+              "bounds": [
+                0.6503241499540533,
+                0.3653740608926205,
+                0.16954234087908704,
+                0.030011554559071896
+              ],
+              "confidence": 1,
+              "text": "Sharper"
+            }
+          ]
+        },
+        {
+          "t": 16,
+          "regions": [
+            {
+              "bounds": [
+                0.15846890198522487,
+                0.3647185300149506,
+                0.30175247192382815,
+                0.03326855103174842
+              ],
+              "confidence": 1,
+              "text": "They're cleare."
+            },
+            {
+              "bounds": [
+                0.6396439450079519,
+                0.3668367816630892,
+                0.17252564606843168,
+                0.029192815224329594
+              ],
+              "confidence": 1,
+              "text": "Sharper"
+            },
+            {
+              "bounds": [
+                0.1259259256790123,
+                0.45416666664351846,
+                0.2962962962962963,
+                0.025000000000000022
+              ],
+              "confidence": 1,
+              "text": "More intentional"
+            },
+            {
+              "bounds": [
+                0.07701144497645819,
+                0.5806904714737534,
+                0.1867155428285952,
+                0.022004441420237275
+              ],
+              "confidence": 0.30000001192092896,
+              "text": "CONYANSE"
+            }
+          ]
+        },
+        {
+          "t": 17,
+          "regions": [
+            {
+              "bounds": [
+                0.1584403787747256,
+                0.36521693304638514,
+                0.3016289605034722,
+                0.03226926724116008
+              ],
+              "confidence": 1,
+              "text": "They're cleare."
+            },
+            {
+              "bounds": [
+                0.639408063386335,
+                0.3666231449900963,
+                0.1729865603976779,
+                0.029668531815211008
+              ],
+              "confidence": 1,
+              "text": "Sharper"
+            },
+            {
+              "bounds": [
+                0.12592592568134175,
+                0.45624999997838045,
+                0.28888888888888886,
+                0.022916666666666696
+              ],
+              "confidence": 1,
+              "text": "More intentional"
+            },
+            {
+              "bounds": [
+                0.49629629605010894,
+                0.4541666666495098,
+                0.4185185185185185,
+                0.029166666666666674
+              ],
+              "confidence": 1,
+              "text": "They remove friction"
+            },
+            {
+              "bounds": [
+                0.07729475462440367,
+                0.5816711136518141,
+                0.18614321108217596,
+                0.020184799035390277
+              ],
+              "confidence": 0.30000001192092896,
+              "text": "COIYANSE"
+            }
+          ]
+        },
+        {
+          "t": 18,
+          "regions": [
+            {
+              "bounds": [
+                0.1585040839985666,
+                0.36513149146379464,
+                0.3015918307834201,
+                0.03244138956069942
+              ],
+              "confidence": 1,
+              "text": "They're cleare."
+            },
+            {
+              "bounds": [
+                0.6394352889937123,
+                0.36668080056214425,
+                0.17293210912633827,
+                0.02955322066942845
+              ],
+              "confidence": 1,
+              "text": "Sharper"
+            },
+            {
+              "bounds": [
+                0.1259259256790123,
+                0.45416666664351846,
+                0.2962962962962963,
+                0.025000000000000022
+              ],
+              "confidence": 1,
+              "text": "More intentional"
+            },
+            {
+              "bounds": [
+                0.49629629604793035,
+                0.4541666666482843,
+                0.42222222222222217,
+                0.03125
+              ],
+              "confidence": 1,
+              "text": "They remove friction"
+            },
+            {
+              "bounds": [
+                0.07003802397180636,
+                0.5372935460442967,
+                0.5339995772750289,
+                0.02739294370015466
+              ],
+              "confidence": 1,
+              "text": "They accelerate understanding"
+            }
+          ]
+        },
+        {
+          "t": 19,
+          "regions": [
+            {
+              "bounds": [
+                0.1553199765343658,
+                0.3658592909295032,
+                0.3078785649052373,
+                0.030781419078509065
+              ],
+              "confidence": 1,
+              "text": "They're cleare."
+            },
+            {
+              "bounds": [
+                0.7481481482291666,
+                0.31874999994791664,
+                0.1518518518518519,
+                0.016666666666666607
+              ],
+              "confidence": 1,
+              "text": "DIYANSHP"
+            },
+            {
+              "bounds": [
+                0.6391831161052289,
+                0.3667110141400529,
+                0.17294830039695464,
+                0.029596106211344342
+              ],
+              "confidence": 1,
+              "text": "Sharper"
+            },
+            {
+              "bounds": [
+                0.12592592568134175,
+                0.45624999997838045,
+                0.28888888888888886,
+                0.022916666666666696
+              ],
+              "confidence": 1,
+              "text": "More intentional"
+            },
+            {
+              "bounds": [
+                0.4962962960300927,
+                0.45416666664713534,
+                0.4259259259259259,
+                0.03125
+              ],
+              "confidence": 1,
+              "text": "They remove friction"
+            },
+            {
+              "bounds": [
+                0.12930308885716083,
+                0.5373647825143383,
+                0.533987878870081,
+                0.029335480928421087
+              ],
+              "confidence": 1,
+              "text": "They accelerate understanding"
+            }
+          ]
+        },
+        {
+          "t": 20,
+          "regions": [
+            {
+              "bounds": [
+                0.155292143372892,
+                0.3657608379639099,
+                0.3079342312282986,
+                0.030978323022524568
+              ],
+              "confidence": 1,
+              "text": "They're cleare."
+            },
+            {
+              "bounds": [
+                0.7481481482469136,
+                0.3187499999444444,
+                0.14814814814814814,
+                0.01666666666666672
+              ],
+              "confidence": 1,
+              "text": "DNYANSHP"
+            },
+            {
+              "bounds": [
+                0.6391605785876828,
+                0.3666103788310986,
+                0.1729898947256583,
+                0.029675626754760875
+              ],
+              "confidence": 1,
+              "text": "Sharper"
+            },
+            {
+              "bounds": [
+                0.12962962938155137,
+                0.45624999997838045,
+                0.2851851851851852,
+                0.022916666666666696
+              ],
+              "confidence": 1,
+              "text": "More intentional"
+            },
+            {
+              "bounds": [
+                0.49629629605010894,
+                0.4541666666482843,
+                0.4185185185185185,
+                0.03125
+              ],
+              "confidence": 1,
+              "text": "They remove friction"
+            },
+            {
+              "bounds": [
+                0.12933787543459185,
+                0.537350409492435,
+                0.5339486016167534,
+                0.02931599219640102
+              ],
+              "confidence": 1,
+              "text": "They accelerate understanding"
+            },
+            {
+              "bounds": [
+                0.35925925902853667,
+                0.6083333333230875,
+                0.5703703703703704,
+                0.02499999999999991
+              ],
+              "confidence": 1,
+              "text": "They make decisions feel effortless"
+            }
+          ]
+        },
+        {
+          "t": 21,
+          "regions": [
+            {
+              "bounds": [
+                0.14700910105407247,
+                0.367366846475786,
+                0.3019147237141927,
+                0.030384232600529915
+              ],
+              "confidence": 1,
+              "text": "They're cleare."
+            },
+            {
+              "bounds": [
+                0.7444444443130227,
+                0.31874999997311826,
+                0.15555555555555556,
+                0.016666666666666607
+              ],
+              "confidence": 1,
+              "text": "SONYANSHP"
+            },
+            {
+              "bounds": [
+                0.6273526478578557,
+                0.364737353274285,
+                0.17473698368778934,
+                0.03262808124224337
+              ],
+              "confidence": 1,
+              "text": "Sharper"
+            },
+            {
+              "bounds": [
+                0.11111111087002096,
+                0.45624999997838045,
+                0.29259259259259257,
+                0.022916666666666696
+              ],
+              "confidence": 1,
+              "text": "More intentional"
+            },
+            {
+              "bounds": [
+                0.4814814812682379,
+                0.4541666666508839,
+                0.4222222222222222,
+                0.03125
+              ],
+              "confidence": 1,
+              "text": "They remove friction"
+            },
+            {
+              "bounds": [
+                0.11078739153412522,
+                0.5352153377974723,
+                0.5487675984700521,
+                0.029434786240259747
+              ],
+              "confidence": 1,
+              "text": "They accelerate understanding"
+            },
+            {
+              "bounds": [
+                0.28100539354765414,
+                0.6037220294853693,
+                0.5749809547706886,
+                0.030353925625483114
+              ],
+              "confidence": 1,
+              "text": "They make decisions feel effortless"
+            }
+          ]
+        }
+      ],
+      "reconstructionGeometry": {
+        "parameterStatus": "Explicit reconstruction values. Do not interpret these as original source keyframes.",
+        "objects": [
+          {
+            "id": "tags",
+            "bounds": [
+              [
+                70,
+                470,
+                300,
+                65
+              ],
+              [
+                400,
+                470,
+                250,
+                65
+              ],
+              [
+                70,
+                580,
+                250,
+                65
+              ],
+              [
+                340,
+                580,
+                340,
+                65
+              ],
+              [
+                70,
+                690,
+                420,
+                65
+              ],
+              [
+                200,
+                800,
+                470,
+                65
+              ]
+            ],
+            "delaysFrames": [
+              0,
+              28,
+              56,
+              84,
+              112,
+              140
+            ],
+            "fillSequence": [
+              "accent",
+              "paper",
+              "paper",
+              "accent",
+              "accent",
+              "paper"
+            ]
+          }
+        ],
+        "principle": "Accumulation lets the argument remain visible. Alternating outline/solid states prevent a monotonous stack; varying lengths encode the actual phrases."
+      },
+      "reconstructionColours": {
+        "status": "authored approximation; measured source palette is in metadata",
+        "background": "#fefdfd",
+        "foreground": "#070707",
+        "accent": "#46ce00"
+      }
+    },
+    {
+      "id": "IMG_6577-10",
+      "start": 21.25,
+      "end": 23.15,
+      "kind": "clarity",
+      "text": "Because clarity isn’t an advantage",
+      "description": "clarity sequence with scene-specific hierarchy and text: Because clarity isn’t an advantage",
+      "evidence": {
+        "sheet": "motion-intelligence/analysis/IMG_6577/sheet-02.jpg",
+        "frameRange": [
+          637,
+          694
+        ],
+        "status": "Observed content; manually estimated boundaries. Dense frames take precedence over model prose."
+      },
+      "layers": [
+        {
+          "id": "ground",
+          "kind": "background",
+          "zIndex": 0,
+          "properties": {
+            "bounds": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "paletteRole": "scene ground"
+          }
+        },
+        {
+          "id": "subject",
+          "kind": "clarity",
+          "zIndex": 1,
+          "properties": {
+            "coordinateSystem": "720x1280 design pixels",
+            "geometry": "Typography and supporting geometry; see source",
+            "source": "src/reference-compositions/References.tsx :: clarity"
+          },
+          "animation": {
+            "status": "inferred reconstruction parameters",
+            "keyframes": [
+              {
+                "time": 21.25,
+                "scale": 0.95,
+                "opacity": 0
+              },
+              {
+                "time": 21.55,
+                "scale": 1,
+                "opacity": 1
+              }
+            ],
+            "easing": "cubic-bezier(.16,1,.3,1)",
+            "spring": {
+              "damping": 15,
+              "stiffness": 170,
+              "mass": 0.7
+            },
+            "details": "These are initial entrance defaults, not recovered original keys. Per-object paths/delays and non-opacity geometry are explicit in source."
+          }
+        },
+        {
+          "id": "type",
+          "kind": "text",
+          "zIndex": 2,
+          "properties": {
+            "text": "Because clarity isn’t an advantage",
+            "alignment": "scene-specific, generally centred",
+            "sans": "Arial",
+            "serif": "Georgia italic",
+            "fontStatus": "substitute; original unverified",
+            "sizeRange": [
+              17,
+              260
+            ]
+          },
+          "animation": {
+            "status": "estimated",
+            "wordStaggerFrames": 3,
+            "revealFrames": 10
+          }
+        }
+      ],
+      "transition": {
+        "type": "directional camera displacement and blur",
+        "durationSeconds": 0.3,
+        "status": "implementation estimate"
+      },
+      "camera": {
+        "projection": "orthographic 2D",
+        "fovDegrees": 34,
+        "status": "reconstruction setting"
+      },
+      "audioEvents": [
+        {
+          "t": 21.38,
+          "strength": 0.1361,
+          "confidence": 0.4
+        },
+        {
+          "t": 21.74,
+          "strength": 0.1458,
+          "confidence": 0.4
+        },
+        {
+          "t": 22.22,
+          "strength": 0.1511,
+          "confidence": 0.4
+        }
+      ],
+      "implementationTechniques": [
+        "clarity",
+        "SVG/React, frame interpolation, path geometry"
+      ],
+      "confidence": {
+        "content": 0.8,
+        "timing": 0.65,
+        "originalEasing": 0.25,
+        "originalAssetIdentity": 0
+      },
+      "limitations": [
+        "Exact font, source assets and easing are unrecoverable.",
+        "Edge tracks are unlabelled CV regions, not reliable semantic identities."
+      ],
+      "motionEvidence": {
+        "sampledAtNativeFps": true,
+        "meanFlow": 0.07009122807017545,
+        "peakFlow": 1.945,
+        "peakTimestamp": 21.2667,
+        "coordinates": "180x320 CV analysis pixels",
+        "interpretation": "Region-agnostic magnitude, not recovered object velocity."
+      },
+      "ocrEvidence": [
+        {
+          "t": 22,
+          "regions": [
+            {
+              "bounds": [
+                0.7333333330795611,
+                0.3187499999691358,
+                0.18148148148148147,
+                0.01666666666666672
+              ],
+              "confidence": 1,
+              "text": "CONYANSHES"
+            },
+            {
+              "bounds": [
+                0.14074074055778674,
+                0.48541666664909644,
+                0.3185185185185185,
+                0.029166666666666674
+              ],
+              "confidence": 1,
+              "text": "Because clari"
+            }
+          ]
+        },
+        {
+          "t": 23,
+          "regions": [
+            {
+              "bounds": [
+                0.7370370374537037,
+                0.31874999981770835,
+                0.17407407407407405,
+                0.014583333333333393
+              ],
+              "confidence": 0.30000001192092896,
+              "text": "SDNYANSEA"
+            },
+            {
+              "bounds": [
+                0.1103879284622293,
+                0.48103146192538204,
+                0.7531808923791956,
+                0.04086932341257732
+              ],
+              "confidence": 1,
+              "text": "Because clarity isn't an advantag"
+            }
+          ]
+        }
+      ],
+      "reconstructionGeometry": {
+        "parameterStatus": "Explicit reconstruction values. Do not interpret these as original source keyframes.",
+        "objects": [
+          {
+            "id": "type",
+            "content": "Because clarity isn’t an advantage",
+            "anchor": "scene-specific type position; see editable source"
+          }
+        ],
+        "principle": "Maintain the held composition, type hierarchy and short entrance/exit windows."
+      },
+      "reconstructionColours": {
+        "status": "authored approximation; measured source palette is in metadata",
+        "background": "#fefdfd",
+        "foreground": "#070707",
+        "accent": "#46ce00"
+      }
+    },
+    {
+      "id": "IMG_6577-11",
+      "start": 23.15,
+      "end": 25.35,
+      "kind": "leverage",
+      "text": "It’s leverage.",
+      "description": "Oversized text scrolls left; green imperfect elliptical marker stroke wraps the final phrase.",
+      "evidence": {
+        "sheet": "motion-intelligence/analysis/IMG_6577/sheet-02.jpg",
+        "frameRange": [
+          694,
+          760
+        ],
+        "status": "Observed content; manually estimated boundaries. Dense frames take precedence over model prose."
+      },
+      "layers": [
+        {
+          "id": "ground",
+          "kind": "background",
+          "zIndex": 0,
+          "properties": {
+            "bounds": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "paletteRole": "scene ground"
+          }
+        },
+        {
+          "id": "subject",
+          "kind": "leverage",
+          "zIndex": 1,
+          "properties": {
+            "coordinateSystem": "720x1280 design pixels",
+            "geometry": "Oversized text scrolls left; green imperfect elliptical marker stroke wraps the final phrase.",
+            "source": "src/reference-compositions/References.tsx :: leverage"
+          },
+          "animation": {
+            "status": "inferred reconstruction parameters",
+            "keyframes": [
+              {
+                "time": 23.15,
+                "scale": 0.95,
+                "opacity": 0
+              },
+              {
+                "time": 23.45,
+                "scale": 1,
+                "opacity": 1
+              }
+            ],
+            "easing": "cubic-bezier(.16,1,.3,1)",
+            "spring": {
+              "damping": 15,
+              "stiffness": 170,
+              "mass": 0.7
+            },
+            "details": "These are initial entrance defaults, not recovered original keys. Per-object paths/delays and non-opacity geometry are explicit in source."
+          }
+        },
+        {
+          "id": "type",
+          "kind": "text",
+          "zIndex": 2,
+          "properties": {
+            "text": "It’s leverage.",
+            "alignment": "scene-specific, generally centred",
+            "sans": "Arial",
+            "serif": "Georgia italic",
+            "fontStatus": "substitute; original unverified",
+            "sizeRange": [
+              17,
+              260
+            ]
+          },
+          "animation": {
+            "status": "estimated",
+            "wordStaggerFrames": 3,
+            "revealFrames": 10
+          }
+        }
+      ],
+      "transition": {
+        "type": "directional camera displacement and blur",
+        "durationSeconds": 0.3,
+        "status": "implementation estimate"
+      },
+      "camera": {
+        "projection": "orthographic 2D",
+        "fovDegrees": 34,
+        "status": "reconstruction setting"
+      },
+      "audioEvents": [],
+      "implementationTechniques": [
+        "leverage",
+        "SVG/React, frame interpolation, path geometry"
+      ],
+      "confidence": {
+        "content": 0.8,
+        "timing": 0.65,
+        "originalEasing": 0.25,
+        "originalAssetIdentity": 0
+      },
+      "limitations": [
+        "Exact font, source assets and easing are unrecoverable.",
+        "Edge tracks are unlabelled CV regions, not reliable semantic identities."
+      ],
+      "motionEvidence": {
+        "sampledAtNativeFps": true,
+        "meanFlow": 0.18199696969696957,
+        "peakFlow": 1.003,
+        "peakTimestamp": 23.4333,
+        "coordinates": "180x320 CV analysis pixels",
+        "interpretation": "Region-agnostic magnitude, not recovered object velocity."
+      },
+      "ocrEvidence": [
+        {
+          "t": 24,
+          "regions": [
+            {
+              "bounds": [
+                -1.0052910207984193e-9,
+                0.47291666626488094,
+                0.8,
+                0.05625000000000002
+              ],
+              "confidence": 1,
+              "text": "antage It's leverage."
+            }
+          ]
+        },
+        {
+          "t": 25,
+          "regions": [
+            {
+              "bounds": [
+                0.7370370368462402,
+                0.3187499999747475,
+                0.16296296296296298,
+                0.01666666666666672
+              ],
+              "confidence": 1,
+              "text": "SONYANSHF"
+            },
+            {
+              "bounds": [
+                0.41069987243524286,
+                0.5134345451768695,
+                0.19341506958007815,
+                0.02521424293518071
+              ],
+              "confidence": 1,
+              "text": "divyanyq[cg$"
+            }
+          ]
+        }
+      ],
+      "reconstructionGeometry": {
+        "parameterStatus": "Explicit reconstruction values. Do not interpret these as original source keyframes.",
+        "objects": [
+          {
+            "id": "marker",
+            "path": "M245 610 C220 535 665 525 680 617 C700 710 240 710 245 610 C260 545 650 540 680 615",
+            "drawFrames": [
+              10,
+              30
+            ],
+            "stroke": 5
+          }
+        ],
+        "principle": "A rough double ellipse contrasts with the exact typography and shifts visual weight onto the final leverage claim."
+      },
+      "reconstructionColours": {
+        "status": "authored approximation; measured source palette is in metadata",
+        "background": "#fefdfd",
+        "foreground": "#070707",
+        "accent": "#46ce00"
+      }
+    },
+    {
+      "id": "IMG_6577-12",
+      "start": 25.35,
+      "end": 26.5,
+      "kind": "mark",
+      "text": "MOTION STUDY",
+      "description": "mark sequence with scene-specific hierarchy and text: MOTION STUDY",
+      "evidence": {
+        "sheet": "motion-intelligence/analysis/IMG_6577/sheet-03.jpg",
+        "frameRange": [
+          760,
+          794
+        ],
+        "status": "Observed content; manually estimated boundaries. Dense frames take precedence over model prose."
+      },
+      "layers": [
+        {
+          "id": "ground",
+          "kind": "background",
+          "zIndex": 0,
+          "properties": {
+            "bounds": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "paletteRole": "scene ground"
+          }
+        },
+        {
+          "id": "subject",
+          "kind": "mark",
+          "zIndex": 1,
+          "properties": {
+            "coordinateSystem": "720x1280 design pixels",
+            "geometry": "Typography and supporting geometry; see source",
+            "source": "src/reference-compositions/References.tsx :: mark"
+          },
+          "animation": {
+            "status": "inferred reconstruction parameters",
+            "keyframes": [
+              {
+                "time": 25.35,
+                "scale": 0.95,
+                "opacity": 0
+              },
+              {
+                "time": 25.650000000000002,
+                "scale": 1,
+                "opacity": 1
+              }
+            ],
+            "easing": "cubic-bezier(.16,1,.3,1)",
+            "spring": {
+              "damping": 15,
+              "stiffness": 170,
+              "mass": 0.7
+            },
+            "details": "These are initial entrance defaults, not recovered original keys. Per-object paths/delays and non-opacity geometry are explicit in source."
+          }
+        },
+        {
+          "id": "type",
+          "kind": "text",
+          "zIndex": 2,
+          "properties": {
+            "text": "MOTION STUDY",
+            "alignment": "scene-specific, generally centred",
+            "sans": "Arial",
+            "serif": "Georgia italic",
+            "fontStatus": "substitute; original unverified",
+            "sizeRange": [
+              17,
+              260
+            ]
+          },
+          "animation": {
+            "status": "estimated",
+            "wordStaggerFrames": 3,
+            "revealFrames": 10
+          }
+        }
+      ],
+      "transition": {
+        "type": "directional camera displacement and blur",
+        "durationSeconds": 0.3,
+        "status": "implementation estimate"
+      },
+      "camera": {
+        "projection": "orthographic 2D",
+        "fovDegrees": 34,
+        "status": "reconstruction setting"
+      },
+      "audioEvents": [],
+      "implementationTechniques": [
+        "mark",
+        "SVG/React, frame interpolation, path geometry"
+      ],
+      "confidence": {
+        "content": 0.8,
+        "timing": 0.65,
+        "originalEasing": 0.25,
+        "originalAssetIdentity": 0
+      },
+      "limitations": [
+        "Exact font, source assets and easing are unrecoverable.",
+        "Edge tracks are unlabelled CV regions, not reliable semantic identities."
+      ],
+      "motionEvidence": {
+        "sampledAtNativeFps": true,
+        "meanFlow": 0.008008823529411764,
+        "peakFlow": 0.0767,
+        "peakTimestamp": 26.3667,
+        "coordinates": "180x320 CV analysis pixels",
+        "interpretation": "Region-agnostic magnitude, not recovered object velocity."
+      },
+      "ocrEvidence": [
+        {
+          "t": 26,
+          "regions": [
+            {
+              "bounds": [
+                0.41481481460185177,
+                0.5124999999739582,
+                0.1777777777777778,
+                0.02083333333333337
+              ],
+              "confidence": 1,
+              "text": "divyansh.fx_"
+            }
+          ]
+        }
+      ],
+      "reconstructionGeometry": {
+        "parameterStatus": "Explicit reconstruction values. Do not interpret these as original source keyframes.",
+        "objects": [
+          {
+            "id": "type",
+            "content": "MOTION STUDY",
+            "anchor": "scene-specific type position; see editable source"
+          }
+        ],
+        "principle": "Maintain the held composition, type hierarchy and short entrance/exit windows."
+      },
+      "reconstructionColours": {
+        "status": "authored approximation; measured source palette is in metadata",
+        "background": "#fefdfd",
+        "foreground": "#070707",
+        "accent": "#46ce00"
+      }
+    },
+    {
+      "id": "IMG_6577-13",
+      "start": 26.5,
+      "end": 30.4,
+      "kind": "outro",
+      "text": "MOTION STUDY",
+      "description": "outro sequence with scene-specific hierarchy and text: MOTION STUDY",
+      "evidence": {
+        "sheet": "motion-intelligence/analysis/IMG_6577/sheet-03.jpg",
+        "frameRange": [
+          795,
+          911
+        ],
+        "status": "Observed content; manually estimated boundaries. Dense frames take precedence over model prose."
+      },
+      "layers": [
+        {
+          "id": "ground",
+          "kind": "background",
+          "zIndex": 0,
+          "properties": {
+            "bounds": [
+              0,
+              0,
+              1,
+              1
+            ],
+            "paletteRole": "scene ground"
+          }
+        },
+        {
+          "id": "subject",
+          "kind": "outro",
+          "zIndex": 1,
+          "properties": {
+            "coordinateSystem": "720x1280 design pixels",
+            "geometry": "Typography and supporting geometry; see source",
+            "source": "src/reference-compositions/References.tsx :: outro"
+          },
+          "animation": {
+            "status": "inferred reconstruction parameters",
+            "keyframes": [
+              {
+                "time": 26.5,
+                "scale": 0.95,
+                "opacity": 0
+              },
+              {
+                "time": 26.8,
+                "scale": 1,
+                "opacity": 1
+              }
+            ],
+            "easing": "cubic-bezier(.16,1,.3,1)",
+            "spring": {
+              "damping": 15,
+              "stiffness": 170,
+              "mass": 0.7
+            },
+            "details": "These are initial entrance defaults, not recovered original keys. Per-object paths/delays and non-opacity geometry are explicit in source."
+          }
+        },
+        {
+          "id": "type",
+          "kind": "text",
+          "zIndex": 2,
+          "properties": {
+            "text": "MOTION STUDY",
+            "alignment": "scene-specific, generally centred",
+            "sans": "Arial",
+            "serif": "Georgia italic",
+            "fontStatus": "substitute; original unverified",
+            "sizeRange": [
+              17,
+              260
+            ]
+          },
+          "animation": {
+            "status": "estimated",
+            "wordStaggerFrames": 3,
+            "revealFrames": 10
+          }
+        }
+      ],
+      "transition": {
+        "type": "directional camera displacement and blur",
+        "durationSeconds": 0.3,
+        "status": "implementation estimate"
+      },
+      "camera": {
+        "projection": "orthographic 2D",
+        "fovDegrees": 34,
+        "status": "reconstruction setting"
+      },
+      "audioEvents": [
+        {
+          "t": 26.74,
+          "strength": 0.6566,
+          "confidence": 0.4
+        },
+        {
+          "t": 26.98,
+          "strength": 0.1171,
+          "confidence": 0.4
+        },
+        {
+          "t": 27.24,
+          "strength": 0.2598,
+          "confidence": 0.4
+        }
+      ],
+      "implementationTechniques": [
+        "outro",
+        "SVG/React, frame interpolation, path geometry"
+      ],
+      "confidence": {
+        "content": 0.8,
+        "timing": 0.65,
+        "originalEasing": 0.25,
+        "originalAssetIdentity": 0
+      },
+      "limitations": [
+        "Exact font, source assets and easing are unrecoverable.",
+        "Edge tracks are unlabelled CV regions, not reliable semantic identities."
+      ],
+      "motionEvidence": {
+        "sampledAtNativeFps": true,
+        "meanFlow": 0.006033333333333326,
+        "peakFlow": 0.2119,
+        "peakTimestamp": 26.6667,
+        "coordinates": "180x320 CV analysis pixels",
+        "interpretation": "Region-agnostic magnitude, not recovered object velocity."
+      },
+      "ocrEvidence": [
+        {
+          "t": 27,
+          "regions": [
+            {
+              "bounds": [
+                0.4155858922589791,
+                0.5156996583963559,
+                0.10434837341308595,
+                0.021686575810114572
+              ],
+              "confidence": 0.30000001192092896,
+              "text": "aivyai"
+            },
+            {
+              "bounds": [
+                0.3628962762046555,
+                0.5664754718318349,
+                0.28161485460069446,
+                0.03163238962491355
+              ],
+              "confidence": 1,
+              "text": "@DIVYANSH.FX_"
+            }
+          ]
+        },
+        {
+          "t": 28,
+          "regions": [
+            {
+              "bounds": [
+                0.4148148144135802,
+                0.5166666665798612,
+                0.09629629629629638,
+                0.02083333333333337
+              ],
+              "confidence": 0.5,
+              "text": "Clvyen"
+            },
+            {
+              "bounds": [
+                0.36283168066127375,
+                0.5662603020459394,
+                0.2817440456814236,
+                0.029979395866393976
+              ],
+              "confidence": 1,
+              "text": "@DIVYANSH.FX_"
+            }
+          ]
+        },
+        {
+          "t": 29,
+          "regions": [
+            {
+              "bounds": [
+                0.41424501671023867,
+                0.5146634612426374,
+                0.08048432668050132,
+                0.022516026099522857
+              ],
+              "confidence": 0.30000001192092896,
+              "text": "aıvyel"
+            },
+            {
+              "bounds": [
+                0.36268628418413235,
+                0.5658579806271751,
+                0.2820348386411314,
+                0.032867372035980225
+              ],
+              "confidence": 1,
+              "text": "@DIVYANSH.FX_"
+            }
+          ]
+        },
+        {
+          "t": 30,
+          "regions": [
+            {
+              "bounds": [
+                0.36277745544891304,
+                0.566089136381493,
+                0.2818524961118345,
+                0.030321727196375603
+              ],
+              "confidence": 1,
+              "text": "@DIVYANSH.FX_"
+            }
+          ]
+        }
+      ],
+      "reconstructionGeometry": {
+        "parameterStatus": "Explicit reconstruction values. Do not interpret these as original source keyframes.",
+        "objects": [
+          {
+            "id": "type",
+            "content": "MOTION STUDY",
+            "anchor": "scene-specific type position; see editable source"
+          }
+        ],
+        "principle": "Maintain the held composition, type hierarchy and short entrance/exit windows."
+      },
+      "reconstructionColours": {
+        "status": "authored approximation; measured source palette is in metadata",
+        "background": "#3b3b3b",
+        "foreground": "#ffffff",
+        "accent": "#46ce00"
+      }
+    }
+  ],
+  "assetRequirements": [
+    "Procedural SVG",
+    "System font substitutes",
+    "Original synthesized sound"
+  ],
+  "substitutions": [
+    "Creator identity replaced with MOTION STUDY.",
+    "Photographs/screenshots replaced with vector portraits, illustrative landscapes and fictional UI.",
+    "Original synthesis replaces unverified source music and voiceover.",
+    "Stylised brain replaces detailed anatomical asset; source hands omitted."
+  ],
+  "audio": {
+    "present": true,
+    "onsets": [
+      {
+        "t": 0.18,
+        "strength": 0.1536,
+        "confidence": 0.4
+      },
+      {
+        "t": 0.82,
+        "strength": 0.1451,
+        "confidence": 0.4
+      },
+      {
+        "t": 1.44,
+        "strength": 0.1705,
+        "confidence": 0.4
+      },
+      {
+        "t": 1.64,
+        "strength": 0.1662,
+        "confidence": 0.4
+      },
+      {
+        "t": 2.1,
+        "strength": 0.1525,
+        "confidence": 0.4
+      },
+      {
+        "t": 2.28,
+        "strength": 0.115,
+        "confidence": 0.4
+      },
+      {
+        "t": 5.24,
+        "strength": 0.1408,
+        "confidence": 0.4
+      },
+      {
+        "t": 6.06,
+        "strength": 0.1284,
+        "confidence": 0.4
+      },
+      {
+        "t": 6.9,
+        "strength": 0.1213,
+        "confidence": 0.4
+      },
+      {
+        "t": 7.04,
+        "strength": 0.148,
+        "confidence": 0.4
+      },
+      {
+        "t": 8.24,
+        "strength": 0.3538,
+        "confidence": 0.4
+      },
+      {
+        "t": 9.62,
+        "strength": 0.3767,
+        "confidence": 0.4
+      },
+      {
+        "t": 10.16,
+        "strength": 0.1424,
+        "confidence": 0.4
+      },
+      {
+        "t": 10.66,
+        "strength": 0.1762,
+        "confidence": 0.4
+      },
+      {
+        "t": 12.52,
+        "strength": 0.1208,
+        "confidence": 0.4
+      },
+      {
+        "t": 14.1,
+        "strength": 0.1945,
+        "confidence": 0.4
+      },
+      {
+        "t": 15.34,
+        "strength": 0.1517,
+        "confidence": 0.4
+      },
+      {
+        "t": 15.7,
+        "strength": 0.1158,
+        "confidence": 0.4
+      },
+      {
+        "t": 16.2,
+        "strength": 0.1664,
+        "confidence": 0.4
+      },
+      {
+        "t": 16.9,
+        "strength": 0.1582,
+        "confidence": 0.4
+      },
+      {
+        "t": 17.76,
+        "strength": 0.1468,
+        "confidence": 0.4
+      },
+      {
+        "t": 18.64,
+        "strength": 0.121,
+        "confidence": 0.4
+      },
+      {
+        "t": 19.24,
+        "strength": 0.1581,
+        "confidence": 0.4
+      },
+      {
+        "t": 19.82,
+        "strength": 0.1238,
+        "confidence": 0.4
+      },
+      {
+        "t": 20.26,
+        "strength": 0.1418,
+        "confidence": 0.4
+      },
+      {
+        "t": 21.38,
+        "strength": 0.1361,
+        "confidence": 0.4
+      },
+      {
+        "t": 21.74,
+        "strength": 0.1458,
+        "confidence": 0.4
+      },
+      {
+        "t": 22.22,
+        "strength": 0.1511,
+        "confidence": 0.4
+      },
+      {
+        "t": 26.74,
+        "strength": 0.6566,
+        "confidence": 0.4
+      },
+      {
+        "t": 26.98,
+        "strength": 0.1171,
+        "confidence": 0.4
+      },
+      {
+        "t": 27.24,
+        "strength": 0.2598,
+        "confidence": 0.4
+      }
+    ],
+    "limitations": "Energy onsets are candidate transients, not verified musical beats or word timings.",
+    "rms": 0.1489,
+    "reconstruction": "Original synthesis. Does not reproduce narration or source music; onset candidates are not verified beats."
+  },
+  "modelAnalysis": {
+    "model": "gemini-3.5-flash",
+    "provenance": "motion-intelligence/analysis/IMG_6577/gemini.json",
+    "status": "secondary evidence; font/physics claims are hypotheses"
+  },
+  "limitations": [
+    "Not a source-project recovery.",
+    "No human approval recorded."
+  ],
+  "approvalStatus": "pending-human-review",
+  "ocr": {
+    "engine": "Offline Apple Vision VNRecognizeTextRequest",
+    "samples": 31,
+    "limitations": "OCR confuses distortion, small watermarks and partially revealed letters. Manually review exact wording."
+  }
+}

@@ -23,6 +23,7 @@ import * as MotionBlur from "@remotion/motion-blur";
 import * as LayoutUtils from "@remotion/layout-utils";
 import * as MediaUtils from "@remotion/media-utils";
 
+import * as ReferenceMotion from "../../src/motion-components";
 import * as Cinema from "../../src/lib/cinema";
 import * as Character from "../../src/lib/character";
 import * as Motion from "../../src/skng/story/palette";
@@ -54,6 +55,7 @@ const FIXED_MODULES: Readonly<Record<string, unknown>> = {
   "@remotion/layout-utils": LayoutUtils,
   "@remotion/media-utils": MediaUtils,
   "@/cinema": Cinema,
+  "@/reference-motion": ReferenceMotion,
   "@/character": Character,
   // Easing and ramp helpers. These were in the story film's palette module and
   // are pure timing maths — nothing brand-specific about them.

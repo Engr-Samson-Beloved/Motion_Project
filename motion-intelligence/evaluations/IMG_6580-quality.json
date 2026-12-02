@@ -1,0 +1,101 @@
+{
+  "id": "IMG_6580",
+  "reviewer": "Codex visual inspection; not human approval",
+  "status": "review-draft-with-documented-limitations",
+  "render": {
+    "id": "Reference6580",
+    "status": "rendered",
+    "started": "2026-12-02T15:45:54.201Z",
+    "completed": "2026-12-02T15:46:18.515Z",
+    "path": "outputs/reconstructions/Reference6580.mp4",
+    "fingerprint": "dff603b48a1846315237a1ec7a9e900781e87a9e9a44f7e537be9d0de89b8163",
+    "scale": 1,
+    "width": 720,
+    "height": 1280,
+    "frames": 921,
+    "duration": 30.72,
+    "quality": "full-resolution render"
+  },
+  "inspection": {
+    "method": "Inspected timestamped source sheets, rendered comparison sheets and dense transition bursts; computer-vision static and temporal diagnostics. No successful multimodal quality-scoring API call is claimed.",
+    "evidence": [
+      "outputs/comparisons/IMG_6580/sheet-01.jpg",
+      "outputs/comparisons/IMG_6580/transition-burst.jpg",
+      "outputs/comparisons/IMG_6580/side-by-side.mp4"
+    ],
+    "cycles": "Initial preview + three correction passes. Some unchanged compositions were rerendered to keep a consistent source fingerprint."
+  },
+  "scores": [
+    {
+      "category": "Visual composition",
+      "score": 6.5,
+      "outOf": 10,
+      "reason": "The mixed-media sequence and negative-space rhythm survive; some portrait groups and vertical offsets differ."
+    },
+    {
+      "category": "Typography",
+      "score": 6.5,
+      "outOf": 10,
+      "reason": "Serif/sans and condensed emphasis are represented, but the source typography is more consistently art-directed."
+    },
+    {
+      "category": "Animation smoothness",
+      "score": 7,
+      "outOf": 10,
+      "reason": "Original cutouts, vector diagrams and frame-driven motion render cleanly; several objects still enter with a common displacement treatment."
+    },
+    {
+      "category": "Timing and pacing",
+      "score": 6,
+      "outOf": 10,
+      "reason": "Scene order and total duration match; photo/copy accumulation and intermediate reveals remain estimates."
+    },
+    {
+      "category": "Transition quality",
+      "score": 5.5,
+      "outOf": 10,
+      "reason": "Source zoom continuity and narrative transformations are only partially reconstructed."
+    },
+    {
+      "category": "Visual sophistication",
+      "score": 7,
+      "outOf": 10,
+      "reason": "Original generated hoodie and sculptural brain assets restore material contrast; other portraits and category icons are still simplified substitutes."
+    },
+    {
+      "category": "Reference similarity",
+      "score": 6,
+      "outOf": 10,
+      "reason": "The new cutouts improve the visual premise substantially; exact source photos, typography and conveyor perspective differ."
+    },
+    {
+      "category": "Audio synchronization",
+      "score": 1,
+      "outOf": 10,
+      "reason": "Original synthesis replaces source narration/music; precise source audio synchronization is absent."
+    },
+    {
+      "category": "Technical rendering quality",
+      "score": 9,
+      "outOf": 10,
+      "reason": "Full-resolution 30fps, 921 video frames; image alpha verified and repeated cutout-scene PNG hashes match."
+    }
+  ],
+  "remainingImprovements": [
+    "Replace remaining cartoon portraits with authorized consistent cutouts.",
+    "Refine conveyor geometry, shadows and optical alignment of tall type.",
+    "Design each transition individually instead of relying on shared camera displacement."
+  ],
+  "metrics": {
+    "meanBlurredMAE": 0.0702,
+    "meanForegroundIoU": 0.2114,
+    "flowCorrelation": 0.16962209762575003,
+    "meanAbsoluteFlowDifference": 0.7815284981674184
+  },
+  "humanApproval": "pending",
+  "limitations": [
+    "Scores are explicit subjective agent assessments, not measured ground truth or a professional client acceptance.",
+    "Only the first source obtained successful Gemini commentary.",
+    "Source music/narration absent; audio similarity is deliberately low."
+  ]
+}

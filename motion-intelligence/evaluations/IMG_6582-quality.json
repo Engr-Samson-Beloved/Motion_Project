@@ -1,0 +1,101 @@
+{
+  "id": "IMG_6582",
+  "reviewer": "Codex visual inspection; not human approval",
+  "status": "review-draft-with-documented-limitations",
+  "render": {
+    "id": "Reference6582",
+    "status": "rendered",
+    "started": "2026-12-02T15:50:13.505Z",
+    "completed": "2026-12-02T15:50:22.001Z",
+    "path": "outputs/reconstructions/Reference6582.mp4",
+    "fingerprint": "fbf976879e69bf2ab789f9507e91998d339fdb30b6cb1134d669fa5bf4804ecd",
+    "scale": 1,
+    "width": 720,
+    "height": 1280,
+    "frames": 263,
+    "duration": 8.768,
+    "quality": "full-resolution render"
+  },
+  "inspection": {
+    "method": "Inspected timestamped source sheets, rendered comparison sheets and dense transition bursts; computer-vision static and temporal diagnostics. No successful multimodal quality-scoring API call is claimed.",
+    "evidence": [
+      "outputs/comparisons/IMG_6582/sheet-01.jpg",
+      "outputs/comparisons/IMG_6582/transition-burst.jpg",
+      "outputs/comparisons/IMG_6582/side-by-side.mp4"
+    ],
+    "cycles": "Initial preview + three correction passes. Some unchanged compositions were rerendered to keep a consistent source fingerprint."
+  },
+  "scores": [
+    {
+      "category": "Visual composition",
+      "score": 7,
+      "outOf": 10,
+      "reason": "Yellow/black argument and compact central words are preserved; some stacked type alignment and liquid edge framing differ."
+    },
+    {
+      "category": "Typography",
+      "score": 6.5,
+      "outOf": 10,
+      "reason": "Cursor and stacked need/content hierarchy are editable; source weight and spacing remain unmatched."
+    },
+    {
+      "category": "Animation smoothness",
+      "score": 7.5,
+      "outOf": 10,
+      "reason": "The final correction shortens reveal time so short multiword shots can settle; motion is deterministic."
+    },
+    {
+      "category": "Timing and pacing",
+      "score": 7,
+      "outOf": 10,
+      "reason": "Dense OCR restored missing story/motion beats; boundary estimates still carry a few frames of uncertainty."
+    },
+    {
+      "category": "Transition quality",
+      "score": 6.5,
+      "outOf": 10,
+      "reason": "The fluid yellow boundary and hard polarity cuts are present; the original has a softer lit boundary and richer local distortion."
+    },
+    {
+      "category": "Visual sophistication",
+      "score": 6.5,
+      "outOf": 10,
+      "reason": "Custom liquid boundary, cursor and attention grid capture observed technique; the overall source has more precise type deformation."
+    },
+    {
+      "category": "Reference similarity",
+      "score": 7,
+      "outOf": 10,
+      "reason": "High-contrast language and scene ordering are relatively close, with substituted font/endcard and differences in edge lighting."
+    },
+    {
+      "category": "Audio synchronization",
+      "score": 1,
+      "outOf": 10,
+      "reason": "The reference soundtrack is not reproduced; scene accents are newly synthesized."
+    },
+    {
+      "category": "Technical rendering quality",
+      "score": 9,
+      "outOf": 10,
+      "reason": "720×1280, 30fps, 263 frames; valid full-resolution output."
+    }
+  ],
+  "remainingImprovements": [
+    "Light and soften the fluid boundary without blurring the text.",
+    "Match stacked-word optical placement and source weight.",
+    "Verify each rapid boundary against native source frames and authorized audio."
+  ],
+  "metrics": {
+    "meanBlurredMAE": 0.056,
+    "meanForegroundIoU": 0.7647,
+    "flowCorrelation": 0.1335828724414494,
+    "meanAbsoluteFlowDifference": 0.1089565506216618
+  },
+  "humanApproval": "pending",
+  "limitations": [
+    "Scores are explicit subjective agent assessments, not measured ground truth or a professional client acceptance.",
+    "Only the first source obtained successful Gemini commentary.",
+    "Source music/narration absent; audio similarity is deliberately low."
+  ]
+}

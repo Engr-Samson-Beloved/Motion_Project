@@ -203,19 +203,30 @@ const ShowcaseTile: FC<{entry:RegistryEntry;onOpen:(id:string)=>void}> = ({entry
   </a>;
 };
 
-const SampleCard: FC<{sample: VideoSample; onSelect: (id: string) => void}> = ({sample,onSelect}) => {
-  const {ref,seen}=useInView<HTMLAnchorElement>();
-  const [playing,setPlaying]=useState(false);
-  const direction=useMemo(()=>findDirection(sample.direction),[sample.direction]);
-  const component=useMemo(()=>makeStoryModule(NEUTRAL,direction,{}).StoryFilm,[direction]);
-  const frames=sample.plan.scenes.reduce((count,scene)=>count+scene.beats*direction.beat,0);
-  return <a ref={ref} className="sample-card" href={`/studio?sample=${sample.id}`} onMouseEnter={()=>setPlaying(true)} onMouseLeave={()=>setPlaying(false)} onFocus={()=>setPlaying(true)} onBlur={()=>setPlaying(false)} onClick={(event)=>{
-    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-    event.preventDefault();onSelect(sample.id);
-  }}>
-    <div className="sample-visual">{seen?(playing?<Player component={component} inputProps={{plan:sample.plan}} durationInFrames={frames} fps={30} compositionWidth={1080} compositionHeight={1920} autoPlay loop style={{width:"100%",height:"100%"}} errorFallback={({error})=><RenderError error={error}/>} />:<Thumbnail component={component} inputProps={{plan:sample.plan}} durationInFrames={frames} fps={30} compositionWidth={1080} compositionHeight={1920} frameToDisplay={Math.min(frames-1,Math.round(frames*0.52))} style={{width:"100%",height:"100%"}} errorFallback={({error})=><RenderError error={error}/>} />):<div className="sample-placeholder">{sample.title}</div>}</div>
-    <div className="sample-info"><span>{sample.goal} · {Math.round(frames/30)} sec</span><h2>{sample.title}</h2><p>{sample.description}</p><strong>Make this video yours <span aria-hidden="true">↗</span></strong></div>
-  </a>;
+/** Preview loops run only while visible; reduced-motion visitors get a still. */
+const useAutoplayPreview=()=>{
+ const ref=useRef<HTMLAnchorElement|null>(null);
+ const [visible,setVisible]=useState(false),[seen,setSeen]=useState(false),[reduced,setReduced]=useState(false),[foreground,setForeground]=useState(true);
+ useEffect(()=>{
+  const media=window.matchMedia("(prefers-reduced-motion: reduce)");
+  const motion=()=>setReduced(media.matches),visibility=()=>setForeground(document.visibilityState==="visible");motion();visibility();
+  media.addEventListener("change",motion);document.addEventListener("visibilitychange",visibility);
+  const observer=new IntersectionObserver(entries=>{const active=entries.some(entry=>entry.isIntersecting);setVisible(active);if(active)setSeen(true);},{rootMargin:"80px",threshold:.1});
+  if(ref.current)observer.observe(ref.current);
+  return ()=>{observer.disconnect();media.removeEventListener("change",motion);document.removeEventListener("visibilitychange",visibility);};
+ },[]);
+ return {ref,seen,playing:visible&&foreground&&!reduced};
+};
+const SampleCard:FC<{sample:VideoSample;onSelect:(id:string)=>void}>=({sample,onSelect})=>{
+ const {ref,seen,playing}=useAutoplayPreview();
+ const direction=useMemo(()=>findDirection(sample.direction),[sample.direction]);
+ const component=useMemo(()=>makeStoryModule(sample.previewBrand||NEUTRAL,direction,{}).StoryFilm,[direction,sample.previewBrand]);
+ const frames=sample.plan.scenes.reduce((count,scene)=>count+scene.beats*direction.beat,0);
+ const poster=Math.min(frames-1,sample.previewFrame??Math.round(frames*.52));
+ return <a ref={ref} className="sample-card" href={`/studio?sample=${sample.id}`} aria-label={`Start with ${sample.title}`} onClick={event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();onSelect(sample.id);}}>
+  <div className="sample-visual" style={{background:sample.previewBrand?.ground}} aria-hidden="true">{seen?(playing?<Player component={component} inputProps={{plan:sample.plan}} durationInFrames={frames} fps={30} compositionWidth={1080} compositionHeight={1920} autoPlay loop initiallyMuted controls={false} clickToPlay={false} spaceKeyToPlayOrPause={false} initialFrame={poster} style={{width:"100%",height:"100%",pointerEvents:"none"}} errorFallback={({error})=><RenderError error={error}/>}/>:<Thumbnail component={component} inputProps={{plan:sample.plan}} durationInFrames={frames} fps={30} compositionWidth={1080} compositionHeight={1920} frameToDisplay={poster} style={{width:"100%",height:"100%"}} errorFallback={({error})=><RenderError error={error}/>} />):<div className="sample-placeholder"/>}</div>
+  <div className="sample-info"><h3>{sample.title}</h3><span className="sample-start">Start here <span aria-hidden="true">↗</span></span></div>
+ </a>;
 };
 
 const SampleLibrary: FC<{onSelect:(id:string)=>void;onStart:(idea?:string)=>void;onShowcase:()=>void;onOpenFilm:(id:string)=>void;onProjects:()=>void}> = ({onSelect,onStart,onShowcase,onOpenFilm,onProjects}) => {
@@ -226,7 +237,7 @@ const SampleLibrary: FC<{onSelect:(id:string)=>void;onStart:(idea?:string)=>void
       <div className="sample-hero-main"><span className="sample-eyebrow">Motion Project · A video maker for your brand</span><h1>What should your video say?</h1><p>Describe your business in a few words. We’ll shape the story, look, and motion with you.</p><form className="sample-idea" onSubmit={(event)=>{event.preventDefault();onStart(idea.trim());}}><label className="sr-only" htmlFor="landing-idea">Describe your video idea</label><textarea id="landing-idea" value={idea} onChange={(event)=>setIdea(event.target.value)} placeholder="Describe your brand and the video you want to make…" rows={4}/><div className="sample-idea-foot"><span>Your words are enough to begin.</span><button type="submit" aria-label="Start creating a video" title="Start creating">↗</button></div></form><span className="sample-hero-bridge">Or choose a starting point below ↓</span></div>
     </header>
     <main>
-      <section id="templates" className="sample-browse" aria-label="Video templates"><div className="sample-browse-head"><div><span className="sample-eyebrow">Explore the library</span><h2>Start with a video</h2></div><p>Choose a motion idea, then make it yours in chat.</p></div><div className="sample-grid">{VIDEO_SAMPLES.map((sample)=><SampleCard key={sample.id} sample={sample} onSelect={onSelect}/>)}</div></section>
+      <section id="templates" className="sample-browse" aria-label="Video templates"><div className="sample-browse-head"><div><span className="sample-eyebrow">Explore the library</span><h2>Start with a video</h2></div><p>Pick a look. Make it yours.</p></div><div className="sample-grid">{VIDEO_SAMPLES.map((sample)=><SampleCard key={sample.id} sample={sample} onSelect={onSelect}/>)}</div></section>
       <section id="how-it-works" className="marketing-section marketing-process"><div className="marketing-section-head"><span className="sample-eyebrow">A simpler way to make motion</span><h2>From a few words to a video you can shape.</h2><p>Start with your own idea or a template. You stay in control of the look and the final message.</p></div><div className="marketing-steps"><div><span>01</span><h3>Tell us about your brand</h3><p>Add a short description, logo, product photo, or app screenshot. Start without assets if you have none.</p></div><div><span>02</span><h3>Choose a creative direction</h3><p>Review the suggested feel and visual idea before the video is built.</p></div><div><span>03</span><h3>Refine by chatting</h3><p>Ask for a change, adjust a scene, and export when it feels right. Drafts stay on this device.</p></div></div></section>
       <section className="marketing-section marketing-showcase" aria-label="Finished video showcase"><div className="marketing-section-head marketing-showcase-head"><div><span className="sample-eyebrow">Made in motion</span><h2>See what a brand story can become.</h2><p>These are finished SkoolConnect campaign pieces. The templates above are neutral starting points for your own brand.</p></div><button type="button" onClick={onShowcase}>View the full showcase ↗</button></div><div className="showcase-grid">{FEATURED_FILMS.map((id)=>{const entry=findComposition(id);return entry?<ShowcaseTile key={id} entry={entry} onOpen={onOpenFilm}/>:null;})}</div></section>
       <section className="marketing-section marketing-close"><span className="sample-eyebrow">Your brand has a story</span><h2>Let’s make it move.</h2><p>Start with one sentence. Add the details as you go.</p><button type="button" onClick={()=>onStart()}>Make a video ↗</button></section>

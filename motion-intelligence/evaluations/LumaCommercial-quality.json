@@ -1,0 +1,19 @@
+{
+ "id":"LumaCommercial",
+ "reviewer":"Codex rendered-frame inspection; not human approval",
+ "status":"review-draft",
+ "evidence":["outputs/generalization/Luma-contact.jpg","outputs/generalization/frames/","outputs/generalization/LumaCommercial.mp4"],
+ "scores":[
+  {"category":"Visual composition","score":8,"reason":"Distinct type, solar motif, lamp illustration and final identity share a controlled palette and ample negative space."},
+  {"category":"Typography","score":7.5,"reason":"Strong hierarchy and serif/sans contrast; line breaks and optical spacing could receive more dedicated refinement."},
+  {"category":"Animation smoothness","score":8,"reason":"All movement is deterministic and frame-driven; rays and lamp geometry settle cleanly in inspected samples."},
+  {"category":"Timing and pacing","score":7.5,"reason":"Exactly 450 frames; clear five-scene arc, although the lamp hold could develop more continuous action."},
+  {"category":"Transition quality","score":7,"reason":"Short spatial moves connect scenes, but a continuous sun-to-lamp morph would make the metaphor stronger."},
+  {"category":"Visual sophistication","score":7,"reason":"Custom procedural lamp, illumination pool, rays and original emblem; material detail remains deliberately restrained."},
+  {"category":"Reference similarity","score":null,"reason":"Not applicable: this is an original commercial. Transfer evidence is documented in its blueprint; copying a reference is not the criterion."},
+  {"category":"Audio synchronization","score":7.5,"reason":"Original 120BPM synthesized bed and scene accents share a designed timeline. No narration; no listening-panel or model audio-quality evaluation is claimed."},
+  {"category":"Technical rendering quality","score":9,"reason":"720×1280, 30fps, 450 video frames with an audio stream; slight AAC container padding is not extra video duration."}
+ ],
+ "remainingImprovements":["Develop the continuous sunrise-to-lamp transformation.","Add richer lighting or a procedural 3D lamp for stronger product-material realism.","Review actual playback and sound balance with the intended audience."],
+ "humanApproval":"pending"
+}

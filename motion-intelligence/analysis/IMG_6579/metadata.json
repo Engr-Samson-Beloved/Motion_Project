@@ -1,0 +1,56 @@
+{
+  "id": "IMG_6579",
+  "source": "samples/IMG_6579.MP4",
+  "sha256": "5023c3e149c5a8f24e2ec93e1a1d0928bb90b1b5fe8f0a967dfd74e96b3cd09f",
+  "width": 718,
+  "height": 1280,
+  "fps": 30.0,
+  "duration": 21.6,
+  "decodedFrames": 648,
+  "extractedFrames": 165,
+  "sampling": "5 fps baseline; native frames when mean flow >2.2px or difference >0.13 at 180x320",
+  "palette": [
+    {
+      "hex": "#101010",
+      "pixels": 2159814
+    },
+    {
+      "hex": "#90d0f0",
+      "pixels": 1153646
+    },
+    {
+      "hex": "#b0d0f0",
+      "pixels": 997707
+    },
+    {
+      "hex": "#d0f0f0",
+      "pixels": 566694
+    },
+    {
+      "hex": "#70b0f0",
+      "pixels": 407947
+    },
+    {
+      "hex": "#70d0f0",
+      "pixels": 315656
+    },
+    {
+      "hex": "#d0d0f0",
+      "pixels": 143747
+    },
+    {
+      "hex": "#101030",
+      "pixels": 78653
+    },
+    {
+      "hex": "#f0f0f0",
+      "pixels": 44821
+    },
+    {
+      "hex": "#303030",
+      "pixels": 39180
+    }
+  ],
+  "flowMean": 0.7771,
+  "candidateSceneCount": 3
+}

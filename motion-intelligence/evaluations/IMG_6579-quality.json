@@ -1,0 +1,101 @@
+{
+  "id": "IMG_6579",
+  "reviewer": "Codex visual inspection; not human approval",
+  "status": "review-draft-with-documented-limitations",
+  "render": {
+    "id": "Reference6579",
+    "status": "rendered",
+    "started": "2026-12-02T15:45:35.341Z",
+    "completed": "2026-12-02T15:45:54.201Z",
+    "path": "outputs/reconstructions/Reference6579.mp4",
+    "fingerprint": "dff603b48a1846315237a1ec7a9e900781e87a9e9a44f7e537be9d0de89b8163",
+    "scale": 1,
+    "width": 718,
+    "height": 1280,
+    "frames": 648,
+    "duration": 21.611,
+    "quality": "full-resolution render"
+  },
+  "inspection": {
+    "method": "Inspected timestamped source sheets, rendered comparison sheets and dense transition bursts; computer-vision static and temporal diagnostics. No successful multimodal quality-scoring API call is claimed.",
+    "evidence": [
+      "outputs/comparisons/IMG_6579/sheet-01.jpg",
+      "outputs/comparisons/IMG_6579/transition-burst.jpg",
+      "outputs/comparisons/IMG_6579/side-by-side.mp4"
+    ],
+    "cycles": "Initial preview + three correction passes. Some unchanged compositions were rerendered to keep a consistent source fingerprint."
+  },
+  "scores": [
+    {
+      "category": "Visual composition",
+      "score": 6,
+      "outOf": 10,
+      "reason": "Smaller off-axis objects clear the type after correction; book, target and brain placements still differ from the source."
+    },
+    {
+      "category": "Typography",
+      "score": 6,
+      "outOf": 10,
+      "reason": "Copy hierarchy is present, but the source uses more precise stagger/blur on individual phrases and richer dimensional titles."
+    },
+    {
+      "category": "Animation smoothness",
+      "score": 7,
+      "outOf": 10,
+      "reason": "3D poses are deterministic and repeated-frame checks match; object motion is simpler than the reference trajectories."
+    },
+    {
+      "category": "Timing and pacing",
+      "score": 6,
+      "outOf": 10,
+      "reason": "Scene arc and native duration are retained; within-scene action is not frame-exact."
+    },
+    {
+      "category": "Transition quality",
+      "score": 5.5,
+      "outOf": 10,
+      "reason": "The reconstruction uses camera slides where the source carries object/action continuity through the cut."
+    },
+    {
+      "category": "Visual sophistication",
+      "score": 6.5,
+      "outOf": 10,
+      "reason": "Procedural lit book, target, clocks and brain establish real depth; materials, bevels and anatomy remain simplified."
+    },
+    {
+      "category": "Reference similarity",
+      "score": 5,
+      "outOf": 10,
+      "reason": "Recognisable metaphors and colour world; the detailed source models, arrow path, social screenshot and textured background are substituted."
+    },
+    {
+      "category": "Audio synchronization",
+      "score": 1,
+      "outOf": 10,
+      "reason": "No source voiceover or music copied; original accents are not a narration-sync reconstruction."
+    },
+    {
+      "category": "Technical rendering quality",
+      "score": 9,
+      "outOf": 10,
+      "reason": "718×1280, 30fps, 648 video frames; identical repeated 3D-frame PNG hashes on this host."
+    }
+  ],
+  "remainingImprovements": [
+    "Model page curvature, target bevels and arrow flight in camera coordinates.",
+    "Improve material/lighting match and layered background typography.",
+    "Recover per-word motion windows and dimensional title treatment."
+  ],
+  "metrics": {
+    "meanBlurredMAE": 0.0702,
+    "meanForegroundIoU": 0.7402,
+    "flowCorrelation": 0.15447566632655588,
+    "meanAbsoluteFlowDifference": 0.7927803888635314
+  },
+  "humanApproval": "pending",
+  "limitations": [
+    "Scores are explicit subjective agent assessments, not measured ground truth or a professional client acceptance.",
+    "Only the first source obtained successful Gemini commentary.",
+    "Source music/narration absent; audio similarity is deliberately low."
+  ]
+}
