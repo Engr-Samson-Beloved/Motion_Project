@@ -26,6 +26,7 @@ import {VIDEO_SAMPLES, type VideoSample} from "./lib/samples";
 const Studio = lazy(() =>
   import("./studio").then((m) => ({ default: m.Studio })),
 );
+const CarouselStudio = lazy(()=>import("./carousel/Studio").then(m=>({default:m.CarouselStudio})));
 const Projects = lazy(() => import("./projects").then((m)=>({default:m.Projects})));
 import {
   COMPOSITIONS,
@@ -230,8 +231,9 @@ const SampleCard:FC<{sample:VideoSample;onSelect:(id:string)=>void}>=({sample,on
  </a>;
 };
 
-const SampleLibrary: FC<{onSelect:(id:string)=>void;onStart:(idea?:string)=>void;onShowcase:()=>void;onOpenFilm:(id:string)=>void;onProjects:()=>void}> = ({onSelect,onStart,onShowcase,onOpenFilm,onProjects}) => {
+const SampleLibrary: FC<{onSelect:(id:string)=>void;onStart:(idea?:string,carousel?:{cards:3|5;mode:"text"|"story"})=>void;onShowcase:()=>void;onOpenFilm:(id:string)=>void;onProjects:()=>void}> = ({onSelect,onStart,onShowcase,onOpenFilm,onProjects}) => {
   const [idea,setIdea]=useState("");
+  const [output,setOutput]=useState<"video"|"carousel">("video"),[carouselCount,setCarouselCount]=useState<3|5>(3),[carouselMode,setCarouselMode]=useState<"text"|"story">("story");
   const [refining,setRefining]=useState(false),[refineError,setRefineError]=useState(""),[previousIdea,setPreviousIdea]=useState<string|null>(null);
   const refineController=useRef<AbortController|null>(null);
   useEffect(()=>()=>refineController.current?.abort(),[]);
@@ -242,7 +244,7 @@ const SampleLibrary: FC<{onSelect:(id:string)=>void;onStart:(idea?:string)=>void
     const timeout=window.setTimeout(()=>controller.abort(),95000);
     try{
       const {generateComposition}=await import("./lib/providers");
-      const result=await generateComposition({credentials:{provider:"hosted",apiKey:"",model:"",baseUrl:"",effort:"good"},system:sceneBriefSystem,prompt:`Refine this customer brief into editable scenes:\n${original}`,task:"refinement",maxTokens:1800,signal:controller.signal});
+      const result=await generateComposition({credentials:{provider:"hosted",apiKey:"",model:"",baseUrl:"",effort:"good"},system:output==="carousel"?`Refine this customer brief into an editable ${carouselCount}-card ${carouselMode==="story"?"storytelling":"text-led"} carousel outline. Return plain text only, with headline, optional short description and a meaningful icon suggestion per card. Preserve all supplied facts and exact copy. Never invent claims, features or contact details. No video timestamps. Use connected wording and a clear ending.`:sceneBriefSystem,prompt:`Refine this customer brief into editable ${output==="carousel"?"cards":"scenes"}:\n${original}`,task:"refinement",maxTokens:1800,signal:controller.signal});
       if(!result.trim())throw new Error("Empty refinement");
       if(!controller.signal.aborted){setPreviousIdea(original);setIdea(result.trim());}
     }catch{if(!controller.signal.aborted)setRefineError("Scene refinement is unavailable. Your original brief is safe; you can edit it or start creating.");else setRefineError("Refinement stopped. Your original brief is unchanged.");}
@@ -251,7 +253,7 @@ const SampleLibrary: FC<{onSelect:(id:string)=>void;onStart:(idea?:string)=>void
   return <div className="sample-library">
     <header className="sample-hero">
       <div className="sample-topline"><a href="/" className="sample-wordmark" aria-label="Motion Project home">M<span aria-hidden="true">●</span></a><nav aria-label="Explore"><a href="#templates">Templates</a><a href="#how-it-works">How it works</a><button type="button" onClick={onProjects}>My projects</button></nav></div>
-      <div className="sample-hero-main"><span className="sample-eyebrow">Motion Project · A video maker for your brand</span><h1>What should your video say?</h1><p>Describe your product, audience and desired feel. Add your own scenes, or let us help shape them.</p><form className="sample-idea" onSubmit={(event)=>{event.preventDefault();onStart(idea.trim());}}><label className="sr-only" htmlFor="landing-idea">Describe your video idea</label><textarea id="landing-idea" value={idea} onChange={(event)=>setIdea(event.target.value)} placeholder="What do you sell, who is it for, and how should it feel? Add duration, format and any scene ideas…" rows={4} disabled={refining} aria-describedby="landing-prompt-help"/><div className="sample-idea-foot"><span id="landing-prompt-help">A product description is enough. Scenes give you more control.</span><button disabled={refining} type="submit" aria-label="Start creating a video" title="Start creating">↗</button></div></form><div className="prompt-tools"><button type="button" disabled={!idea.trim()||refining} onClick={()=>void refineScenes()}>{refining?"Shaping scenes…":"Refine into scenes"}</button>{refining?<button type="button" onClick={()=>refineController.current?.abort()}>Cancel</button>:<button type="button" onClick={()=>{setPreviousIdea(idea);setIdea(sampleSceneBrief);setRefineError("");}}>Try an example</button>}{previousIdea!==null&&!refining&&<button type="button" onClick={()=>{setIdea(previousIdea);setPreviousIdea(null);}}>Undo</button>}<span role="status" aria-live="polite">{refining?"Writing an editable scene brief. Review it before starting.":refineError}</span></div><span className="sample-hero-bridge">Or choose a starting point below ↓</span></div>
+      <div className="sample-hero-main"><span className="sample-eyebrow">Motion Project · A video maker for your brand</span><h1>What should your video say?</h1><p>Describe your product, audience and desired feel. Add your own scenes, or let us help shape them.</p><div className="landing-format" aria-label="Creation format"><button type="button" aria-pressed={output==="video"} onClick={()=>setOutput("video")}>Motion video</button><button type="button" aria-pressed={output==="carousel"} onClick={()=>setOutput("carousel")}>Text carousel</button>{output==="carousel"&&<><label>Cards <select aria-label="Carousel card count" value={carouselCount} onChange={e=>setCarouselCount(Number(e.target.value) as 3|5)}><option value={3}>3 cards</option><option value={5}>5 cards</option></select></label><label>Mode <select aria-label="Carousel mode" value={carouselMode} onChange={e=>setCarouselMode(e.target.value as "text"|"story")}><option value="story">Storytelling</option><option value="text">Text-led</option></select></label></>}</div><form className="sample-idea" onSubmit={(event)=>{event.preventDefault();onStart(idea.trim(),output==="carousel"?{cards:carouselCount,mode:carouselMode}:undefined);}}><label className="sr-only" htmlFor="landing-idea">Describe your video idea</label><textarea id="landing-idea" value={idea} onChange={(event)=>setIdea(event.target.value)} placeholder="What do you sell, who is it for, and how should it feel? Add duration, format and any scene ideas…" rows={4} disabled={refining} aria-describedby="landing-prompt-help"/><div className="sample-idea-foot"><span id="landing-prompt-help">A product description is enough. {output==="carousel"?"Card ideas":"Scenes"} give you more control.</span><button disabled={refining} type="submit" aria-label={output==="carousel"?"Start creating a carousel":"Start creating a video"} title="Start creating">↗</button></div></form><div className="prompt-tools"><button type="button" disabled={!idea.trim()||refining} onClick={()=>void refineScenes()}>{refining?"Shaping your brief…":output==="carousel"?"Refine into cards":"Refine into scenes"}</button>{refining?<button type="button" onClick={()=>refineController.current?.abort()}>Cancel</button>:<button type="button" onClick={()=>{setPreviousIdea(idea);setIdea(output==="carousel"?`Create a ${carouselCount}-card ${carouselMode==="story"?"storytelling":"text-led"} carousel for Ember, a fictional coffee brand for slower mornings. Use cream, espresso and copper. Connect the words around making room for a moment. Use meaningful cup, clock and path icons in storytelling mode. End with Ember and “Find your moment.” No prices, performance claims or website.`:sampleSceneBrief);setRefineError("");}}>Try an example</button>}{previousIdea!==null&&!refining&&<button type="button" onClick={()=>{setIdea(previousIdea);setPreviousIdea(null);}}>Undo</button>}<span role="status" aria-live="polite">{refining?"Writing an editable scene brief. Review it before starting.":refineError}</span></div><span className="sample-hero-bridge">Or choose a starting point below ↓</span></div>
     </header>
     <main>
       <section id="templates" className="sample-browse" aria-label="Video templates"><div className="sample-browse-head"><div><span className="sample-eyebrow">Explore the library</span><h2>Start with a video</h2></div><p>Pick a look. Make it yours.</p></div><div className="sample-grid">{VIDEO_SAMPLES.map((sample)=><SampleCard key={sample.id} sample={sample} onSelect={onSelect}/>)}</div></section>
@@ -472,19 +474,22 @@ export const App: FC = () => {
 
   const match = /^\/c\/([^/]+)\/?$/.exec(path);
   const entry = match ? findComposition(decodeURIComponent(match[1])) : undefined;
+  const inCarousel = /^\/carousel\/?$/.test(path);
   const inStudio = /^\/studio\/?$/.test(path);
   const inProjects = /^\/projects\/?$/.test(path);
   const inShowcase = /^\/showcase\/?$/.test(path) || Boolean(entry);
 
   useEffect(() => {
-    document.title = inProjects ? "My projects · Motion Project" : inStudio
+    document.title = inCarousel ? "Text Carousel · Motion Project" : inProjects ? "My projects · Motion Project" : inStudio
       ? "Make one · Motion Project"
       : entry
         ? `${entry.title} · Motion Project`
         : inShowcase ? "Films · Motion Project" : "Make a video · Motion Project";
-  }, [entry, inStudio, inShowcase, inProjects]);
+  }, [entry, inStudio, inShowcase, inProjects,inCarousel]);
 
-  if(inProjects)return <Suspense fallback={<div className="studio-loading">Loading your projects…</div>}><Projects onHome={()=>navigate("/")} onStart={()=>navigate("/studio")} onOpen={(id)=>navigate(`/studio?draft=${encodeURIComponent(id)}`)}/></Suspense>;
+  if(inCarousel)return <Suspense fallback={<div className="studio-loading">Opening your storyboard…</div>}><CarouselStudio onBack={()=>navigate("/")} onProjects={()=>navigate("/projects")}/></Suspense>;
+
+  if(inProjects)return <Suspense fallback={<div className="studio-loading">Loading your projects…</div>}><Projects onCarousel={(id)=>navigate(`/carousel${id?`?draft=${encodeURIComponent(id)}`:""}`)} onHome={()=>navigate("/")} onStart={()=>navigate("/studio")} onOpen={(id)=>navigate(`/studio?draft=${encodeURIComponent(id)}`)}/></Suspense>;
 
   // The studio owns the whole viewport and carries its own chrome, so it sits
   // outside the gallery's page wrapper and footer.
@@ -500,7 +505,7 @@ export const App: FC = () => {
     );
   }
 
-  if (!inShowcase) return <SampleLibrary onSelect={(id)=>navigate(`/studio?sample=${encodeURIComponent(id)}`)} onStart={(idea)=>{if(idea)try{window.sessionStorage.setItem("motion-landing-idea",idea);}catch{navigate(`/studio?idea=${encodeURIComponent(idea)}`);return;}navigate("/studio");}} onShowcase={()=>navigate("/showcase")} onOpenFilm={(id)=>navigate(`/c/${id}`)} onProjects={()=>navigate("/projects")}/>;
+  if (!inShowcase) return <SampleLibrary onSelect={(id)=>navigate(`/studio?sample=${encodeURIComponent(id)}`)} onStart={(idea,carousel)=>{if(carousel){if(idea)try{sessionStorage.setItem("motion-carousel-idea",idea);}catch{/* URL fallback below */}navigate(`/carousel?cards=${carousel.cards}&mode=${carousel.mode}${idea?`&idea=${encodeURIComponent(idea)}`:""}`);return;}if(idea)try{window.sessionStorage.setItem("motion-landing-idea",idea);}catch{navigate(`/studio?idea=${encodeURIComponent(idea)}`);return;}navigate("/studio");}} onShowcase={()=>navigate("/showcase")} onOpenFilm={(id)=>navigate(`/c/${id}`)} onProjects={()=>navigate("/projects")}/>;
 
   return (
     <div className="page">

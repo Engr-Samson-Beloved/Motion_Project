@@ -188,3 +188,12 @@ export const saveGenerationCheckpoint=async(id:string,output:string)=>{
  const db=await openDatabase();if(!db)return false;
  return new Promise<boolean>(resolve=>{try{const tx=db.transaction(WORKING_STORE,"readwrite");tx.oncomplete=()=>resolve(true);tx.onerror=()=>resolve(false);tx.onabort=()=>resolve(false);const store=tx.objectStore(WORKING_STORE);store.put({id:`generation:${id}`,output,updatedAt:Date.now()});const scan=store.openCursor();scan.onsuccess=()=>{const c=scan.result;if(!c)return;if(String(c.key).startsWith("generation:")&&c.value.updatedAt<Date.now()-7*86400000)c.delete();c.continue();};}catch{resolve(false);}});
 };
+
+export const listCarouselDrafts=async():Promise<import('./carousel').CarouselDraft[]>=>{
+ const all=await withStore<Record<string,unknown>[]>('readonly',store=>store.getAll(),[],WORKING_STORE);
+ return all.filter(row=>String(row.id).startsWith('carousel:')&&row.plan).sort((a,b)=>Number(b.updatedAt)-Number(a.updatedAt)) as unknown as import('./carousel').CarouselDraft[];
+};
+export const saveCarouselDraft=async(draft:import('./carousel').CarouselDraft):Promise<boolean>=>{
+ const db=await openDatabase();if(!db)return false;
+ return new Promise(resolve=>{try{const tx=db.transaction(WORKING_STORE,'readwrite');tx.oncomplete=()=>resolve(true);tx.onerror=()=>resolve(false);tx.onabort=()=>resolve(false);tx.objectStore(WORKING_STORE).put(draft);}catch{resolve(false);}});
+};

@@ -80,7 +80,8 @@
     "motion:compare": ".venv-motion/bin/python scripts/motion/compare.py",
     "motion:memory": "node scripts/motion/memory.mjs index",
     "motion:validate": "node scripts/motion/validate.mjs",
-    "check:directed": "node scripts/check-directed.cjs && node scripts/check-plan.cjs"
+    "check:directed": "node scripts/check-directed.cjs && node scripts/check-plan.cjs",
+    "check:carousel": "node scripts/check-carousel.cjs"
   },
   "sideEffects": [
     "*.css"
