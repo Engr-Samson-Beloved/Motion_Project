@@ -1,3 +1,6 @@
+import { PictureCard, pictureLayout } from "./PictureCard";
+import type { CarouselMedia } from "../lib/carousel-design";
+import { imageSizes } from "../lib/carousel-design";
 import type { FC } from "react";
 import type { BrandProfile } from "../lib/brand";
 import type { CarouselPlan, CarouselIcon } from "../lib/carousel";
@@ -21,6 +24,12 @@ export function wrapCardText(
   size: number,
   serif = false,
 ): string[] {
+  if (text.includes("\n"))
+    return text
+      .split("\n")
+      .flatMap((line) =>
+        line.trim() ? wrapCardText(line, maxWidth, size, serif) : [""],
+      );
   const width = (s: string) =>
     Array.from(s).reduce(
       (n, c) =>
@@ -62,8 +71,18 @@ export function wrapCardText(
   return lines;
 }
 export function cardLayout(plan: CarouselPlan, index: number) {
+  if (plan.mode === "picture" || plan.mode === "information") {
+    const l = pictureLayout(plan, index);
+    return {
+      height: l.height,
+      size: l.size,
+      lines: l.lines,
+      descriptions: l.body,
+      overflow: l.overflow,
+    };
+  }
   const c = plan.cards[index],
-    height = plan.format === "square" ? 1080 : 1350,
+    height = imageSizes[plan.format][1],
     serif = plan.style === "editorial";
   let size = plan.style === "bold" ? 116 : 106;
   let lines = wrapCardText(c.headline, 850, size, serif);
@@ -109,7 +128,12 @@ export const CarouselCard: FC<{
   plan: CarouselPlan;
   brand: BrandProfile;
   index: number;
-}> = ({ plan, brand, index }) => {
+  media?: CarouselMedia[];
+}> = ({ plan, brand, index, media }) => {
+  if (plan.mode === "picture" || plan.mode === "information")
+    return (
+      <PictureCard plan={plan} brand={brand} index={index} media={media} />
+    );
   const c = plan.cards[index],
     l = cardLayout(plan, index),
     bold = plan.style === "bold",
@@ -122,6 +146,7 @@ export const CarouselCard: FC<{
     headlineY = headlineTop + l.size;
   return (
     <svg
+      data-carousel-card="true"
       xmlns="http://www.w3.org/2000/svg"
       viewBox={`0 0 1080 ${l.height}`}
       role="img"
@@ -198,7 +223,8 @@ export const CarouselCard: FC<{
       <text
         fill={ink}
         fontFamily={
-          plan.style === "editorial" ? "Georgia, serif" : "Arial, sans-serif"
+          plan.fontFamily ||
+          (plan.style === "editorial" ? "Georgia, serif" : "Arial, sans-serif")
         }
         fontSize={l.size}
         fontWeight={bold ? 800 : plan.style === "minimal" ? 500 : 400}
@@ -236,9 +262,7 @@ export const CarouselCard: FC<{
         fontFamily="Arial, sans-serif"
         fontSize="20"
       >
-        {index === plan.cards.length - 1
-          ? "The next chapter is yours"
-          : "Keep reading →"}
+        {index === 0 && plan.cards.length > 1 ? "Swipe" : ""}
       </text>
     </svg>
   );

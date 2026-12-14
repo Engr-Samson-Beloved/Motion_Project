@@ -1,6 +1,12 @@
 import type { BrandProfile } from "./brand";
-export type CarouselMode = "text" | "story";
-export type CarouselStyle = "editorial" | "bold" | "minimal";
+export type CarouselMode = "text" | "story" | "picture" | "information";
+export type CarouselStyle =
+  | "editorial"
+  | "bold"
+  | "minimal"
+  | "studio"
+  | "collage"
+  | "blueprint";
 export type CarouselIcon =
   | "spark"
   | "cup"
@@ -19,6 +25,18 @@ export type CarouselCard = {
   eyebrow: string;
   icon: CarouselIcon;
   role: string;
+  layout?:
+    | "hero"
+    | "split"
+    | "poster"
+    | "caption"
+    | "quote"
+    | "list"
+    | "diagram";
+  visualDescription?: string;
+  imagePrompt?: string;
+  assetId?: string;
+  crop?: "cover" | "contain";
 };
 export type CarouselPlan = {
   version: 1;
@@ -27,8 +45,17 @@ export type CarouselPlan = {
   brandName: string;
   mode: CarouselMode;
   style: CarouselStyle;
-  format: "portrait" | "square";
+  format: "portrait" | "square" | "tall" | "story" | "wide";
+  subject?:
+    | "coffee"
+    | "bread"
+    | "bottle"
+    | "device"
+    | "leaf"
+    | "parcel"
+    | "abstract";
   motif: string;
+  fontFamily?: string;
   cards: CarouselCard[];
 };
 export type CarouselDraft = {
@@ -37,6 +64,9 @@ export type CarouselDraft = {
   brand: BrandProfile;
   brief: string;
   updatedAt: number;
+  media?: import("./carousel-design").CarouselMedia[];
+  inspirationSummary?: string;
+  approvedSignature?: string;
 };
 export const carouselIcons: CarouselIcon[] = [
   "spark",
@@ -54,7 +84,7 @@ const text = (v: unknown, fallback = "") =>
   typeof v === "string" ? v.trim() : fallback;
 export function parseCarousel(
   raw: string,
-  count: 3 | 5,
+  count: 1 | 3 | 5,
   mode: CarouselMode,
   style: CarouselStyle,
   format: CarouselPlan["format"],
@@ -78,6 +108,20 @@ export function parseCarousel(
       description: text(c.description),
       eyebrow: text(c.eyebrow),
       role: text(c.role),
+      layout: [
+        "hero",
+        "split",
+        "poster",
+        "caption",
+        "quote",
+        "list",
+        "diagram",
+      ].includes(String(c.layout))
+        ? (c.layout as "hero")
+        : undefined,
+      visualDescription: text(c.visualDescription),
+      imagePrompt: text(c.imagePrompt),
+      assetId: text(c.assetId) || undefined,
       icon: carouselIcons.includes(c.icon as CarouselIcon)
         ? (c.icon as CarouselIcon)
         : "none",
@@ -92,13 +136,24 @@ export function parseCarousel(
     style,
     format,
     motif: text(value.motif),
+    subject: [
+      "coffee",
+      "bread",
+      "bottle",
+      "device",
+      "leaf",
+      "parcel",
+      "abstract",
+    ].includes(value.subject)
+      ? value.subject
+      : undefined,
     cards,
   };
 }
 export const carouselSystem = `You are a senior editorial designer and copywriter. Return only JSON: {"title":"short project title","brandName":"supplied name or empty","motif":"one visual motif that progresses through the cards","cards":[{"headline":"short expressive headline","description":"one short supporting sentence","eyebrow":"optional short label","icon":"spark|cup|target|check|path|leaf|clock|message|arrow|none","role":"hook|context|turn|resolution|invitation"}]}. Follow the exact requested card count. Text-led mode uses expressive short statements and minimal description. Storytelling mode connects the wording across cards: each introduces something that the next develops or resolves. Use problem/solution, narrative, explanation or steps as appropriate, never the same formula for every business. Icons must add meaning, not decoration. Make headline lengths and rhythm vary: aim for 3–9 words, maximum 80 characters; description maximum 140 characters, eyebrow maximum 25. A 3-card story needs a hook, development and ending; a 5-card story has more room for context and a turn. Preserve exact supplied copy and real facts. Never invent features, performance claims, statistics, prices, ingredients, discounts, URLs, contact details or assets. Creative invitation copy is allowed without invented facts. If the business is vague, make a conservative concept with no factual claims. No clarification is mandatory. Brand name must come from the brief or supplied brand profile. End with the supplied call to action, otherwise a general invitation. No markdown.`;
 export const carouselPrompt = (
   brief: string,
-  count: 3 | 5,
+  count: 1 | 3 | 5,
   mode: CarouselMode,
   style: CarouselStyle,
   brand: BrandProfile,
@@ -106,7 +161,14 @@ export const carouselPrompt = (
   JSON.stringify({
     brief,
     cards: count,
-    mode: mode === "story" ? "Storytelling" : "Text-led",
+    mode:
+      mode === "story"
+        ? "Storytelling"
+        : mode === "picture"
+          ? "Picture-led"
+          : mode === "information"
+            ? "Information-led"
+            : "Text-led",
     style,
     brand: {
       name:
@@ -119,7 +181,7 @@ export const carouselPrompt = (
       "Use only the supplied brief and brand facts. The design style is creative direction, not evidence for business claims.",
   });
 export function exampleCarousel(
-  count: 3 | 5,
+  count: 1 | 3 | 5,
   mode: CarouselMode,
   style: CarouselStyle,
   format: CarouselPlan["format"],
@@ -135,7 +197,12 @@ export function exampleCarousel(
     ["Stay a little longer.", "There is room to enjoy the pause.", "spark"],
     ["Find your moment.", "Ember · A fictional coffee brand.", "cup"],
   ];
-  const selected = count === 3 ? [story[0], story[2], story[4]] : story;
+  const selected =
+    count === 1
+      ? [story[0]]
+      : count === 3
+        ? [story[0], story[2], story[4]]
+        : story;
   return {
     version: 1,
     type: "carousel",
@@ -162,33 +229,43 @@ export function exampleCarousel(
 }
 
 /** Keep the opening, core idea and ending when changing storyboard length. */
-export function resizeCarousel(plan: CarouselPlan, count: 3 | 5): CarouselPlan {
+export function resizeCarousel(
+  plan: CarouselPlan,
+  count: 1 | 3 | 5,
+): CarouselPlan {
   if (plan.cards.length === count) return plan;
-  if (count === 3)
+  if (count === 1) return { ...plan, cards: [plan.cards[0]] };
+  if (count === 3 && plan.cards.length === 5)
+    return { ...plan, cards: [plan.cards[0], plan.cards[2], plan.cards[4]] };
+  if (count === 5 && plan.cards.length === 3) {
+    const blank = (id: string): CarouselCard => ({
+      id,
+      headline: "",
+      description: "",
+      eyebrow: "",
+      icon: "none",
+      role: "development",
+    });
     return {
       ...plan,
       cards: [
         plan.cards[0],
-        plan.cards[Math.floor(plan.cards.length / 2)],
-        plan.cards[plan.cards.length - 1],
+        blank("added-context"),
+        plan.cards[1],
+        blank("added-turn"),
+        plan.cards[2],
       ],
     };
-  const blank = (id: string, role: string): CarouselCard => ({
-    id,
-    headline: "",
-    description: "",
-    eyebrow: "",
-    icon: "none",
-    role,
-  });
-  return {
-    ...plan,
-    cards: [
-      plan.cards[0],
-      blank("added-context", "context"),
-      plan.cards[1],
-      blank("added-turn", "turn"),
-      plan.cards[2],
-    ],
-  };
+  }
+  const next = [...plan.cards];
+  while (next.length < count)
+    next.splice(Math.max(1, next.length - 1), 0, {
+      id: `added-${next.length}`,
+      headline: "",
+      description: "",
+      eyebrow: "",
+      icon: "none",
+      role: "development",
+    });
+  return { ...plan, cards: next.slice(0, count) };
 }

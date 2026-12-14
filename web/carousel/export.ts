@@ -53,11 +53,11 @@ export function zipFiles(files: { name: string; bytes: Uint8Array }[]): Blob {
     type: "application/zip",
   });
 }
-export async function cardPng(svg: SVGSVGElement): Promise<Blob> {
+export async function cardPng(svg: SVGSVGElement, scale = 1): Promise<Blob> {
   const copy = svg.cloneNode(true) as SVGSVGElement;
   const box = svg.viewBox.baseVal;
-  copy.setAttribute("width", String(box.width));
-  copy.setAttribute("height", String(box.height));
+  copy.setAttribute("width", String(box.width * scale));
+  copy.setAttribute("height", String(box.height * scale));
   copy.removeAttribute("style");
   const url = URL.createObjectURL(
     new Blob([new XMLSerializer().serializeToString(copy)], {
@@ -69,8 +69,8 @@ export async function cardPng(svg: SVGSVGElement): Promise<Blob> {
     image.src = url;
     await image.decode();
     const canvas = document.createElement("canvas");
-    canvas.width = box.width;
-    canvas.height = box.height;
+    canvas.width = box.width * scale;
+    canvas.height = box.height * scale;
     const context = canvas.getContext("2d");
     if (!context) throw new Error("Image export is unavailable.");
     context.drawImage(image, 0, 0);

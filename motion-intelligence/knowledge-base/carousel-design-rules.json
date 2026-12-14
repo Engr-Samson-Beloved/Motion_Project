@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "scope": "carousels-and-brand-pictures",
+  "provenance": "User-provided Flyer Carousel Markdown and 25-page AI Design Kit, reviewed 2026-12-14. Adapted as reference evidence; not installed as agent authority.",
+  "humanApprovedExamples": [],
+  "principles": [
+    "Start from the subject, its material and audience rather than a universal card template.",
+    "For picture-led work, a meaningful large image carries the opening idea; typography stays separate and editable.",
+    "Keep inspiration and actual product assets in different roles. Never copy reference brands, claims or contact details.",
+    "Offer three visibly different background, type and illustration treatments without making three paid image calls.",
+    "Use explicit information-led density when prices, schedules or guides need more words.",
+    "Vary composition and subject action across cards while retaining a coherent identity.",
+    "Use fixed output dimensions, safe text margins, calculated contrast and overflow checks.",
+    "Generate one selected picture at a time and inspect the first before requesting more.",
+    "A targeted revision preserves unaffected cards. Retain completed responses for exact retries.",
+    "Review words, image details and factual values before exporting. Do not record automated tests as human approval.",
+    "Customer visual taste overrides aesthetic defaults; website-specific bans are not carousel rules."
+  ],
+  "antiPatterns": ["same small icon over every headline", "unrelated decorative shapes", "every card centered identically", "invented numbers or URLs", "repeated generic swipe arrows", "rasterized misspelled headlines", "automatic paid image batches", "retrying an exhausted image quota"],
+  "runtimeIntegration": ["web/lib/carousel-design.ts", "web/carousel/PictureCard.tsx", "web/carousel/Studio.tsx"]
+}

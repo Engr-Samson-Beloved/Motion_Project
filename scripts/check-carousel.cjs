@@ -66,3 +66,83 @@ const expanded = resizeCarousel(three, 5);
 assert.equal(expanded.cards[0].headline, three.cards[0].headline);
 assert.equal(expanded.cards[4].headline, three.cards[2].headline);
 assert.equal(cardLayout(expanded, 1).overflow, true);
+
+const {
+  enrichPlan,
+  storyboardSignature,
+  factualWarnings,
+  imageSizes,
+} = require("../web/lib/carousel-design.ts");
+const { NEUTRAL } = require("../web/lib/brand.ts");
+const { inkOn, contrastRatio } = require("../web/carousel/PictureCard.tsx");
+let designs = 0;
+for (const count of [1, 3, 5])
+  for (const mode of ["picture", "information"])
+    for (const style of ["studio", "collage", "blueprint"])
+      for (const format of Object.keys(imageSizes)) {
+        const p = enrichPlan(
+          exampleCarousel(count, mode, style, format),
+          "coffee",
+          mode,
+          [],
+        );
+        assert.equal(p.cards.length, count);
+        for (let i = 0; i < count; i++)
+          assert.equal(
+            cardLayout(p, i).overflow,
+            false,
+            JSON.stringify({ count, mode, style, format, i }),
+          );
+        designs++;
+      }
+const p = enrichPlan(
+  exampleCarousel(3, "picture", "studio", "portrait"),
+  "A bakery",
+  "picture",
+  [
+    {
+      id: "ref",
+      name: "Reference",
+      dataUrl: "data:image/png;base64,AA==",
+      kind: "inspiration",
+      note: "Colours only",
+      type: "image/png",
+    },
+  ],
+);
+assert.equal(p.subject, "bread");
+assert.ok(
+  p.cards.every((c) => !c.assetId),
+  "Inspiration must never become final product imagery.",
+);
+const signature = storyboardSignature(p, NEUTRAL, []);
+assert.notEqual(
+  signature,
+  storyboardSignature(
+    {
+      ...p,
+      cards: p.cards.map((c, i) => (i ? c : { ...c, headline: "Changed" })),
+    },
+    NEUTRAL,
+    [],
+  ),
+);
+assert.equal(signature, storyboardSignature(p, NEUTRAL, []));
+assert.ok(
+  factualWarnings(
+    { ...p, cards: [{ ...p.cards[0], headline: "Save 90% today" }] },
+    "No discount supplied",
+  ).length,
+);
+for (const background of [
+  "#b68449",
+  "#ffcc00",
+  "#dfe9ef",
+  "#111111",
+  "#f4ecdc",
+  "#808080",
+])
+  assert.ok(contrastRatio(inkOn(background), background) >= 4.5, background);
+console.log(
+  `Brand design: ${designs} count/mode/look/format combinations, inspiration isolation, review invalidation, factual flags and contrast checks passed.`,
+);

@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv, type Connect, type Plugin } from "vite";
 import { handleAi } from "./api/ai.ts";
+import {handleBrandImage} from "./api/brand-image.ts";
 import { handlePhoto } from "./api/photo.ts";
 
 /**
@@ -35,14 +36,16 @@ const allowSandboxToFetchItsOwnCode = (): Plugin => {
   };
 };
 
-const hostedAiDevProxy = (key: string | undefined, geminiKey: string | undefined, freeModelKey: string | undefined, includedProvider: string | undefined): Plugin => ({
+const hostedAiDevProxy = (key: string | undefined, geminiKey: string | undefined, freeModelKey: string | undefined, includedProvider: string | undefined,imageModel?:string): Plugin => ({
   name: "hosted-ai-dev-proxy",
   configureServer(server) {
     server.middlewares.use("/api/ai", (req, res) => { void handleAi(req, res, key, geminiKey, freeModelKey, includedProvider); });
+    server.middlewares.use("/api/brand-image", (req,res)=>{void handleBrandImage(req,res,geminiKey,imageModel);});
     server.middlewares.use("/api/photo", (req, res) => { void handlePhoto(req, res, geminiKey); });
   },
   configurePreviewServer(server) {
     server.middlewares.use("/api/ai", (req, res) => { void handleAi(req, res, key, geminiKey, freeModelKey, includedProvider); });
+    server.middlewares.use("/api/brand-image", (req,res)=>{void handleBrandImage(req,res,geminiKey,imageModel);});
     server.middlewares.use("/api/photo", (req, res) => { void handlePhoto(req, res, geminiKey); });
   },
 });
@@ -75,7 +78,7 @@ export default defineConfig(({mode}) => {
   return {
   root: "web",
   publicDir: "../public",
-  plugins: [hostedAiDevProxy(env.OPENROUTER_API_KEY, env.GEMINI_API_KEY, env.FREEMODEL_ACTIVE_API_KEY || env.FREEMODEL_API_KEY, env.INCLUDED_AI_PROVIDER), allowSandboxToFetchItsOwnCode()],
+  plugins: [hostedAiDevProxy(env.OPENROUTER_API_KEY, env.GEMINI_API_KEY, env.FREEMODEL_ACTIVE_API_KEY || env.FREEMODEL_API_KEY, env.INCLUDED_AI_PROVIDER,env.GEMINI_IMAGE_MODEL), allowSandboxToFetchItsOwnCode()],
   build: {
     outDir: "../dist",
     emptyOutDir: true,
