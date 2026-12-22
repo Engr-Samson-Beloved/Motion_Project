@@ -90,6 +90,12 @@ The product-led story art carries a three-beat phone screen sequence: invoice ro
 2. Re-run the software and skincare prompts when another model call is worthwhile, then confirm the expanded live warnings against any unsupported copy.
 3. Collect customer approval or rejection before making a scroll-stop claim.
 
+## Live software interface generalization
+
+After the tablet sequence was added, one short prompt was run in the local app: “A freelancer invoice app. Show a clear three-card flow from open invoice to next step.” The model selected Information-led mode and returned “Open your invoice”, “Review the details”, and “Send to client”. Its product-led tablet art showed invoice rows, a due-date timeline, and a completion state. The live screenshot is `outputs/design-study/llm-software-picture-after-tablet.png`; the browser reported no page errors.
+
+The generated copy invented a dashboard, email delivery, and a send button. The visible fact panel caught the unsupported dashboard reference, but did not initially catch the email and send-button claims. The local guard now detects those exact feature phrases too, with regression coverage. The final expanded rules still need a fresh live response to confirm their customer-facing warnings. This run is evidence for Information-led software, not picture-led software, so that explicit live check remains open.
+
 ## Skincare picture-led generalization check
 
 On 22 December 2026, the local app was run with: “A new skincare serum helps people build an evening ritual. Show a calm, tactile bottle across three connected slides.” It produced “A moment of calm”, “Texture and touch” and “Restorative stillness”, plus Product-led **Tactile Product Focus**, Symbol-led **Evening Stillness Metaphor** and Setting-led **Atmospheric Interior Ritual** directions. The browser reported no page errors. The live screenshot is `outputs/design-study/llm-skincare-picture-final.png`.

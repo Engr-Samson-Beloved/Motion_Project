@@ -427,7 +427,7 @@ const ungroundedSoftwareStory = {
       ...p.cards[0],
       headline: "Know exactly what is due",
       description:
-        "Designed to show sent, pending, and completed invoices together in one calm space. Clear visual timelines keep cash flow predictable without the stress. Start with a free trial today.",
+        "Designed to show sent, pending, and completed invoices together in one calm space. Clear visual timelines keep cash flow predictable without the stress. Tap the send button to dispatch the invoice via email directly from the app. Start with a free trial today.",
     },
   ],
 };
@@ -435,7 +435,7 @@ const softwareWarnings = factualWarnings(
   ungroundedSoftwareStory,
   "A quiet budgeting app helps new freelancers stay on top of their invoices.",
 );
-for (const claim of ["exactly", "timelines", "cash flow", "predictable", "without the stress", "free trial", "designed to", "pending", "completed", "one calm space"])
+for (const claim of ["exactly", "timelines", "cash flow", "predictable", "without the stress", "free trial", "designed to", "pending", "completed", "one calm space", "send button", "via email", "directly from the app"])
   assert.ok(
     softwareWarnings.some((warning) => warning.toLowerCase().includes(claim)),
     `Expected an unsupported ${claim} claim to be flagged`,
@@ -454,7 +454,7 @@ assert.equal(
 assert.equal(
   factualWarnings(
     ungroundedSoftwareStory,
-    "A quiet budgeting app is designed to show sent, pending, and completed invoices together in one calm space, offers a free trial with visual timelines and predictable cash flow, without the stress. Know exactly what is due.",
+    "A quiet budgeting app is designed to show sent, pending, and completed invoices together in one calm space, offers a free trial with visual timelines and predictable cash flow, without the stress. It has a send button, sends invoice via email directly from the app. Know exactly what is due.",
   ).length,
   0,
 );
