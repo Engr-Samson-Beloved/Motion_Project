@@ -6,6 +6,7 @@ import {
   styleBlock,
   factualWarnings,
   inferCarouselMode,
+  inferBrandPalette,
   type CarouselMedia,
 } from "../lib/carousel-design";
 import { useEffect, useRef, useState } from "react";
@@ -525,7 +526,7 @@ export function CarouselStudio({
         ),
       });
       setNotice(
-        "Only this picture changed. Check its details before approving the storyboard.",
+        "Only this picture changed. Check it alongside the other slides.",
       );
     } catch (e) {
       if (!controller.signal.aborted)
@@ -550,16 +551,17 @@ export function CarouselStudio({
     try {
       const { generateComposition } = await import("../lib/providers");
       const effectiveMode = revision ? mode : inferCarouselMode(brief);
+      const effectiveBrand = revision ? brand : inferBrandPalette(brief, brand);
       const imageReferences = await Promise.all(
         media
           .filter((m) => m.kind !== "logo")
           .slice(0, 5)
           .map((m) => prepareImageReference({ ...m, size: 0 })),
       );
-      const context = `\nShared visual style: ${styleBlock(style, brand)}\nInspiration analysis: ${inspirationSummary || "none supplied"}\nAssets: ${JSON.stringify(media.map(({ id, name, kind, note }) => ({ id, name, kind, note })))}. Use different layouts for different cards. Format: ${format}.`;
+      const context = `\nShared visual style: ${styleBlock(style, effectiveBrand)}\nInspiration analysis: ${inspirationSummary || "none supplied"}\nAssets: ${JSON.stringify(media.map(({ id, name, kind, note }) => ({ id, name, kind, note })))}. Use different layouts for different cards. Format: ${format}.`;
       const prompt = revision
-        ? `${carouselPrompt(brief, count, effectiveMode, style, brand)}\nRevise only card ${selected + 1} as requested: ${edit}. Return the full JSON, preserving every other card verbatim. Current storyboard: ${JSON.stringify(plan)}`
-        : carouselPrompt(brief, count, effectiveMode, style, brand);
+        ? `${carouselPrompt(brief, count, effectiveMode, style, effectiveBrand)}\nRevise only card ${selected + 1} as requested: ${edit}. Return the full JSON, preserving every other card verbatim. Current storyboard: ${JSON.stringify(plan)}`
+        : carouselPrompt(brief, count, effectiveMode, style, effectiveBrand);
       const identity = JSON.stringify({
         version: 2,
         system: enrichedCarouselSystem,
@@ -619,6 +621,12 @@ export function CarouselStudio({
       }
       if (!revision) {
         next = enrichPlan(next, brief, effectiveMode, media);
+        const candidateName = next.brandName.trim();
+        next.brandName = effectiveBrand.name.trim() ||
+          (candidateName && brief.toLocaleLowerCase().includes(candidateName.toLocaleLowerCase())
+            ? candidateName
+            : "");
+        setBrand(effectiveBrand);
         setMode(effectiveMode);
       }
       change(next);
@@ -754,7 +762,7 @@ export function CarouselStudio({
               {busy
                 ? "Creating your storyboard…"
                 : plan
-                  ? "Create another direction"
+                  ? "Regenerate storyboard"
                   : "Create my carousel"}
             </button>
             {(busy || imageBusy) && (
@@ -1088,7 +1096,7 @@ export function CarouselStudio({
             </div>
           </section>
           )}
-          <div className="carousel-actions">
+          {!plan && <div className="carousel-actions">
             <button
               type="button"
               disabled={busy || imageBusy}
@@ -1111,7 +1119,7 @@ export function CarouselStudio({
             >
               Load bakery example · no AI call
             </button>
-          </div>
+          </div>}
         </section>
         {plan && (
         <section
@@ -1123,18 +1131,11 @@ export function CarouselStudio({
               <h2>{display.title}</h2>
               <p>
                 {display.cards.length} cards ·{" "}
-                {display.mode === "story"
-                  ? "Storytelling"
-                  : display.mode === "picture"
-                    ? "Picture-led"
-                    : display.mode === "information"
-                      ? "Information-led"
-                      : "Text-led"}
-                {display.mode === "story"
-                  ? " · A connected story"
+                {display.mode === "story" || display.mode === "picture"
+                  ? "Connected story"
                   : display.mode === "information"
-                    ? " · Information-led"
-                    : " · Ready to refine"}
+                    ? "Information-led"
+                    : "Text-led"}
               </p>
             </div>
             <div className="carousel-actions">

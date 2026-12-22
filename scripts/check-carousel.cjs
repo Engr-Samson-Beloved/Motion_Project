@@ -72,6 +72,9 @@ const {
   storyboardSignature,
   factualWarnings,
   imageSizes,
+  inferCarouselMode,
+  inferBrandPalette,
+  inferIllustrationScene,
 } = require("../web/lib/carousel-design.ts");
 const { NEUTRAL } = require("../web/lib/brand.ts");
 const { inkOn, contrastRatio } = require("../web/carousel/PictureCard.tsx");
@@ -111,6 +114,42 @@ const p = enrichPlan(
   ],
 );
 assert.equal(p.subject, "bread");
+assert.equal(
+  inferCarouselMode("Make a carousel. Do not invent facts, prices or links."),
+  "picture",
+);
+assert.equal(
+  inferCarouselMode("Share our price list and opening dates."),
+  "information",
+);
+assert.equal(
+  inferIllustrationScene("A teacup beside a closed journal", "tea"),
+  "cup",
+);
+assert.equal(
+  inferIllustrationScene("Tea leaves unfurl in a glass vessel", "tea"),
+  "infusion",
+);
+assert.equal(
+  inferIllustrationScene("Hands cradle an earthen tea bowl", "tea"),
+  "hands",
+);
+assert.equal(
+  inferIllustrationScene("A sheer curtain at an open window", "tea"),
+  "window",
+);
+assert.equal(
+  inferIllustrationScene("A crowded desk with stationery", "tea"),
+  "desk",
+);
+const inferredPalette = inferBrandPalette(
+  "Warm paper, deep green and copper.",
+  { ...NEUTRAL, name: "" },
+);
+assert.deepEqual(
+  [inferredPalette.ground, inferredPalette.ink, inferredPalette.accent],
+  ["#f4ecdc", "#173b32", "#b87546"],
+);
 assert.ok(
   p.cards.every((c) => !c.assetId),
   "Inspiration must never become final product imagery.",
@@ -144,5 +183,5 @@ for (const background of [
 ])
   assert.ok(contrastRatio(inkOn(background), background) >= 4.5, background);
 console.log(
-  `Brand design: ${designs} count/mode/look/format combinations, inspiration isolation, review invalidation, factual flags and contrast checks passed.`,
+  `Brand design: ${designs} count/mode/look/format combinations, prompt inference, scene mapping, inspiration isolation, review invalidation, factual flags and contrast checks passed.`,
 );

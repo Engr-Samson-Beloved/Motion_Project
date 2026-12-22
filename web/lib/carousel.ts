@@ -48,6 +48,7 @@ export type CarouselPlan = {
   format: "portrait" | "square" | "tall" | "story" | "wide";
   subject?:
     | "coffee"
+    | "tea"
     | "bread"
     | "bottle"
     | "device"
@@ -138,6 +139,7 @@ export function parseCarousel(
     motif: text(value.motif),
     subject: [
       "coffee",
+      "tea",
       "bread",
       "bottle",
       "device",
@@ -145,7 +147,7 @@ export function parseCarousel(
       "parcel",
       "abstract",
     ].includes(value.subject)
-      ? value.subject
+      ? (value.subject as CarouselPlan["subject"])
       : undefined,
     cards,
   };

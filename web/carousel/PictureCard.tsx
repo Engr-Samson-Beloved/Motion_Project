@@ -1,7 +1,11 @@
 import { useId } from "react";
 import type { BrandProfile } from "../lib/brand";
 import type { CarouselPlan } from "../lib/carousel";
-import { imageSizes, type CarouselMedia } from "../lib/carousel-design";
+import {
+  imageSizes,
+  inferIllustrationScene,
+  type CarouselMedia,
+} from "../lib/carousel-design";
 import { Illustration } from "../lib/directed/Illustration";
 import { wrapCardText } from "./Card";
 export const contrastRatio = (a: string, b: string) => {
@@ -141,12 +145,16 @@ function Bread({ colour }: { colour: string }) {
 }
 function GraphicObject({
   subject,
+  scene,
+  sceneIndex,
   accent,
   paper,
   ink,
   outline = false,
 }: {
   subject: CarouselPlan["subject"];
+  scene: string;
+  sceneIndex: number;
   accent: string;
   paper: string;
   ink: string;
@@ -154,8 +162,98 @@ function GraphicObject({
 }) {
   const fill = outline ? "none" : paper,
     stroke = ink;
+  const sceneKind = inferIllustrationScene(scene, subject);
   let shape;
-  if (subject === "coffee")
+  if (sceneKind === "desk")
+    shape = (
+      <>
+        <rect x="48" y="72" width="504" height="456" rx="28" fill={outline ? "none" : accent} opacity={outline ? 1 : ".16"} />
+        <path d="M70 145H530M70 468H530" fill="none" stroke={ink} strokeWidth="3" opacity=".25" />
+        <g transform="rotate(-13 150 290)">
+          <rect x="74" y="178" width="138" height="228" rx="5" fill={outline ? "none" : paper} stroke={ink} strokeWidth="4" />
+          <path d="M96 224H184M96 249H184M96 274H168M96 300H180M96 326H160" fill="none" stroke={ink} strokeWidth="3" opacity=".34" />
+          <path d="M83 190H203" fill="none" stroke={accent} strokeWidth="8" />
+        </g>
+        <g transform="rotate(10 463 200)">
+          <rect x="406" y="110" width="112" height="152" rx="5" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".3"} stroke={ink} strokeWidth="4" />
+          <path d="M424 151H498M424 177H494M424 203H482" fill="none" stroke={ink} strokeWidth="3" opacity=".48" />
+          <path d="M436 110V133H488V110" fill={outline ? "none" : paper} stroke={ink} strokeWidth="4" />
+        </g>
+        <g transform={`rotate(${sceneIndex % 2 ? 5 : -6} 300 300)`}>
+          <rect x="132" y="122" width="294" height="370" rx="8" fill={outline ? "none" : paper} stroke={ink} strokeWidth="6" />
+          <path d="M148 122V492" fill="none" stroke={accent} strokeWidth="8" opacity=".72" />
+          <path d="M175 176H377M175 207H349M175 238H368M175 269H320" fill="none" stroke={ink} strokeWidth="4" opacity=".32" />
+          <path d="M365 388L458 169Q468 150 482 164L495 174Q505 185 493 204L399 423L362 440Z" fill={outline ? "none" : accent} stroke={ink} strokeWidth="5" />
+          <path d="M365 388L399 423M458 169L495 186" fill="none" stroke={ink} strokeWidth="4" />
+          <ellipse cx="294" cy="348" rx="35" ry="24" fill="none" stroke={accent} strokeWidth="7" opacity=".7" />
+          <ellipse cx="294" cy="348" rx="27" ry="18" fill="none" stroke={accent} strokeWidth="3" opacity=".45" />
+        </g>
+      </>
+    );
+  else if (sceneKind === "window")
+    shape = (
+      <>
+        <rect x="58" y="44" width="484" height="440" rx="12" fill={outline ? "none" : paper} stroke={ink} strokeWidth="12" />
+        <rect x="82" y="68" width="436" height="392" fill={outline ? "none" : "#c8d8c4"} stroke={ink} strokeWidth="4" />
+        <path d="M300 68V460M82 264H518" fill="none" stroke={ink} strokeWidth="9" />
+        <circle cx="420" cy="146" r="38" fill={outline ? "none" : accent} stroke={ink} strokeWidth="3" />
+        <path d="M82 366Q158 280 228 356T370 348T518 344V460H82Z" fill={outline ? "none" : "#739176"} stroke={ink} strokeWidth="3" />
+        <path d="M112 420Q137 365 166 420M176 420Q205 348 232 420M386 422Q411 354 442 422M440 420Q468 366 494 420" fill="none" stroke={outline ? ink : "#284d3c"} strokeWidth="14" strokeLinecap="round" />
+        <path d="M84 72H157Q145 148 154 222T150 426H84ZM516 72H443Q455 148 446 222T450 426H516Z" fill={outline ? "none" : paper} fillOpacity={outline ? 0 : ".88"} stroke={ink} strokeWidth="4" />
+        <path d="M102 88Q135 158 108 235T120 405M139 85Q151 165 132 234T139 406M500 88Q466 158 492 235T480 405M461 85Q449 165 468 234T461 406" fill="none" stroke={accent} strokeWidth="5" opacity=".56" />
+        <path d="M284 264H316M300 248V280" stroke={outline ? ink : accent} strokeWidth="7" strokeLinecap="round" />
+        <path d="M42 500H558M72 486V530M528 486V530" fill="none" stroke={ink} strokeWidth="10" strokeLinecap="round" />
+        {!outline && <path d="M110 132L234 90V250L110 287ZM332 85L472 112V255L332 244Z" fill="#fff7df" opacity=".27" />}
+      </>
+    );
+  else if (sceneKind === "cup")
+    shape = (
+      <>
+        {/journal|notebook|book/i.test(scene) && (
+          <g transform="rotate(-10 154 300)">
+            <rect x="58" y="172" width="188" height="244" rx="10" fill={outline ? "none" : accent} stroke={ink} strokeWidth="6" />
+            <rect x="74" y="188" width="156" height="212" rx="6" fill={outline ? "none" : paper} stroke={ink} strokeWidth="3" />
+            <path d="M94 231H208M94 258H208M94 285H194M94 312H208M94 339H178" fill="none" stroke={ink} strokeWidth="4" opacity=".38" />
+            <path d="M78 190V397" fill="none" stroke={accent} strokeWidth="7" />
+          </g>
+        )}
+        <ellipse cx="300" cy="468" rx="226" ry="44" fill={outline ? "none" : accent} opacity={outline ? 1 : ".22"} stroke={ink} strokeWidth="5" />
+        <path d="M152 252H424L403 416Q292 477 174 416Z" fill={outline ? "none" : paper} stroke={ink} strokeWidth="8" />
+        <path d="M423 286H464Q522 286 508 351Q496 398 411 394" fill="none" stroke={ink} strokeWidth="16" />
+        <ellipse cx="288" cy="251" rx="136" ry="35" fill={outline ? "none" : accent} stroke={ink} strokeWidth="7" />
+        {!outline && <ellipse cx="288" cy="255" rx="110" ry="23" fill="#72503a" opacity=".78" />}
+        <path d={sceneIndex % 2 ? "M220 206Q183 151 226 107Q256 76 230 36M300 207Q265 154 306 114Q339 80 312 40M378 204Q346 159 382 123" : "M206 206Q166 155 204 111Q236 78 210 38M290 207Q252 154 294 112Q328 77 300 35M374 204Q338 155 373 116Q399 86 378 52"} fill="none" stroke={ink} strokeWidth="7" strokeLinecap="round" opacity=".72" />
+        <path d="M198 334Q286 366 382 330" fill="none" stroke={outline ? ink : accent} strokeWidth="5" opacity=".7" />
+      </>
+    );
+  else if (sceneKind === "infusion")
+    shape = (
+      <>
+        <ellipse cx="298" cy="500" rx="180" ry="28" fill={outline ? "none" : accent} opacity={outline ? 1 : ".2"} />
+        <path d="M402 220H445Q515 220 505 312Q499 371 407 360" fill="none" stroke={ink} strokeWidth="20" />
+        <path d="M205 152H395L418 400Q300 500 182 400Z" fill={outline ? "none" : paper} fillOpacity={outline ? 0 : ".72"} stroke={ink} strokeWidth="8" />
+        <path d="M190 286H410L398 397Q300 461 202 397Z" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".72"} stroke={ink} strokeWidth="4" />
+        <ellipse cx="300" cy="286" rx="110" ry="27" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".58"} stroke={ink} strokeWidth="5" />
+        <path d="M300 210Q270 176 301 139M354 216Q380 181 357 153M244 218Q220 183 242 160" fill="none" stroke={ink} strokeWidth="6" strokeLinecap="round" opacity=".66" />
+        <path d="M246 332Q220 305 247 292Q275 310 262 345Q295 357 286 389Q253 389 246 360ZM336 366Q322 339 348 322Q370 341 356 367Q382 379 369 402Q342 399 336 377Z" fill={outline ? "none" : "#315c48"} stroke={ink} strokeWidth="4" />
+        <path d="M218 175L236 397M382 175L399 397" fill="none" stroke={outline ? ink : "#ffffff"} strokeWidth="7" opacity=".46" />
+        {!outline && <><circle cx="283" cy="317" r="5" fill="#fff2d2" /><circle cx="318" cy="385" r="4" fill="#fff2d2" /><circle cx="351" cy="309" r="4" fill="#fff2d2" /></>}
+      </>
+    );
+  else if (sceneKind === "hands")
+    shape = (
+      <>
+        <ellipse cx="300" cy="488" rx="228" ry="36" fill={outline ? "none" : accent} opacity={outline ? 1 : ".2"} />
+        <path d="M74 468Q90 382 144 346Q174 327 196 354L244 412M526 468Q510 382 456 346Q426 327 404 354L356 412" fill={outline ? "none" : paper} stroke={ink} strokeWidth="15" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M112 408Q157 380 194 414M488 408Q443 380 406 414" fill="none" stroke={outline ? ink : accent} strokeWidth="7" strokeLinecap="round" />
+        <path d="M185 274H415Q398 456 300 473Q202 456 185 274Z" fill={outline ? "none" : paper} stroke={ink} strokeWidth="9" />
+        <ellipse cx="300" cy="276" rx="116" ry="37" fill={outline ? "none" : accent} stroke={ink} strokeWidth="7" />
+        {!outline && <ellipse cx="300" cy="278" rx="92" ry="25" fill="#72503a" opacity=".82" />}
+        <path d="M212 342Q300 372 388 342" fill="none" stroke={outline ? ink : accent} strokeWidth="6" opacity=".7" />
+        <path d="M218 399Q243 423 269 425M382 399Q357 423 331 425" fill="none" stroke={ink} strokeWidth="4" opacity=".4" />
+      </>
+    );
+  else if (subject === "coffee")
     shape = (
       <>
         <path d="M100 180H430L400 450Q275 540 140 450Z" />
@@ -255,6 +353,10 @@ export function PictureCard({
   const id = useId().replace(/:/g, ""),
     c = plan.cards[index],
     l = pictureLayout(plan, index);
+  const sceneDescription =
+    c.visualDescription?.trim() ||
+    c.imagePrompt?.trim() ||
+    `${c.headline}. ${c.description}`;
   const background =
       plan.style === "blueprint"
         ? "#dfe9ef"
@@ -263,7 +365,9 @@ export function PictureCard({
             ? brand.accent
             : brand.ground
           : brand.ground,
-    ink = inkOn(background);
+    ink = contrastRatio(brand.ink, background) >= 4.5
+      ? brand.ink
+      : inkOn(background);
   const asset = media.find(
       (m) =>
         m.id === c.assetId && m.kind !== "inspiration" && m.kind !== "logo",
@@ -388,10 +492,23 @@ export function PictureCard({
             <svg width={art.w} height={art.h} viewBox="0 0 600 600">
               <GraphicObject
                 subject={plan.subject}
+                scene={sceneDescription}
+                sceneIndex={index}
                 accent={brand.accent}
                 paper={background}
                 ink={ink}
                 outline={plan.style === "blueprint"}
+              />
+            </svg>
+          ) : /window|curtain|outside|garden|open air|desk|notebook|paper|pen|ink|worktable|cup|tea|teapot|saucer|steam/i.test(sceneDescription) || plan.subject === "tea" ? (
+            <svg width={art.w} height={art.h} viewBox="0 0 600 600">
+              <GraphicObject
+                subject={plan.subject}
+                scene={sceneDescription}
+                sceneIndex={index}
+                accent={brand.accent}
+                paper={background}
+                ink={ink}
               />
             </svg>
           ) : plan.subject === "bread" ? (
@@ -455,23 +572,6 @@ export function PictureCard({
           {line}
         </text>
       ))}
-      {index === 0 && plan.cards.length > 1 && (
-        <g
-          transform={`translate(${l.width - 220},${l.height - 90})`}
-          fill={ink}
-        >
-          <text fontFamily="Arial, sans-serif" fontSize="24" x="0" y="20">
-            Swipe
-          </text>
-          <path
-            d="M100 5Q130 -8 145 12Q130 34 100 22Z"
-            fill="none"
-            stroke={ink}
-            strokeWidth="2"
-          />
-          <circle cx="145" cy="10" r="4" />
-        </g>
-      )}
     </svg>
   );
 }

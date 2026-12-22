@@ -28,6 +28,35 @@
 
 The fictional bakery sample now gives carousel customers a different product and visual story from the coffee motion-video sample. It uses no extra model request.
 
+## Live verification and quality gate
+
+Verified in the local browser on 22 December 2026 with a short prompt: “A small tea brand reminds busy people to rest before the day is done.” The generator returned a three-card story, kept the brand name empty, and produced three concise beats: pause before the day closes, steep slowly, then claim a quiet moment. The rendered artwork now follows those visual beats with a cup and journal, a glass tea infuser with leaves, and hands holding a tea bowl. The three available directions (tactile studio, cut-paper collage and graphic linework) apply distinct treatments to the full story.
+
+A second live prompt specified a crowded desk, a cup and an open window, plus warm paper, deep green and copper. It produced those scenes in order, preserved the palette and ended with an explicit invitation to pause. A prompt containing “Do not invent facts, prices or links” remained picture-led; the negated word “prices” no longer misclassifies the storyboard as information-led.
+
+Both generated packages were downloaded from the customer-facing flow and inspected. Each ZIP contained three PNG slides and an editable `storyboard.json`. Browser runs reported no page errors. Verification previews and packages are in `outputs/design-study/` and are local inspection artifacts, not source files.
+
+### Observed scorecard
+
+These scores are a design review of the inspected samples, not an audience study or a claim about actual scroll-through rates.
+
+- Story connection: **8/10** — the short prompt gained an opening, development and closing invitation without requiring scene-by-scene instructions.
+- Prompt and scene fidelity: **8/10** — named scene order and colours are preserved; a repeated-cup mapping found during the first check was corrected to use the card's main visual description.
+- Composition and typography: **8/10** — strong serif headlines, clear hierarchy and varied hero, split and poster layouts; some longer headlines use four lines in the split layout.
+- Visual distinction: **8/10** — the tested tea story now changes illustration with each beat, while the three design directions visibly vary colour and rendering style.
+- Brand handling: **9/10** — no brand name is invented, and explicit warm paper, deep green and copper tokens carry through the slides.
+- Export and technical quality: **9/10** — three full-size PNGs and the editable storyboard export together, with no browser errors.
+- Scroll-stop impact: **7/10 heuristic** — the collage option brings more visual contrast, but only customer feedback can establish whether the work stops a real feed scroll.
+
+### Next goals
+
+1. Expand the procedural scene library beyond the tested tea, desk, window, infuser and hands motifs so more kinds of brands get scene-specific art instead of a generic fallback.
+2. Keep a short headline rhythm on narrow layouts; the current renderer fits the copy, but four-line headlines can be tightened for faster scanning.
+3. Collect customer approval and rejection on the opening card and the selected visual direction. Use that feedback to rank future examples and prompt patterns.
+4. Use authorized product photography or an available image-generation provider when customers need photo-real product scenes. Procedural illustrations remain deterministic and editable, but they are not photographs.
+
+The current local generation goal is met: a short prompt creates a connected, visually varied three-card story and a direct export without requiring a detailed storyboard from the customer. The next goals target breadth and customer-measured impact.
+
 ## Quality rules retained from the references
 
 - Give each carousel a product-specific opening idea and a clear final action.
