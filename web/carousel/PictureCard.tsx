@@ -709,24 +709,26 @@ function DeskProduct({
       <g stroke={ink} strokeWidth="7" strokeLinejoin="round">
         {sceneIndex === 0 ? (
           <>
-            <ellipse cx="300" cy="430" rx="174" ry="34" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".23"} />
-            <path d="M178 413H422M211 431V462M389 431V462" fill="none" />
-            <path d="M240 365Q252 330 264 294Q277 254 300 254Q323 254 336 294Q348 330 360 365Z" fill={outline ? "none" : paper} />
-            <path d="M254 335Q300 351 346 335M266 302Q300 318 334 302M274 275Q300 288 326 275" fill="none" stroke={accent} strokeWidth="6" />
+            <ellipse cx="300" cy="451" rx="190" ry="32" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".22"} />
+            <path d="M128 397H472M158 416V466M442 416V466" fill="none" />
+            <path d="M122 300Q130 383 170 425Q300 475 430 425Q470 383 478 300Z" fill={outline ? "none" : paper} />
+            <ellipse cx="300" cy="300" rx="178" ry="48" fill={outline ? "none" : paper} />
+            <path d="M122 300Q300 382 478 300M157 370Q300 430 443 370M193 417Q300 463 407 417" fill="none" stroke={ink} strokeWidth="7" opacity=".38" />
           </>
         ) : sceneIndex === 1 ? (
           <>
-            <path d="M170 397Q190 365 208 397M180 397V446M198 397V446" fill="none" stroke={accent} strokeWidth="8" />
-            <path d="M252 254H348L339 402Q300 440 261 402Z" fill={outline ? "none" : paper} />
-            <path d="M252 278H348M257 303Q300 321 343 303M260 378Q300 398 340 378" fill="none" stroke={accent} strokeWidth="8" />
-            <path d="M368 440H440" fill="none" strokeWidth="8" />
+            <path d="M174 408H426" fill="none" stroke={accent} strokeWidth="8" />
+            <path d="M176 239H424L400 425Q300 483 200 425Z" fill={outline ? "none" : paper} />
+            <ellipse cx="300" cy="240" rx="124" ry="38" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".18"} />
+            <path d="M176 239Q300 280 424 239M194 302Q300 338 406 302M210 385Q300 420 390 385" fill="none" stroke={accent} strokeWidth="9" />
+            <path d="M218 263Q290 286 354 263" fill="none" stroke={accent} strokeWidth="5" opacity=".55" />
           </>
         ) : (
           <>
-            <path d="M192 388Q205 350 218 388V446H192ZM258 385Q276 352 293 385V446H258ZM336 384Q357 350 377 384V446H336Z" fill={outline ? "none" : paper} />
-            <path d="M192 397H218M258 397H293M336 397H377" stroke={accent} strokeWidth="8" />
-            <path d="M146 459H428" stroke={ink} strokeWidth="9" />
-            <path d="M460 198L405 391M479 205L421 404" fill="none" stroke={accent} strokeWidth="7" strokeLinecap="round" />
+            <ellipse cx="300" cy="461" rx="188" ry="30" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".2"} />
+            <path d="M128 296Q300 420 472 296L438 422Q300 502 162 422Z" fill={outline ? "none" : paper} />
+            <ellipse cx="300" cy="296" rx="172" ry="50" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".18"} />
+            <path d="M128 296Q300 372 472 296M159 362Q300 421 441 362M438 222V388" fill="none" stroke={accent} strokeWidth="10" />
           </>
         )}
       </g>
@@ -1019,25 +1021,37 @@ function GraphicObject({
       <>
         {sceneIndex === 0 ? (
           <>
-            <ellipse cx="300" cy="462" rx="190" ry="36" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".22"} />
-            <path d="M146 436Q154 405 162 436M438 436Q446 405 454 436" fill="none" stroke={accent} strokeWidth="7" />
-            <path d="M210 376Q231 332 253 282Q270 243 300 243Q330 243 347 282Q369 332 390 376Z" />
-            <path d="M216 354Q300 379 384 354M238 315Q300 337 362 315M264 276Q300 289 336 276" fill="none" stroke={accent} strokeWidth="9" />
-            <path d="M174 445H426" fill="none" strokeWidth="8" />
+            <ellipse cx="300" cy="466" rx="214" ry="38" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".22"} />
+            <path d="M120 438Q126 390 142 438M458 438Q474 390 480 438" fill="none" stroke={accent} strokeWidth="8" />
+            <path d="M118 300Q128 386 169 432Q300 486 431 432Q472 386 482 300Z" fill={outline ? "none" : paper} />
+            <ellipse cx="300" cy="300" rx="182" ry="50" fill={outline ? "none" : paper} />
+            <path d="M118 300Q300 382 482 300M151 372Q300 433 449 372M188 422Q300 466 412 422" fill="none" stroke={ink} strokeWidth="8" opacity=".38" />
+            <path d="M128 447H472" fill="none" strokeWidth="9" />
+          </>
+        ) : sceneIndex === 1 && /macro|close[- ]?up|glaze|texture/i.test(scene) ? (
+          <>
+            <path d="M-80 176Q300 40 680 176V540Q300 450 -80 540Z" fill={outline ? "none" : "#d5c1a1"} />
+            <path d="M-80 176Q300 40 680 176" fill="none" stroke={ink} strokeWidth="14" />
+            <path d="M-70 274Q300 144 670 274" fill="none" stroke={accent} strokeWidth="52" />
+            <path d="M-56 267Q300 145 656 267" fill="none" stroke={paper} strokeWidth="7" opacity=".8" />
+            <path d="M-34 354Q300 252 634 354M-10 438Q300 356 610 438" fill="none" stroke={accent} strokeWidth="8" opacity=".5" />
+            <path d="M40 215Q88 188 138 191M456 187Q500 170 548 181" fill="none" stroke={paper} strokeWidth="12" strokeLinecap="round" opacity=".75" />
           </>
         ) : sceneIndex === 1 ? (
           <>
-            <path d="M198 258H402L382 437Q300 500 218 437Z" fill={fill} />
-            <path d="M198 279Q300 309 402 279M213 322Q300 350 391 322M225 400Q300 426 378 400" fill="none" stroke={accent} strokeWidth="10" />
-            <path d="M222 245Q300 215 378 245" fill="none" stroke={ink} strokeWidth="9" />
-            <path d="M272 183Q300 168 328 183" fill="none" stroke={accent} strokeWidth="7" />
+            <path d="M164 205H436L407 430Q300 504 193 430Z" fill={fill} />
+            <ellipse cx="300" cy="207" rx="136" ry="42" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".2"} />
+            <path d="M164 205Q300 254 436 205M180 280Q300 323 420 280M198 388Q300 432 402 388" fill="none" stroke={accent} strokeWidth="11" />
+            <path d="M196 219Q300 253 404 219" fill="none" stroke={ink} strokeWidth="8" />
+            <path d="M260 165Q300 144 340 165" fill="none" stroke={accent} strokeWidth="8" />
           </>
         ) : (
           <>
-            <path d="M98 475H502M121 444V500M480 444V500" fill="none" strokeWidth="10" />
-            <path d="M160 320Q172 282 185 320V438H160ZM215 282Q234 240 253 282V438H215ZM281 324Q302 277 322 324V438H281ZM355 290Q380 250 404 290V438H355Z" fill={fill} />
-            <path d="M158 340H186M213 302H255M279 345H324M353 312H406" fill="none" stroke={accent} strokeWidth="9" />
-            <path d="M435 166L400 405M456 178L421 411" fill="none" stroke={accent} strokeWidth="10" strokeLinecap="round" />
+            <ellipse cx="300" cy="466" rx="206" ry="35" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".2"} />
+            <path d="M118 284Q300 420 482 284L448 432Q300 510 152 432Z" fill={fill} />
+            <ellipse cx="300" cy="284" rx="182" ry="53" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".2"} />
+            <path d="M118 284Q300 365 482 284M151 352Q300 414 449 352M179 412Q300 459 421 412" fill="none" stroke={accent} strokeWidth="11" />
+            <path d="M300 288Q321 282 338 292" fill="none" stroke={ink} strokeWidth="6" opacity=".24" />
           </>
         )}
       </>
@@ -1393,7 +1407,7 @@ export function PictureCard({
       ) : (
         <g transform={`translate(${art.x},${art.y})`}>
           {plan.style === "blueprint" || plan.style === "collage" ? (
-            <svg width={art.w} height={art.h} viewBox="0 0 600 600">
+            <svg width={art.w} height={art.h} viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice">
               <GraphicObject
                 subject={plan.subject}
                 scene={sceneDescription}
@@ -1407,7 +1421,7 @@ export function PictureCard({
               />
             </svg>
           ) : visualApproach !== "product" || /window|curtain|outside|garden|open air|desk|notebook|paper|pen|ink|worktable|cup|tea|teapot|saucer|steam/i.test(sceneDescription) || plan.subject === "tea" || plan.subject === "pottery" || plan.subject === "dish" || plan.subject === "lamp" || plan.subject === "flower" || plan.subject === "apparel" ? (
-            <svg width={art.w} height={art.h} viewBox="0 0 600 600">
+            <svg width={art.w} height={art.h} viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice">
               <GraphicObject
                 subject={plan.subject}
                 scene={sceneDescription}
@@ -1420,7 +1434,7 @@ export function PictureCard({
               />
             </svg>
           ) : serumProduct ? (
-            <svg width={art.w} height={art.h} viewBox="0 0 600 600">
+            <svg width={art.w} height={art.h} viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice">
               <GraphicObject
                 subject={plan.subject}
                 scene={productSceneDescription}
@@ -1433,14 +1447,14 @@ export function PictureCard({
               />
             </svg>
           ) : plan.subject === "bread" ? (
-            <svg width={art.w} height={art.h} viewBox="0 0 600 600">
+            <svg width={art.w} height={art.h} viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice">
               <Bread colour={brand.accent} />
             </svg>
           ) : (
             <g
               transform={`translate(${art.w * 0.03},0) rotate(${index % 2 ? 6 : -5},${art.w / 2},${art.h / 2})`}
             >
-              <svg width={art.w * 0.94} height={art.h} viewBox="0 0 600 600">
+              <svg width={art.w * 0.94} height={art.h} viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice">
                 <Illustration
                   subject={plan.subject || "abstract"}
                   accent={brand.accent}

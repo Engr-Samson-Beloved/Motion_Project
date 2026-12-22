@@ -10,6 +10,7 @@
     "Use distinct procedural artwork for ceramics, flowers, apparel, foodware, lighting, digital tools and the other supported product families; make product, symbolic and environmental directions use separate visual grammars.",
     "Advance the subject across a story: for example, seed to bloom to bouquet, cloth to garment, light to fixture, or ingredients to a shared place setting.",
     "For picture-led work, a meaningful large image carries the opening idea; typography stays separate and editable.",
+    "When the brief names a product sequence, make each visual beat visibly distinct: raw form, close material detail, then finished hero. Use a crop that fills the artwork field when the scene calls for a macro detail.",
     "Keep inspiration and actual product assets in different roles. Never copy reference brands, claims or contact details.",
     "Offer three visibly different background, type and illustration treatments without making three paid image calls.",
     "Use explicit information-led density when prices, schedules or guides need more words.",
@@ -18,10 +19,12 @@
     "Generate one selected picture at a time and inspect the first before requesting more.",
     "A targeted revision preserves unaffected cards. Retain completed responses for exact retries.",
     "Treat product capabilities, status labels, offers and outcomes absent from the customer's brief as unverified; surface concise review warnings before sharing.",
+    "Only state current availability, inventory or shipping status when the customer supplied that fact. A creative adjective such as finished or completed describes the visual story and is not an operational status claim by itself.",
+    "Do not add manufacturing or sourcing details such as kiln firing, hand production or local origin unless the brief says so.",
     "Keep invitations location-neutral unless the customer explicitly says people can visit a shop, studio, showroom or other physical location.",
     "Review words, image details and factual values before exporting. Do not record automated tests as human approval.",
     "Customer visual taste overrides aesthetic defaults; website-specific bans are not carousel rules."
   ],
-  "antiPatterns": ["same small icon over every headline", "unrelated decorative shapes", "every card centered identically", "invented numbers or URLs", "repeated generic swipe arrows", "repeated generic identity copy when a composition-specific title is available", "rasterized misspelled headlines", "a model subject overriding a clear customer brief", "accepting an unrelated model subject when the customer's category is not in the illustration library", "software or invoices drawn as a shipping box", "generic symbolic shapes that do not advance the story", "generic flower-like shapes for a known product category", "automatic paid image batches", "retrying an exhausted image quota"],
+  "antiPatterns": ["same small icon over every headline", "unrelated decorative shapes", "every card centered identically", "a tiny hero floating in a large empty artwork panel", "reusing a full product silhouette when the requested beat is a macro material detail", "invented availability or stock status", "treating narrative words such as finished as proof of inventory status", "unprovided kiln, hand production or sourcing claims", "invented numbers or URLs", "repeated generic swipe arrows", "repeated generic identity copy when a composition-specific title is available", "rasterized misspelled headlines", "a model subject overriding a clear customer brief", "accepting an unrelated model subject when the customer's category is not in the illustration library", "software or invoices drawn as a shipping box", "generic symbolic shapes that do not advance the story", "generic flower-like shapes for a known product category", "automatic paid image batches", "retrying an exhausted image quota"],
   "runtimeIntegration": ["web/lib/carousel-design.ts", "web/carousel/PictureCard.tsx", "web/carousel/Studio.tsx"]
 }

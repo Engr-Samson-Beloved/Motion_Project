@@ -487,6 +487,24 @@ assert.equal(
   "information",
 );
 assert.equal(
+  inferCarouselMode("Create a three-card storytelling carousel for a florist."),
+  "story",
+);
+assert.equal(
+  inferCarouselMode("Make a text-led carousel for a pottery studio."),
+  "text",
+);
+assert.equal(
+  inferCarouselMode("Create a picture-led carousel about a serum bottle."),
+  "picture",
+);
+assert.equal(
+  inferCarouselMode(
+    "A small ceramics studio introduces a cobalt-glazed bowl. Show the clay form, the glaze detail, and the finished bowl in three distinct picture-led cards.",
+  ),
+  "picture",
+);
+assert.equal(
   inferIllustrationScene("A teacup beside a closed journal", "tea"),
   "cup",
 );
@@ -582,6 +600,84 @@ assert.equal(
   ).cards[0].description,
   "Visit our shop to select your everyday bouquet.",
 );
+const potteryAvailabilityBrief = "A small ceramics studio introduces a cobalt-glazed bowl.";
+const ungroundedPotteryAvailability = {
+  ...p,
+  subject: "pottery",
+  cards: [
+    {
+      ...p.cards[0],
+      headline: "The Finished Bowl",
+      description: "Explore the completed cobalt-glazed bowl, available now from the studio.",
+    },
+  ],
+};
+assert.ok(
+  factualWarnings(ungroundedPotteryAvailability, potteryAvailabilityBrief).some((warning) =>
+    warning.includes("available now"),
+  ),
+);
+const safePotteryAvailability = enrichPlan(
+  ungroundedPotteryAvailability,
+  potteryAvailabilityBrief,
+  "picture",
+  [],
+);
+assert.equal(
+  safePotteryAvailability.cards[0].description,
+  "Explore the completed cobalt-glazed bowl.",
+);
+assert.equal(factualWarnings(safePotteryAvailability, potteryAvailabilityBrief).length, 0);
+assert.equal(
+  factualWarnings(
+    { ...ungroundedPotteryAvailability, cards: [{ ...ungroundedPotteryAvailability.cards[0], description: "A completed bowl rests on the table." }] },
+    potteryAvailabilityBrief,
+  ).length,
+  0,
+);
+const ungroundedPotteryMethod = {
+  ...ungroundedPotteryAvailability,
+  cards: [
+    {
+      ...ungroundedPotteryAvailability.cards[0],
+      description: "A new studio bowl takes shape in clay before firing.",
+    },
+  ],
+};
+assert.ok(
+  factualWarnings(ungroundedPotteryMethod, potteryAvailabilityBrief).some((warning) =>
+    warning.includes("before firing"),
+  ),
+);
+const safePotteryMethod = enrichPlan(
+  ungroundedPotteryMethod,
+  potteryAvailabilityBrief,
+  "picture",
+  [],
+);
+assert.equal(
+  safePotteryMethod.cards[0].description,
+  "A new studio bowl takes shape in clay.",
+);
+assert.equal(factualWarnings(safePotteryMethod, potteryAvailabilityBrief).length, 0);
+assert.equal(
+  enrichPlan(
+    ungroundedPotteryMethod,
+    `${potteryAvailabilityBrief} Show the bowl before firing.`,
+    "picture",
+    [],
+  ).cards[0].description,
+  "A new studio bowl takes shape in clay before firing.",
+);
+assert.equal(
+  enrichPlan(
+    ungroundedPotteryAvailability,
+    "The cobalt bowl is available now from the studio.",
+    "picture",
+    [],
+  ).cards[0].description,
+  "Explore the completed cobalt-glazed bowl, available now from the studio.",
+);
 const ungroundedSoftwareStory = {
   ...p,
   cards: [
@@ -644,6 +740,61 @@ const deviceStoryRenders = [0, 1, 2].map((sceneIndex) =>
   ),
 );
 assert.equal(new Set(deviceStoryRenders).size, 3);
+const potteryHero = renderToStaticMarkup(
+  React.createElement(CarouselDirectionArtwork, {
+    subject: "pottery",
+    scene: "A finished cobalt ceramic bowl isolated on paper.",
+    sceneIndex: 2,
+    approach: "product",
+    motif: "One bowl moves from raw clay to finished glaze.",
+    accent: "#3e6f9a",
+    paper: "#f4ecdc",
+    ink: "#382e26",
+  }),
+);
+assert.ok(potteryHero.includes("M118 284Q300 420 482 284L448 432Q300 510 152 432Z"));
+assert.ok(!potteryHero.includes("M160 320Q172 282 185 320"));
+const potteryForm = renderToStaticMarkup(
+  React.createElement(CarouselDirectionArtwork, {
+    subject: "pottery",
+    scene: "Freshly formed clay on a pottery wheel.",
+    sceneIndex: 0,
+    approach: "product",
+    motif: "The same bowl changes from clay to cobalt glaze.",
+    accent: "#3e6f9a",
+    paper: "#f4ecdc",
+    ink: "#382e26",
+  }),
+);
+assert.ok(potteryForm.includes("M118 300Q128 386 169 432Q300 486 431 432Q472 386 482 300Z"));
+assert.ok(potteryForm.includes("ellipse cx=\"300\" cy=\"300\" rx=\"182\" ry=\"50\""));
+const potteryGlazeDetail = renderToStaticMarkup(
+  React.createElement(CarouselDirectionArtwork, {
+    subject: "pottery",
+    scene: "Macro close-up of cobalt glaze texture on the ceramic rim.",
+    sceneIndex: 1,
+    approach: "product",
+    motif: "The same bowl changes from clay to cobalt glaze.",
+    accent: "#3e6f9a",
+    paper: "#f4ecdc",
+    ink: "#382e26",
+  }),
+);
+assert.ok(potteryGlazeDetail.includes("M-70 274Q300 144 670 274"));
+assert.ok(!potteryGlazeDetail.includes("M164 205H436"));
+const potteryOnWorktable = renderToStaticMarkup(
+  React.createElement(CarouselDirectionArtwork, {
+    subject: "pottery",
+    scene: "A completed cobalt bowl on a wooden worktable.",
+    sceneIndex: 2,
+    approach: "product",
+    motif: "A finished bowl carries one cobalt glaze band.",
+    accent: "#3e6f9a",
+    paper: "#f4ecdc",
+    ink: "#382e26",
+  }),
+);
+assert.ok(potteryOnWorktable.includes("M128 296Q300 420 472 296L438 422Q300 502 162 422Z"));
 const bottleStoryRenders = [0, 1, 2].map((sceneIndex) =>
   renderToStaticMarkup(
     React.createElement(CarouselDirectionArtwork, {

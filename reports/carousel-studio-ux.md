@@ -177,3 +177,23 @@ The active Gemini image endpoint previously reported zero image-generation quota
 - Prompt-first layout and direction previews: `web/carousel/carousel.css`
 
 TypeScript compilation passed after the flow update. The repository's ESLint configuration does not lint CSS files.
+
+## Saved picture-led ceramics replay after visual and copy fixes
+
+On 23 December 2026, I replayed the already-exported cobalt-bowl storyboard from `outputs/design-study/live-picture-led-ceramics-export.zip` through the current React card components. This used the saved plan and made no model request. The original live output had three useful story beats, but its first clay drawing looked like a small mound, the second card repeated a full vessel instead of the requested glaze detail, the final artwork showed several unrelated vessel-like objects, and the description invented current availability and a firing step. The warning checker also treated the word “completed” as a transactional status.
+
+I revised the product illustration to show an open bowl on a wheel, a magnified cobalt glaze surface, and a single finished bowl. Nested artwork now uses a crop that fills each card's artwork area. The copy guard removes unsupported availability and pottery-making details while keeping “finished” and “completed” as ordinary narrative descriptions. A regression test covers the exact prompt, the scene sequence, the close-up art, availability removal, process removal, and explicitly supplied process wording.
+
+The current component output was saved as editable SVG cards in `outputs/design-study/picture-led-ceramics-fixed-replay/` and rasterized with macOS Quick Look for visual inspection. Replays can be repeated with `node scripts/replay-carousel.cjs <storyboard.json> <output-directory> "<brief>"`; the script uses the saved plan and makes no model request. These are controlled component replays, not browser exports; Quick Look's square thumbnails do not match the portrait export dimensions exactly. The original PNG ZIP predates these changes and is retained as the initial live sample. No updated model generation was used to claim a new live result.
+
+| Category | Score | Evidence and remaining gap |
+| --- | ---: | --- |
+| Connected story | 8/10 | Clay form → glaze detail → finished bowl reads as a clear sequence. The final line is a neutral invitation rather than a specific action tied to a named brand. |
+| Subject and scene fidelity | 8/10 | The controlled replay now shows a bowl, surface detail and the same finished bowl. Browser export needs a fresh inspection, and this is only one live subject. |
+| Composition | 7/10 | The artwork fills its field and the split middle card has a deliberate close crop. It remains procedural vector art, not the tactile product photography suggested by the source image prompt. |
+| Typography | 8/10 | Large serif headlines and separate editable copy retain a clear hierarchy; this replay does not test every brand font or long description. |
+| Copy trust | 8/10 | Unsupported “available now” and “before firing” copy is removed; the false warning on “completed” is gone. Other unsupported claims and prompts still need broader live coverage. |
+| Export and browser rendering | Not scored | React SVG output was inspected through Quick Look, not the app's browser PNG export. |
+| Scroll-stop impact | Not scored | Customer feedback in a real feed is still needed. |
+
+The development app is available at `http://127.0.0.1:5173/carousel`. Remaining work includes checking the current components in the actual browser export flow, visually reviewing the text/story path with a recent saved plan, and adding more live subject coverage without spending model calls on changes that can be verified from a saved plan.
