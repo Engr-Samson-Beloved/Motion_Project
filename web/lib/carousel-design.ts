@@ -158,8 +158,16 @@ export function storyboardSignature(
 export function factualWarnings(plan: CarouselPlan, brief: string): string[] {
   const supplied = brief.toLowerCase(),
     warnings: string[] = [];
-  const claims =
-    /\b(?:simple ingredients|organic|locally sourced|hand[- ]made|handcrafted|small[- ]batch|award[- ]winning|certified|sustainable|eco[- ]friendly|vegan|gluten[- ]free|sugar[- ]free|all[- ]natural)\b/gi;
+  const claims = [
+    /\b(?:simple ingredients|organic|locally sourced|hand[- ]made|handcrafted|small[- ]batch|award[- ]winning|certified|sustainable|eco[- ]friendly|vegan|gluten[- ]free|sugar[- ]free|all[- ]natural)\b/gi,
+    /\b(?:free\s+(?:trial|plan|shipping|consultation)|limited[- ]time|risk[- ]free|money[- ]back)\b/gi,
+    /\b(?:exactly|predictable|guaranteed|guarantee|stress[- ]free|effortless(?:ly)?|instantly|automatic(?:ally)?)\b/gi,
+    /\b(?:cash[ -]?flow|revenue|income|profits?|savings?|timelines?|dashboards?|reminders?|notifications?|spreadsheets?)\b/gi,
+    /\bwithout\s+(?:the\s+)?stress\b/gi,
+    /\b(?:designed to|built to)\b/gi,
+    /\b(?:sent|pending|completed|overdue)\b/gi,
+    /\b(?:in one|in a single)\s+(?:calm\s+)?(?:space|place|view|dashboard)\b/gi,
+  ];
   plan.cards.forEach((c, i) => {
     const copy = `${c.headline} ${c.description}`;
     const values =
@@ -169,11 +177,12 @@ export function factualWarnings(plan: CarouselPlan, brief: string): string[] {
         warnings.push(
           `Card ${i + 1}: verify “${value}” against your supplied facts.`,
         );
-    for (const claim of copy.match(claims) || [])
-      if (!supplied.includes(claim.toLowerCase()))
-        warnings.push(
-          `Card ${i + 1}: verify “${claim}” against your supplied facts.`,
-        );
+    for (const pattern of claims)
+      for (const claim of copy.match(pattern) || [])
+        if (!supplied.includes(claim.toLowerCase()))
+          warnings.push(
+            `Card ${i + 1}: verify “${claim}” against your supplied facts.`,
+          );
     if (/your (?:link|website|brand) here|\[add|lorem ipsum/i.test(copy))
       warnings.push(`Card ${i + 1}: replace placeholder wording.`);
   });

@@ -555,11 +555,34 @@ function GraphicObject({
           height="360"
           rx="12"
           fill={outline ? "none" : accent}
+          fillOpacity={outline ? 0 : ".22"}
         />
-        <path
-          d="M235 515H365M240 72H360M200 180H400M200 245H340M200 310H365"
-          fill="none"
-        />
+        <g fill="none" stroke={outline ? ink : paper} strokeWidth="10" strokeLinecap="round" strokeLinejoin="round">
+          {sceneIndex === 0 ? (
+            <>
+              <path d="M206 145H390M206 245H390M206 345H390" />
+              <path d="M220 185H325M220 205H285M220 285H345M220 305H300M220 385H330" strokeWidth="7" />
+              <circle cx="365" cy="197" r="12" fill={accent} stroke={outline ? ink : paper} />
+              <circle cx="365" cy="297" r="12" fill={accent} stroke={outline ? ink : paper} />
+              <circle cx="365" cy="397" r="12" fill={accent} stroke={outline ? ink : paper} />
+            </>
+          ) : sceneIndex === 1 ? (
+            <>
+              <path d="M225 150V410M225 175H390M225 275H390M225 375H390" />
+              <circle cx="225" cy="175" r="17" fill={paper} />
+              <circle cx="225" cy="275" r="17" fill={accent} />
+              <circle cx="225" cy="375" r="17" fill={paper} />
+              <path d="M268 195H360M268 295H370M268 395H340" strokeWidth="7" />
+            </>
+          ) : (
+            <>
+              <circle cx="300" cy="245" r="86" strokeWidth="8" />
+              <path d="M255 245L288 278L350 208" strokeWidth="16" />
+              <path d="M220 365H380M245 395H355" strokeWidth="8" />
+            </>
+          )}
+          <path d="M235 515H365M240 72H360" />
+        </g>
       </>
     );
   else if (subject === "leaf")

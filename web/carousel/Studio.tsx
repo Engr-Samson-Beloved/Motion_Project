@@ -38,6 +38,7 @@ import {
   slugify,
 } from "../lib/storage";
 import { CarouselCard, cardLayout } from "./Card";
+import { FactCheckNotice } from "./FactCheckNotice";
 import { cardPng, zipFiles } from "./export";
 import "./carousel.css";
 const emberBrand: BrandProfile = {
@@ -1227,16 +1228,7 @@ export function CarouselStudio({
           </div>
           <div className="storyboard-review">
             <p>Slides save automatically. Check your wording and brand details before sharing.</p>
-            {factChecks.length > 0 && (
-              <details open>
-                <summary>Check these details</summary>
-                <ul>
-                  {factChecks.map((w) => (
-                    <li key={w}>{w}</li>
-                  ))}
-                </ul>
-              </details>
-            )}
+            <FactCheckNotice checks={factChecks} />
             <details>
               <summary>View the storyboard outline</summary>
               <table>

@@ -261,7 +261,7 @@ export const CarouselCard: FC<{
         }
         fontSize={l.size}
         fontWeight={bold ? 800 : plan.style === "minimal" ? 500 : 400}
-        letterSpacing={bold ? -4 : -2}
+        letterSpacing={bold ? -4 : -1}
       >
         {l.lines.map((line, i) => (
           <tspan key={i} x={x} y={headlineY + i * l.size * 1.08}>

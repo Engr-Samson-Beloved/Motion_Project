@@ -65,7 +65,31 @@ These scores are a design review of the inspected samples, not an audience study
 3. Collect customer approval and rejection on the opening card and selected art direction. Use that feedback to rank future examples and prompt patterns.
 4. Use authorized product photography or an available image-generation provider when customers need photo-real product scenes. Procedural illustrations remain deterministic and editable, but they are not photographs.
 
-The local generation goal is now verified for a short prompt: it creates a connected three-card story and three visibly different art directions without requiring a scene-by-scene brief. The broader claim that the results stop real customers from scrolling remains unproven until users evaluate them in their feeds. The next goals target breadth, reliable image generation, and customer-measured impact.
+Short-prompt generation and three art directions are verified for the tested tea and bakery stories. That does not establish consistent quality across brands or modes. The broader claim that results stop real customers from scrolling remains unproven until users evaluate them in their feeds.
+
+## Software-brand generalization and copy trust
+
+On 22 December 2026, a short software-brand brief was run in the local app: “A quiet budgeting app helps new freelancers stay on top of their invoices. Tell a three-card story that ends with a gentle invitation to try it.” The app returned the connected beats “Track invoices without the noise”, “Clear status at a glance” and “Bring calm to your invoice tracking”, plus Product-led, Symbol-led and Setting-led visual directions. The browser reported no page errors. The live preview is `outputs/design-study/llm-software-story-after-guard.png`.
+
+The live output exposed a copy-trust gap: it added an unprovided invoice-status view (“sent, pending, and completed”) and claimed the app was “designed to” organize incoming work. An earlier response to the same brief added a free trial, predictable cash flow and stress-reduction language. The initial guard did not catch the more specific dashboard copy. The prompt now explicitly prohibits invented offers and emotional, productivity or financial outcomes. The local claim checker also flags unsupported offer, benefit, capability and status-list wording; regression coverage uses the exact phrases from both live outputs.
+
+The product-led app art now carries a three-beat screen sequence: invoice rows, a due-date rhythm, then a completion mark. A rendered comparison is at `outputs/design-study/device-story-progression.png`. The headline-spacing adjustment was inspected in this controlled full-size render; the latest live model screenshot predates it. This is a targeted generalization check, not evidence that every software brief will be accurate. The expanded warning rules and the open customer-facing warning panel have regression coverage, but the final rules have not yet been exercised in a fresh live model run.
+
+### Current software-story scorecard
+
+- Narrative continuity: **7/10** — the hook, status and invitation connect, but the last card restates invoice tracking instead of advancing the story.
+- Visual direction distinction: **7/10** — product, symbolic and environmental treatments are recognizable; symbolic metaphors remain more generic than the product-led treatment.
+- Composition: **7/10** — product sits beside clear editorial copy and the shared progress line links the cards; long headlines take several lines.
+- Typography: **6/10** — hierarchy and contrast are clear; word spacing is improved in the controlled render, while a fresh live screenshot is still needed to review the model's real headlines after that change.
+- Copy trust: **4/10** — the live model added unsupported product capabilities and outcomes. The new guard should surface these for review, but those exact alerts still need a post-change live confirmation.
+- Technical rendering: **9/10** — all cards rendered and downloaded with no browser errors; the renderer is deterministic.
+
+### Remaining validation gaps
+
+1. Run fresh short prompts for picture-led software and a non-software service or beauty brand to check broad subject coverage without extra scene direction.
+2. Re-run the software story when another model call is worthwhile, then confirm the live warning panel against any unsupported copy it returns.
+3. Collect customer approval or rejection before making a scroll-stop claim.
+
 
 ## Quality rules retained from the references
 

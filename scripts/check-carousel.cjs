@@ -12,6 +12,7 @@ const {
   selectCarouselDirection,
 } = require("../web/lib/carousel.ts");
 const { CarouselDirectionArtwork } = require("../web/carousel/PictureCard.tsx");
+const { FactCheckNotice } = require("../web/carousel/FactCheckNotice.tsx");
 const {
   CarouselCard,
   cardLayout,
@@ -419,6 +420,63 @@ assert.equal(
   ).length,
   0,
 );
+const ungroundedSoftwareStory = {
+  ...p,
+  cards: [
+    {
+      ...p.cards[0],
+      headline: "Know exactly what is due",
+      description:
+        "Designed to show sent, pending, and completed invoices together in one calm space. Clear visual timelines keep cash flow predictable without the stress. Start with a free trial today.",
+    },
+  ],
+};
+const softwareWarnings = factualWarnings(
+  ungroundedSoftwareStory,
+  "A quiet budgeting app helps new freelancers stay on top of their invoices.",
+);
+for (const claim of ["exactly", "timelines", "cash flow", "predictable", "without the stress", "free trial", "designed to", "pending", "completed", "one calm space"])
+  assert.ok(
+    softwareWarnings.some((warning) => warning.toLowerCase().includes(claim)),
+    `Expected an unsupported ${claim} claim to be flagged`,
+  );
+const factNotice = renderToStaticMarkup(
+  React.createElement(FactCheckNotice, { checks: softwareWarnings }),
+);
+assert.match(factNotice, /<details open/);
+assert.match(factNotice, /Check these details/);
+assert.match(factNotice, /free trial/);
+assert.match(factNotice, /pending/);
+assert.equal(
+  renderToStaticMarkup(React.createElement(FactCheckNotice, { checks: [] })),
+  "",
+);
+assert.equal(
+  factualWarnings(
+    ungroundedSoftwareStory,
+    "A quiet budgeting app is designed to show sent, pending, and completed invoices together in one calm space, offers a free trial with visual timelines and predictable cash flow, without the stress. Know exactly what is due.",
+  ).length,
+  0,
+);
+const deviceStoryRenders = [0, 1, 2].map((sceneIndex) =>
+  renderToStaticMarkup(
+    React.createElement(CarouselDirectionArtwork, {
+      subject: "device",
+      scene: [
+        "A freelancer faces a queue of unpaid invoices.",
+        "Due dates become a clear sequence.",
+        "An invitation opens the next step.",
+      ][sceneIndex],
+      sceneIndex,
+      approach: "product",
+      motif: "A line moves from backlog to next step.",
+      accent: "#b87546",
+      paper: "#f4ecdc",
+      ink: "#173b32",
+    }),
+  ),
+);
+assert.equal(new Set(deviceStoryRenders).size, 3);
 for (const background of [
   "#b68449",
   "#ffcc00",
