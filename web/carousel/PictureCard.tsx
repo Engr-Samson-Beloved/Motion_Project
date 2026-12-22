@@ -160,7 +160,12 @@ function SymbolicObject({
   ink: string;
   outline?: boolean;
 }) {
-  const idea = `${scene} ${motif}`.toLowerCase();
+  const sceneIdea = scene.toLowerCase();
+  const sceneHasSymbol =
+    /leaf|grow|unfurl|bloom|root|seed|path|journey|line|thread|route|progress|rhythm|sun|light|day|dawn|glow|warmth|wave|ripple|water|breath|steam|flow|orbit|circle|ring/.test(
+      sceneIdea,
+    );
+  const idea = sceneHasSymbol ? sceneIdea : motif.toLowerCase();
   const fill = outline ? "none" : accent;
   if (/leaf|grow|unfurl|bloom|root|seed/.test(idea))
     return (
@@ -227,6 +232,15 @@ function SymbolicObject({
         <circle cx={300 + sceneIndex * 18} cy="190" r="16" fill={outline ? "none" : paper} stroke={ink} strokeWidth="6" />
       </g>
     );
+  if (/orbit|circle|ring/.test(idea))
+    return (
+      <g fill="none" stroke={ink} strokeWidth="8" strokeLinecap="round">
+        <circle cx="300" cy="300" r={152 + (sceneIndex % 2) * 24} stroke={accent} strokeWidth="16" />
+        <ellipse cx="300" cy="300" rx="222" ry={84 + (sceneIndex % 2) * 16} transform={`rotate(${sceneIndex * 18} 300 300)`} stroke={accent} strokeWidth="7" />
+        <circle cx={300 + Math.cos(sceneIndex * 1.1) * 222} cy={300 + Math.sin(sceneIndex * 1.1) * 84} r="18" fill={accent} />
+        {sceneIndex > 0 && <circle cx="300" cy="300" r="38" fill={accent} fillOpacity=".24" />}
+      </g>
+    );
   return (
     <g fill="none" stroke={ink} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="300" cy="300" r="190" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".18"} stroke={accent} strokeWidth="12" />
@@ -256,6 +270,73 @@ function EnvironmentalBackdrop({
       <path d="M28 476Q140 406 274 468T572 455V572H28Z" fill={paper} opacity=".7" />
       <path d="M54 516H548" stroke={ink} strokeWidth="4" opacity=".28" />
       <path d={sceneIndex % 2 ? "M105 422Q120 354 136 422M136 422Q155 330 176 422M486 440Q502 370 518 440" : "M94 426Q110 362 126 426M126 426Q147 338 166 426M472 428Q494 354 518 428"} fill="none" stroke={ink} strokeWidth="8" strokeLinecap="round" opacity=".4" />
+    </g>
+  );
+}
+function DeskProduct({
+  subject,
+  accent,
+  paper,
+  ink,
+  outline,
+}: {
+  subject: CarouselPlan["subject"];
+  accent: string;
+  paper: string;
+  ink: string;
+  outline: boolean;
+}) {
+  if (subject === "bread")
+    return (
+      <g transform="translate(34 48) scale(.98)">
+        <Bread colour={outline ? "none" : accent} />
+      </g>
+    );
+  if (subject === "coffee" || subject === "tea")
+    return (
+      <g stroke={ink} strokeWidth="7" strokeLinejoin="round">
+        <g transform="rotate(-9 150 310)">
+          <rect x="80" y="204" width="140" height="204" rx="8" fill={outline ? "none" : paper} />
+          <path d="M101 250H198M101 278H198M101 306H186M101 334H194" fill="none" strokeWidth="4" opacity=".4" />
+          <path d="M92 214H210" stroke={accent} strokeWidth="8" />
+        </g>
+        <ellipse cx="344" cy="445" rx="146" ry="29" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".22"} />
+        <path d="M248 277H424L410 396Q338 444 262 396Z" fill={outline ? "none" : paper} />
+        <path d="M424 302H450Q492 302 481 350Q472 382 416 375" fill="none" strokeWidth="13" />
+        <ellipse cx="336" cy="277" rx="88" ry="23" fill={outline ? "none" : accent} />
+        {!outline && <ellipse cx="336" cy="279" rx="67" ry="15" fill={subject === "coffee" ? "#5c3826" : "#89945b"} />}
+        <path d="M290 244Q268 210 294 180M344 242Q321 203 350 173M392 244Q374 213 398 190" fill="none" stroke={accent} strokeWidth="6" strokeLinecap="round" />
+      </g>
+    );
+  if (subject === "bottle")
+    return (
+      <g stroke={ink} strokeWidth="7" strokeLinejoin="round">
+        <path d="M258 157H342V202L370 238V434H230V238L258 202Z" fill={outline ? "none" : paper} />
+        <path d="M258 157H342M251 285H349V362H251Z" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".4"} />
+        <path d="M281 157V122H319V157" fill={outline ? "none" : accent} />
+      </g>
+    );
+  if (subject === "device")
+    return (
+      <g stroke={ink} strokeWidth="7" strokeLinejoin="round">
+        <rect x="190" y="130" width="220" height="340" rx="24" fill={outline ? "none" : paper} />
+        <rect x="209" y="163" width="182" height="267" rx="10" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".2"} />
+        <path d="M235 228H365M235 270H342M235 312H365M268 447H332" fill="none" />
+      </g>
+    );
+  if (subject === "parcel")
+    return (
+      <g stroke={ink} strokeWidth="7" strokeLinejoin="round">
+        <path d="M166 230L300 158L434 230V414L300 486L166 414Z" fill={outline ? "none" : paper} />
+        <path d="M166 230L300 304L434 230M300 304V486M244 188L378 260" fill="none" />
+        <path d="M280 166H320V277H280Z" fill={outline ? "none" : accent} />
+      </g>
+    );
+  return (
+    <g stroke={ink} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M300 460V236M300 380Q202 371 190 270Q284 270 300 380ZM300 315Q389 296 408 204Q320 211 300 315Z" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".42"} />
+      <path d="M300 380L222 296M300 315L372 239" fill="none" />
+      <path d="M190 460H410" fill="none" />
     </g>
   );
 }
@@ -296,6 +377,26 @@ function GraphicObject({
         outline={outline}
       />
     );
+  else if (
+    sceneKind === "desk" &&
+    ["bread", "coffee", "tea", "bottle", "device", "parcel", "leaf"].includes(subject || "")
+  )
+    shape = (
+      <>
+        <rect x="48" y="72" width="504" height="456" rx="28" fill={outline ? "none" : accent} opacity={outline ? 1 : ".16"} />
+        <path d="M70 145H530M70 468H530" fill="none" stroke={ink} strokeWidth="3" opacity=".25" />
+        <path d="M96 430H504" fill="none" stroke={ink} strokeWidth="5" opacity=".38" />
+        <DeskProduct
+          subject={subject}
+          accent={accent}
+          paper={paper}
+          ink={ink}
+          outline={outline}
+        />
+      </>
+    );
+  else if (sceneKind === "cup" && subject === "bread")
+    shape = <Bread colour={outline ? "none" : accent} />;
   else if (sceneKind === "desk")
     shape = (
       <>
@@ -378,10 +479,41 @@ function GraphicObject({
         <ellipse cx="300" cy="488" rx="228" ry="36" fill={outline ? "none" : accent} opacity={outline ? 1 : ".2"} />
         <path d="M74 468Q90 382 144 346Q174 327 196 354L244 412M526 468Q510 382 456 346Q426 327 404 354L356 412" fill={outline ? "none" : paper} stroke={ink} strokeWidth="15" strokeLinecap="round" strokeLinejoin="round" />
         <path d="M112 408Q157 380 194 414M488 408Q443 380 406 414" fill="none" stroke={outline ? ink : accent} strokeWidth="7" strokeLinecap="round" />
-        <path d="M185 274H415Q398 456 300 473Q202 456 185 274Z" fill={outline ? "none" : paper} stroke={ink} strokeWidth="9" />
-        <ellipse cx="300" cy="276" rx="116" ry="37" fill={outline ? "none" : accent} stroke={ink} strokeWidth="7" />
-        {!outline && <ellipse cx="300" cy="278" rx="92" ry="25" fill="#72503a" opacity=".82" />}
-        <path d="M212 342Q300 372 388 342" fill="none" stroke={outline ? ink : accent} strokeWidth="6" opacity=".7" />
+        {subject === "bread" ? (
+          <g transform="translate(116 190) scale(.58)">
+            <Bread colour={outline ? "none" : accent} />
+          </g>
+        ) : subject === "bottle" ? (
+          <g>
+            <rect x="238" y="189" width="124" height="230" rx="35" fill={outline ? "none" : paper} stroke={ink} strokeWidth="8" />
+            <rect x="270" y="157" width="60" height="43" rx="8" fill={outline ? "none" : accent} stroke={ink} strokeWidth="6" />
+            <path d="M249 280H351V346H249Z" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".5"} stroke={ink} strokeWidth="4" />
+          </g>
+        ) : subject === "device" ? (
+          <g>
+            <rect x="228" y="160" width="144" height="260" rx="22" fill={outline ? "none" : paper} stroke={ink} strokeWidth="9" />
+            <rect x="244" y="184" width="112" height="198" rx="8" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".25"} stroke={ink} strokeWidth="4" />
+            <circle cx="300" cy="400" r="8" fill={accent} />
+          </g>
+        ) : subject === "parcel" ? (
+          <g>
+            <path d="M203 254L300 202L397 254V378L300 429L203 378Z" fill={outline ? "none" : paper} stroke={ink} strokeWidth="8" />
+            <path d="M203 254L300 308L397 254M300 308V429M262 224L358 278" fill="none" stroke={ink} strokeWidth="6" />
+            <path d="M284 217H316V284H284Z" fill={outline ? "none" : accent} stroke={ink} strokeWidth="4" />
+          </g>
+        ) : subject === "leaf" ? (
+          <g fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".4"} stroke={ink} strokeWidth="6">
+            <path d="M300 426V253M300 354Q205 348 192 250Q285 246 300 354ZM300 310Q386 294 407 204Q321 205 300 310Z" />
+            <path d="M300 354L226 279M300 310L370 234" fill="none" />
+          </g>
+        ) : (
+          <>
+            <path d="M185 274H415Q398 456 300 473Q202 456 185 274Z" fill={outline ? "none" : paper} stroke={ink} strokeWidth="9" />
+            <ellipse cx="300" cy="276" rx="116" ry="37" fill={outline ? "none" : accent} stroke={ink} strokeWidth="7" />
+            {!outline && <ellipse cx="300" cy="278" rx="92" ry="25" fill="#72503a" opacity=".82" />}
+            <path d="M212 342Q300 372 388 342" fill="none" stroke={outline ? ink : accent} strokeWidth="6" opacity=".7" />
+          </>
+        )}
         <path d="M218 399Q243 423 269 425M382 399Q357 423 331 425" fill="none" stroke={ink} strokeWidth="4" opacity=".4" />
       </>
     );
@@ -477,6 +609,40 @@ function GraphicObject({
       )}
       {shape}
     </g>
+  );
+}
+export function CarouselDirectionArtwork({
+  subject,
+  scene,
+  sceneIndex,
+  approach,
+  motif,
+  accent,
+  paper,
+  ink,
+}: {
+  subject: CarouselPlan["subject"];
+  scene: string;
+  sceneIndex: number;
+  approach: "product" | "symbolic" | "environmental";
+  motif: string;
+  accent: string;
+  paper: string;
+  ink: string;
+}) {
+  return (
+    <svg width="600" height="600" viewBox="0 0 600 600" aria-hidden="true">
+      <GraphicObject
+        subject={subject}
+        scene={scene}
+        sceneIndex={sceneIndex}
+        approach={approach}
+        motif={motif}
+        accent={accent}
+        paper={paper}
+        ink={ink}
+      />
+    </svg>
   );
 }
 export function PictureCard({

@@ -44,6 +44,8 @@ This live run exposed a real weakness before the latest change: the earlier mode
 
 The live generation action took roughly 90 seconds. Selecting a direction does not require another AI call. Parser, direction-selection, malformed-response, and 3-to-5/5-to-3 scene-resizing checks pass. A short prompt is still enough to produce a connected story and three art directions, although customers may wait over a minute when the text model is under load.
 
+I also ran a short bakery prompt through storytelling mode. The LLM created a three-card arc (“Before the doors open” → “Morning warmth” → “A slice to share”) and the directions **Product Hero**, **The Morning Ritual**, and **Bakery Atmosphere**. The text renderer displayed the same copy with product, symbol, and environmental artwork. That first run exposed an off-subject cup and an unsupported “simple ingredients” statement; I added product-aware scene handling, a visible fact check, and a more explicit no-claims instruction. A subsequent live run kept the loaf through the CTA, returned no factual-warning items, and reported no browser errors. Its inspected preview is `outputs/design-study/llm-story-directions-verified.png`.
+
 ### Observed scorecard
 
 These scores are a design review of the inspected samples, not an audience study or a claim about actual scroll-through rates.
@@ -51,14 +53,14 @@ These scores are a design review of the inspected samples, not an audience study
 - Story connection: **8/10** — the short prompt gained an opening, development and closing invitation without requiring scene-by-scene instructions.
 - Prompt and scene fidelity: **8/10** — named scene order and colours are preserved; a repeated-cup mapping found during the first check was corrected to use the card's main visual description.
 - Composition and typography: **8/10** — strong serif headlines, clear hierarchy and varied hero, split and poster layouts; some longer headlines use four lines in the split layout.
-- Visual distinction: **8/10** — the latest live response produced a product study, a non-product symbolic sequence, and a setting-led sequence with visibly different artwork.
+- Visual distinction: **8/10** — live tea and bakery examples produced product-led, non-product symbolic, and setting-led sequences with visibly different artwork in both picture and text/story modes.
 - Brand handling: **9/10** — no brand name is invented, and explicit warm paper, deep green and copper tokens carry through the slides.
 - Export and technical quality: **9/10** — three full-size PNGs and the editable storyboard export together, with no browser errors.
 - Scroll-stop impact: **7/10 heuristic** — the opening has a clear product subject and the story has distinct visual rhythms, but only customer feedback can establish whether it stops a real feed scroll.
 
 ### Next goals
 
-1. Expand the procedural scene library beyond the tested tea, desk, window, infuser and hands motifs so more kinds of brands get scene-specific art instead of a generic fallback.
+1. Expand the procedural scene library beyond the tested tea, bakery, desk, window, infuser and hands motifs so more kinds of brands get scene-specific art instead of a generic fallback.
 2. Keep a short headline rhythm on narrow layouts; the current renderer fits the copy, but four-line headlines can be tightened for faster scanning.
 3. Collect customer approval and rejection on the opening card and selected art direction. Use that feedback to rank future examples and prompt patterns.
 4. Use authorized product photography or an available image-generation provider when customers need photo-real product scenes. Procedural illustrations remain deterministic and editable, but they are not photographs.
@@ -83,6 +85,7 @@ The active Gemini image endpoint previously reported zero image-generation quota
 - Brand Studio, topic suggestions, three model-created art directions and direct downloads: `web/carousel/Studio.tsx`
 - Automatic content-mode inference: `web/lib/carousel-design.ts`
 - Product, symbolic and environmental illustration grammars: `web/carousel/PictureCard.tsx`
+- Direction-aware text/story layouts and product-specific desk art: `web/carousel/Card.tsx`
 - Distinct bakery sample: `web/lib/carousel.ts`
 - Prompt-first layout and direction previews: `web/carousel/carousel.css`
 

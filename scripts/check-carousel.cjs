@@ -1,13 +1,22 @@
 require("sucrase/register");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const React = require("react");
+globalThis.React = React;
+const { renderToStaticMarkup } = require("react-dom/server");
+const directionTestBrand = require("../web/lib/brand.ts").NEUTRAL;
 const {
   exampleCarousel,
   mergeCarouselRevision,
   parseCarousel,
   selectCarouselDirection,
 } = require("../web/lib/carousel.ts");
-const { cardLayout, wrapCardText } = require("../web/carousel/Card.tsx");
+const { CarouselDirectionArtwork } = require("../web/carousel/PictureCard.tsx");
+const {
+  CarouselCard,
+  cardLayout,
+  wrapCardText,
+} = require("../web/carousel/Card.tsx");
 const { zipFiles } = require("../web/carousel/export.ts");
 (async () => {
   for (const count of [3, 5])
@@ -127,6 +136,78 @@ const { zipFiles } = require("../web/carousel/export.ts");
     mergedRevision.creativeDirections[0].scenes[1].visualDescription,
     withDirections.creativeDirections[0].scenes[1].visualDescription,
   );
+  const textDirections = ["product", "symbolic", "environmental"].map(
+    (visualApproach, directionIndex) => ({
+      id: `text-direction-${directionIndex + 1}`,
+      name: `Direction ${directionIndex + 1}`,
+      concept: `A distinct visual concept ${directionIndex + 1}.`,
+      motif: "A copper line carries the day into rest.",
+      visualApproach,
+      scenes: source.cards.map((card, index) => ({
+        visualDescription:
+          [
+            "A small teacup sits beside a journal.",
+            "Copper lines unfold around a quiet pause.",
+            "A wide window opens onto a garden.",
+          ][(index + directionIndex) % 3],
+        imagePrompt: `Scene ${index + 1} for ${visualApproach}.`,
+      })),
+    }),
+  );
+  const storySource = exampleCarousel(3, "story", "editorial", "portrait");
+  const textPlan = {
+    ...exampleCarousel(3, "story", "editorial", "portrait"),
+    brandName: "",
+    subject: "tea",
+    creativeDirections: textDirections,
+    selectedDirectionId: textDirections[0].id,
+    cards: storySource.cards.map((card, index) => ({
+      ...card,
+      visualDescription: textDirections[0].scenes[index].visualDescription,
+      imagePrompt: textDirections[0].scenes[index].imagePrompt,
+    })),
+  };
+  const textDirectionRenders = textDirections.map((direction) =>
+    renderToStaticMarkup(
+      React.createElement(CarouselCard, {
+        plan: { ...textPlan, selectedDirectionId: direction.id },
+        brand: directionTestBrand,
+        index: 0,
+        media: [],
+      }),
+    ),
+  );
+  assert.equal(new Set(textDirectionRenders).size, 3);
+  assert.ok(textDirectionRenders.every((markup) => !markup.includes("Swipe")));
+  for (let index = 0; index < textPlan.cards.length; index++)
+    assert.equal(cardLayout(textPlan, index).overflow, false);
+  const breadArtwork = renderToStaticMarkup(
+    React.createElement(CarouselDirectionArtwork, {
+      subject: "bread",
+      scene: "A cup sits at the bakery table beside the loaf.",
+      sceneIndex: 2,
+      approach: "product",
+      motif: "A loaf moves into a shared moment.",
+      accent: "#b87546",
+      paper: "#f4ecdc",
+      ink: "#173b32",
+    }),
+  );
+  assert.match(breadArtwork, /M65 350/);
+  assert.doesNotMatch(breadArtwork, /M152 252H424/);
+  const teaDeskArtwork = renderToStaticMarkup(
+    React.createElement(CarouselDirectionArtwork, {
+      subject: "tea",
+      scene: "A teacup and journal rest on a crowded desk.",
+      sceneIndex: 0,
+      approach: "product",
+      motif: "A cup pauses beside a notebook.",
+      accent: "#b87546",
+      paper: "#f4ecdc",
+      ink: "#173b32",
+    }),
+  );
+  assert.match(teaDeskArtwork, /M248 277H424/);
   const malformedDirections = parseCarousel(
     JSON.stringify({ ...source, creativeDirections: [null, {}, { scenes: [null] }] }),
     3,
@@ -151,7 +232,7 @@ const { zipFiles } = require("../web/carousel/export.ts");
     Buffer.from(await zip.arrayBuffer()),
   );
   console.log(
-    "Carousel: 24 count/mode/style/format combinations, safe text layout, malformed output and ZIP fixture passed.",
+    "Carousel: 24 count/mode/style/format combinations, three-direction text art, subject-specific scenes, safe text layout, fact checks, malformed output and ZIP fixture passed.",
   );
 })().catch((e) => {
   console.error(e);
@@ -294,6 +375,19 @@ assert.ok(
     { ...p, cards: [{ ...p.cards[0], headline: "Save 90% today" }] },
     "No discount supplied",
   ).length,
+);
+assert.ok(
+  factualWarnings(
+    { ...p, cards: [{ ...p.cards[0], description: "Made with simple ingredients." }] },
+    "A neighbourhood bakery story",
+  ).some((warning) => warning.includes("simple ingredients")),
+);
+assert.equal(
+  factualWarnings(
+    { ...p, cards: [{ ...p.cards[0], description: "Made with simple ingredients." }] },
+    "Our simple ingredients make this loaf special",
+  ).length,
+  0,
 );
 for (const background of [
   "#b68449",

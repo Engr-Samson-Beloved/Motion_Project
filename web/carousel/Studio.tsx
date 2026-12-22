@@ -1228,7 +1228,7 @@ export function CarouselStudio({
           <div className="storyboard-review">
             <p>Slides save automatically. Check your wording and brand details before sharing.</p>
             {factChecks.length > 0 && (
-              <details>
+              <details open>
                 <summary>Check these details</summary>
                 <ul>
                   {factChecks.map((w) => (

@@ -1,4 +1,8 @@
-import { PictureCard, pictureLayout } from "./PictureCard";
+import {
+  CarouselDirectionArtwork,
+  PictureCard,
+  pictureLayout,
+} from "./PictureCard";
 import type { CarouselMedia } from "../lib/carousel-design";
 import { imageSizes } from "../lib/carousel-design";
 import type { FC } from "react";
@@ -83,12 +87,20 @@ export function cardLayout(plan: CarouselPlan, index: number) {
   }
   const c = plan.cards[index],
     height = imageSizes[plan.format][1],
-    serif = plan.style === "editorial";
-  let size = plan.style === "bold" ? 116 : 106;
-  let lines = wrapCardText(c.headline, 850, size, serif);
+    serif = plan.style === "editorial",
+    hasCreativeDirections = plan.creativeDirections?.length === 3;
+  let size = hasCreativeDirections
+    ? plan.style === "bold"
+      ? 100
+      : 92
+    : plan.style === "bold"
+      ? 116
+      : 106;
+  const textWidth = hasCreativeDirections ? 480 : 850;
+  let lines = wrapCardText(c.headline, textWidth, size, serif);
   const descriptions = wrapCardText(
     plan.mode === "story" ? c.description : "",
-    780,
+    hasCreativeDirections ? 450 : 780,
     31,
   );
   const top = plan.mode === "story" ? 390 : 250 + (index % 2) * 90;
@@ -99,7 +111,7 @@ export function cardLayout(plan: CarouselPlan, index: number) {
     (descriptions.length ? 76 + Math.min(descriptions.length, 4) * 44 : 0);
   while (size > 48 && lines.length * size * 1.08 > available) {
     size -= 2;
-    lines = wrapCardText(c.headline, 850, size, serif);
+    lines = wrapCardText(c.headline, textWidth, size, serif);
   }
   return {
     height,
@@ -138,6 +150,10 @@ export const CarouselCard: FC<{
     l = cardLayout(plan, index),
     bold = plan.style === "bold",
     minimal = plan.style === "minimal";
+  const direction = plan.creativeDirections?.find(
+    (item) => item.id === plan.selectedDirectionId,
+  );
+  const directionScene = direction?.scenes[index];
   const background = bold && index % 2 === 1 ? brand.accent : brand.ground,
     ink = contrast(background),
     accent = contrast(brand.accent) === ink ? brand.accent : ink;
@@ -196,6 +212,23 @@ export const CarouselCard: FC<{
         {String(plan.cards.length).padStart(2, "0")}
       </text>
       <path d="M90 125H990" stroke={ink} opacity=".2" />
+      {direction && directionScene && (
+        <g
+          transform={`translate(580 ${Math.max(260, l.height - 690)}) scale(.68)`}
+          opacity=".9"
+        >
+          <CarouselDirectionArtwork
+            subject={plan.subject}
+            scene={directionScene.visualDescription}
+            sceneIndex={index}
+            approach={direction.visualApproach}
+            motif={direction.motif || plan.motif}
+            accent={brand.accent}
+            paper={background}
+            ink={ink}
+          />
+        </g>
+      )}
       {plan.mode === "story" && c.icon !== "none" && (
         <g
           transform={`translate(${index % 2 ? 800 : 90},190) scale(1.5)`}
@@ -254,16 +287,6 @@ export const CarouselCard: FC<{
         stroke={accent}
         strokeWidth="4"
       />
-      <text
-        x="990"
-        y={l.height - 65}
-        textAnchor="end"
-        fill={ink}
-        fontFamily="Arial, sans-serif"
-        fontSize="20"
-      >
-        {index === 0 && plan.cards.length > 1 ? "Swipe" : ""}
-      </text>
     </svg>
   );
 };
