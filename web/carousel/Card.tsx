@@ -109,7 +109,10 @@ export function cardLayout(plan: CarouselPlan, index: number) {
     top -
     240 -
     (descriptions.length ? 76 + Math.min(descriptions.length, 4) * 44 : 0);
-  while (size > 48 && lines.length * size * 1.08 > available) {
+  while (
+    size > 48 &&
+    (lines.length > 3 || lines.length * size * 1.08 > available)
+  ) {
     size -= 2;
     lines = wrapCardText(c.headline, textWidth, size, serif);
   }
@@ -198,7 +201,7 @@ export const CarouselCard: FC<{
         fontSize="22"
         letterSpacing="3"
       >
-        {plan.brandName.slice(0, 55) || "A story in motion"}
+        {(plan.brandName || plan.title).slice(0, 55)}
       </text>
       <text
         x="990"

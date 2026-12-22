@@ -20,6 +20,7 @@ import {
 import {
   carouselIcons,
   carouselPrompt,
+  carouselModeLabel,
   mergeCarouselRevision,
   parseCarousel,
   selectCarouselDirection,
@@ -138,7 +139,14 @@ export function CarouselStudio({
       if (!active) return;
       const found = drafts.find((d) => d.id === id);
       if (found) {
-        setPlan(found.plan);
+        setPlan(
+          enrichPlan(
+            found.plan,
+            found.brief,
+            found.plan.mode,
+            found.media || [],
+          ),
+        );
         setBrand(found.brand);
         setBrief(found.brief);
         setCount(found.plan.cards.length as 1 | 3 | 5);
@@ -1188,12 +1196,7 @@ export function CarouselStudio({
             <div>
               <h2>{display.title}</h2>
               <p>
-                {display.cards.length} cards ·{" "}
-                {display.mode === "story" || display.mode === "picture"
-                  ? "Connected story"
-                  : display.mode === "information"
-                    ? "Information-led"
-                    : "Text-led"}
+                {display.cards.length} cards · {carouselModeLabel(display.mode)}
               </p>
             </div>
             <div className="carousel-actions">

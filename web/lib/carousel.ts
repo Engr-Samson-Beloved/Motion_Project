@@ -1,5 +1,13 @@
 import type { BrandProfile } from "./brand";
 export type CarouselMode = "text" | "story" | "picture" | "information";
+export const carouselModeLabel = (mode: CarouselMode) =>
+  mode === "picture"
+    ? "Picture-led story"
+    : mode === "story"
+      ? "Connected story"
+      : mode === "information"
+        ? "Information-led"
+        : "Text-led";
 export type CarouselStyle =
   | "editorial"
   | "bold"
@@ -61,6 +69,7 @@ export type CarouselPlan = {
     | "coffee"
     | "tea"
     | "bread"
+    | "pottery"
     | "bottle"
     | "device"
     | "leaf"
@@ -194,6 +203,7 @@ export function parseCarousel(
       "coffee",
       "tea",
       "bread",
+      "pottery",
       "bottle",
       "device",
       "leaf",

@@ -10,6 +10,7 @@ const {
   mergeCarouselRevision,
   parseCarousel,
   selectCarouselDirection,
+  carouselModeLabel,
 } = require("../web/lib/carousel.ts");
 const { CarouselDirectionArtwork, PictureCard, pictureLayout } = require("../web/carousel/PictureCard.tsx");
 const { FactCheckNotice } = require("../web/carousel/FactCheckNotice.tsx");
@@ -159,6 +160,7 @@ const { zipFiles } = require("../web/carousel/export.ts");
   const textPlan = {
     ...exampleCarousel(3, "story", "editorial", "portrait"),
     brandName: "",
+    title: "Ceramics Studio Opening",
     subject: "tea",
     creativeDirections: textDirections,
     selectedDirectionId: textDirections[0].id,
@@ -180,6 +182,8 @@ const { zipFiles } = require("../web/carousel/export.ts");
   );
   assert.equal(new Set(textDirectionRenders).size, 3);
   assert.ok(textDirectionRenders.every((markup) => !markup.includes("Swipe")));
+  assert.ok(textDirectionRenders.every((markup) => !markup.includes("A story in motion")));
+  assert.ok(textDirectionRenders.every((markup) => markup.includes("Ceramics Studio Opening")));
   for (let index = 0; index < textPlan.cards.length; index++)
     assert.equal(cardLayout(textPlan, index).overflow, false);
   const breadArtwork = renderToStaticMarkup(
@@ -214,6 +218,7 @@ const { zipFiles } = require("../web/carousel/export.ts");
     "coffee",
     "tea",
     "bread",
+    "pottery",
     "bottle",
     "device",
     "leaf",
@@ -300,6 +305,18 @@ assert.equal(expanded.cards[4].headline, three.cards[2].headline);
 assert.equal(expanded.creativeDirections[0].scenes.length, 5);
 assert.ok(expanded.creativeDirections[0].scenes[1].visualDescription.startsWith("A transition from"));
 assert.equal(cardLayout(expanded, 1).overflow, true);
+const narrowTextPlan = {
+  ...exampleCarousel(3, "text", "editorial", "portrait"),
+  cards: exampleCarousel(3, "text", "editorial", "portrait").cards.map(
+    (card, index) =>
+      index === 0 ? { ...card, headline: "A new studio is taking shape" } : card,
+  ),
+  creativeDirections: withFiveDirectionScenes(3),
+};
+const narrowTextLayout = cardLayout(narrowTextPlan, 0);
+assert.equal(narrowTextLayout.lines.length, 3);
+assert.ok(narrowTextLayout.size < 92);
+assert.equal(narrowTextLayout.overflow, false);
 
 const {
   enrichPlan,
@@ -309,9 +326,15 @@ const {
   inferCarouselMode,
   inferBrandPalette,
   inferIllustrationScene,
+  inferSubject,
+  subjectMatchesBrief,
 } = require("../web/lib/carousel-design.ts");
 const { NEUTRAL } = require("../web/lib/brand.ts");
 const { inkOn, contrastRatio } = require("../web/carousel/PictureCard.tsx");
+assert.equal(carouselModeLabel("picture"), "Picture-led story");
+assert.equal(carouselModeLabel("story"), "Connected story");
+assert.equal(carouselModeLabel("information"), "Information-led");
+assert.equal(carouselModeLabel("text"), "Text-led");
 let designs = 0;
 for (const count of [1, 3, 5])
   for (const mode of ["picture", "information"])
@@ -348,6 +371,81 @@ const p = enrichPlan(
   ],
 );
 assert.equal(p.subject, "bread");
+const potteryBrief =
+  "A neighborhood ceramics studio is opening. Create a three-card carousel about the new pottery studio.";
+assert.equal(inferSubject(potteryBrief), "pottery");
+assert.equal(subjectMatchesBrief("bread", potteryBrief), false);
+const wrongPotteryPlan = {
+  ...exampleCarousel(3, "text", "editorial", "portrait"),
+  subject: "bread",
+  motif: "bread",
+  creativeDirections: ["product", "symbolic", "environmental"].map(
+    (visualApproach) => ({
+      id: visualApproach,
+      name: visualApproach,
+      concept: "One opening idea in a new treatment.",
+      motif: "bread",
+      visualApproach,
+      scenes: exampleCarousel(3, "text", "editorial", "portrait").cards.map(
+        (card) => ({
+          visualDescription: card.visualDescription || "Clay takes shape on a wheel.",
+          imagePrompt: card.imagePrompt || "A pottery studio scene.",
+        }),
+      ),
+    }),
+  ),
+};
+const correctedPotteryPlan = enrichPlan(
+  wrongPotteryPlan,
+  potteryBrief,
+  "text",
+  [],
+);
+assert.equal(correctedPotteryPlan.motif, "A clay coil opens into a studio arch.");
+assert.ok(
+  correctedPotteryPlan.creativeDirections.every(
+    (direction) => direction.motif === correctedPotteryPlan.motif,
+  ),
+);
+assert.equal(
+  enrichPlan(
+    { ...exampleCarousel(3, "picture", "studio", "portrait"), subject: "bread" },
+    potteryBrief,
+    "picture",
+    [],
+  ).subject,
+  "pottery",
+  "A clear ceramics brief should correct a conflicting model subject.",
+);
+const invoiceBrief =
+  "An invoice app for freelance illustrators. Show a calm handoff.";
+const misclassifiedInvoicePlan = enrichPlan(
+  { ...exampleCarousel(3, "picture", "studio", "portrait"), subject: "parcel" },
+  invoiceBrief,
+  "picture",
+  [],
+);
+assert.equal(misclassifiedInvoicePlan.subject, "device");
+assert.equal(
+  enrichPlan(
+    { ...exampleCarousel(3, "picture", "studio", "portrait"), subject: "bread" },
+    "A small brand with a poetic campaign",
+    "picture",
+    [],
+  ).subject,
+  "abstract",
+  "Do not keep a concrete model subject when the brief gives no supporting cue.",
+);
+assert.equal(
+  enrichPlan(
+    { ...exampleCarousel(3, "picture", "studio", "portrait"), subject: "parcel" },
+    "A new online clothing shop wants a concise brand introduction.",
+    "picture",
+    [],
+  ).subject,
+  "abstract",
+  "An online shop without a shipping cue should not become a parcel illustration.",
+);
 assert.equal(
   inferCarouselMode("Make a carousel. Do not invent facts, prices or links."),
   "picture",
@@ -427,7 +525,7 @@ const ungroundedSoftwareStory = {
       ...p.cards[0],
       headline: "Know exactly what is due",
       description:
-        "Designed to show sent, pending, and completed invoices together in one calm space. Clear visual timelines keep cash flow predictable without the stress. Tap the send button to dispatch the invoice via email directly from the app. View real-time progress from sent to processing. Start with a free trial today.",
+        "Designed to show sent, pending, and completed invoices together in one calm space. Clear visual timelines keep cash flow predictable without the stress. Tap the send button to dispatch the invoice via email directly from the app. View real-time progress from sent to processing. Create professional documents at your desk with ease. Experience a simple, streamlined conclusion to your project. Start with a free trial today.",
     },
   ],
 };
@@ -435,7 +533,7 @@ const softwareWarnings = factualWarnings(
   ungroundedSoftwareStory,
   "A quiet budgeting app helps new freelancers stay on top of their invoices.",
 );
-for (const claim of ["exactly", "timelines", "cash flow", "predictable", "without the stress", "free trial", "designed to", "pending", "completed", "one calm space", "send button", "via email", "directly from the app", "real-time", "processing"])
+for (const claim of ["exactly", "timelines", "cash flow", "predictable", "without the stress", "free trial", "designed to", "pending", "completed", "one calm space", "send button", "via email", "directly from the app", "real-time", "processing", "professional", "with ease", "simple", "streamlined"])
   assert.ok(
     softwareWarnings.some((warning) => warning.toLowerCase().includes(claim)),
     `Expected an unsupported ${claim} claim to be flagged`,
@@ -449,6 +547,9 @@ assert.match(factNotice, /free trial/);
 assert.match(factNotice, /pending/);
 assert.match(factNotice, /real-time/);
 assert.match(factNotice, /processing/);
+assert.match(factNotice, /professional/);
+assert.match(factNotice, /with ease/);
+assert.match(factNotice, /streamlined/);
 assert.equal(
   renderToStaticMarkup(React.createElement(FactCheckNotice, { checks: [] })),
   "",
@@ -456,7 +557,7 @@ assert.equal(
 assert.equal(
   factualWarnings(
     ungroundedSoftwareStory,
-    "A quiet budgeting app is designed to show sent, pending, and completed invoices together in one calm space, offers a free trial with visual timelines and predictable cash flow, without the stress. It has a send button, sends invoice via email directly from the app. Know exactly what is due. View real-time progress from sent to processing.",
+    "A quiet budgeting app is designed to show sent, pending, and completed invoices together in one calm space, offers a free trial with visual timelines and predictable cash flow, without the stress. It has a send button, sends invoice via email directly from the app. Know exactly what is due. View real-time progress from sent to processing. Create professional documents at the desk with ease and offer a simple, streamlined conclusion.",
   ).length,
   0,
 );
@@ -532,6 +633,32 @@ const devicePicturePlan = {
     { headline: "Choose the next small step", description: "Explore a calmer way to organize your work.", visualDescription: "A completed invoice sequence.", eyebrow: "", icon: "none", role: "invitation" },
   ],
 };
+const productDeviceMarkup = renderToStaticMarkup(
+  React.createElement(CarouselDirectionArtwork, {
+    subject: misclassifiedInvoicePlan.subject,
+    scene: "A fountain pen touching an invoice on a warm desk.",
+    sceneIndex: 0,
+    approach: "product",
+    motif: "paper",
+    accent: "#b87546",
+    paper: "#f4ecdc",
+    ink: "#173b32",
+  }),
+);
+assert.match(productDeviceMarkup, /width="220" height="340"/);
+const workflowSymbolMarkup = renderToStaticMarkup(
+  React.createElement(CarouselDirectionArtwork, {
+    subject: "device",
+    scene: "A copper sphere rolls across a cream plane.",
+    sceneIndex: 0,
+    approach: "symbolic",
+    motif: "abstract",
+    accent: "#b87546",
+    paper: "#f4ecdc",
+    ink: "#173b32",
+  }),
+);
+assert.match(workflowSymbolMarkup, /M74 452C95 452 78 374 132 374/);
 const devicePictureRenders = devicePicturePlan.cards.map((_, index) =>
   renderToStaticMarkup(
     React.createElement(PictureCard, {

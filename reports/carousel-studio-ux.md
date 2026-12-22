@@ -52,11 +52,11 @@ These scores are a design review of the inspected samples, not an audience study
 
 - Story connection: **8/10** — the short prompt gained an opening, development and closing invitation without requiring scene-by-scene instructions.
 - Prompt and scene fidelity: **8/10** — named scene order and colours are preserved; a repeated-cup mapping found during the first check was corrected to use the card's main visual description.
-- Composition and typography: **8/10** — strong serif headlines, clear hierarchy and varied hero, split and poster layouts; some longer headlines use four lines in the split layout.
+- Composition and typography: **8/10** — strong serif headlines, clear hierarchy and varied hero, split and poster layouts; the text fit now targets three lines, though not every longer copy combination has been checked.
 - Visual distinction: **8/10** — live tea and bakery examples produced product-led, non-product symbolic, and setting-led sequences with visibly different artwork in both picture and text/story modes.
 - Brand handling: **9/10** — no brand name is invented, and explicit warm paper, deep green and copper tokens carry through the slides.
 - Export and technical quality: **9/10** — three full-size PNGs and the editable storyboard export together, with no browser errors.
-- Scroll-stop impact: **7/10 heuristic** — the opening has a clear product subject and the story has distinct visual rhythms, but only customer feedback can establish whether it stops a real feed scroll.
+- Scroll-stop impact: **Not scored** — the opening has a clear product subject and the story has distinct visual rhythms, but only customer feedback can establish whether it stops a real feed scroll.
 
 ### Next goals
 
@@ -73,22 +73,23 @@ On 22 December 2026, a short software-brand brief was run in the local app: “A
 
 The live output exposed a copy-trust gap: it added an unprovided invoice-status view (“sent, pending, and completed”) and claimed the app was “designed to” organize incoming work. An earlier response to the same brief added a free trial, predictable cash flow and stress-reduction language. The initial guard did not catch the more specific dashboard copy. The prompt now explicitly prohibits invented offers and emotional, productivity or financial outcomes. The local claim checker also flags unsupported offer, benefit, capability and status-list wording; regression coverage uses the exact phrases from both live outputs.
 
-The product-led story art carries a three-beat phone screen sequence: invoice rows, a due-date rhythm, then a completion mark. A rendered comparison is at `outputs/design-study/device-story-progression.png`. Picture-led software uses the separate tablet renderer; it now progresses through the same three beats, with a controlled render at `outputs/design-study/software-picture-progression.png`. The headline-spacing adjustment was inspected in the controlled full-size picture render; the latest live model screenshot predates it. This is a targeted generalization check, not evidence that every software brief will be accurate. The expanded warning rules and the open customer-facing warning panel have regression coverage, but the final rules have not yet been exercised in a fresh live model run.
+The product-led story art carries a three-beat phone screen sequence: invoice rows, a due-date rhythm, then a completion mark. A rendered comparison is at `outputs/design-study/device-story-progression.png`. Picture-led software uses the separate tablet renderer; it now progresses through the same three beats, with a controlled render at `outputs/design-study/software-picture-progression.png` and an inspected live screenshot at `outputs/design-study/live-software-picture-led-after-fix.png`. This is a targeted generalization check, not evidence that every software brief will be accurate. The expanded warning rules are tested against actual model-produced copy in the customer-facing panel; they still need a fresh model response to show whether the prompt avoids those claims in the first place.
 
 ### Current software-story scorecard
 
 - Narrative continuity: **7/10** — the hook, status and invitation connect, but the last card restates invoice tracking instead of advancing the story.
 - Visual direction distinction: **7/10** — product, symbolic and environmental treatments are recognizable; symbolic metaphors remain more generic than the product-led treatment.
 - Composition: **7/10** — product sits beside clear editorial copy and the shared progress line links the cards; long headlines take several lines.
-- Typography: **6/10** — hierarchy and contrast are clear; word spacing is improved in the controlled render, while a fresh live screenshot is still needed to review the model's real headlines after that change.
-- Copy trust: **4/10** — the live model added unsupported product capabilities and outcomes. The new guard should surface these for review, but those exact alerts still need a post-change live confirmation.
+- Typography: **7/10** — the live invoice headlines are legible and the latest text fitting is present in the rendered output; longer display headlines still take several lines.
+- Copy trust: **6/10** — the post-change live result surfaced five unsupported phrases in the customer-facing review panel. It still permits export and asks the customer to verify rather than safely rewriting the claims.
 - Technical rendering: **9/10** — all cards rendered and downloaded with no browser errors; the renderer is deterministic.
 
 ### Remaining validation gaps
 
-1. Run a fresh live picture-led software prompt to confirm generated scene descriptions route through the new tablet sequence.
-2. Re-run the software and skincare prompts when another model call is worthwhile, then confirm the expanded live warnings against any unsupported copy.
-3. Collect customer approval or rejection before making a scroll-stop claim.
+1. The live picture-led software prompt and export now confirm the tablet sequence; inspect more software categories because this only covers invoice workflows.
+2. Re-run skincare after the final claim-rule changes when another model call is worthwhile.
+3. Broaden the procedural illustration library and check category selection for businesses outside its current subjects.
+4. Collect customer approval or rejection before making a scroll-stop claim.
 
 ## Live software interface generalization
 
@@ -101,6 +102,33 @@ I reran the same prompt after that change. It returned three directions (Product
 On 22 December 2026, the local app was run with: “A new skincare serum helps people build an evening ritual. Show a calm, tactile bottle across three connected slides.” It produced “A moment of calm”, “Texture and touch” and “Restorative stillness”, plus Product-led **Tactile Product Focus**, Symbol-led **Evening Stillness Metaphor** and Setting-led **Atmospheric Interior Ritual** directions. The browser reported no page errors. The live screenshot is `outputs/design-study/llm-skincare-picture-final.png`.
 
 The generated directions were distinct, but the first selected product-led export repeated the same bottle pose across its opening and ending cards. The bottle renderer now gives serum scenes a hero halo, a tilted drop with a pipette in the middle, and a bottle on a crescent-lit plinth at the end. The updated full-size controlled render is `outputs/design-study/skincare-scene-progression.png`; it verifies the art grammar without another model request. The live generation also introduced “cooling” and “restorative” cosmetic claims not supplied by the brief. The factual checker now flags those terms for skincare briefs, and regression coverage verifies the open warning panel. The live model has not been called again since those final changes.
+
+## Picture-led software and text-led ceramics verification
+
+Two short customer prompts were run through the configured text model earlier in this work. The invoice prompt produced a picture-led three-card flow, “Draft your invoice” → “Track your progress” → “Hand off with calm”, and three directions: Product Hero Studio, Geometric Growth Abstract, and Atmospheric Workspace Study. A real export contained three PNG slides and editable storyboard JSON. The selected product illustration now progresses from a phone-shaped invoice form to a status timeline and a completed handoff mark. The customer-facing review panel surfaced five unverified phrases from that model response: “professional”, “with ease”, “sent”, “simple”, and “streamlined”. This makes the risk visible, but the customer still needs to revise or verify the copy before export.
+
+The ceramics prompt requested a text-only three-card story about a neighborhood studio opening. Its original generated plan incorrectly classified the subject as bread. I seeded that saved generated plan into an isolated browser session and restored it through the actual app; the subject is now pottery, the same three headlines remain in order, and the saved result updates without another text-model request. The only intercepted API request was the brand-image availability check; no `/api/ai` generation call occurred. I inspected the full-size three-slide export and all three were included with `storyboard.json`. The new renderer shows a formed clay vessel, a cobalt spiral, and a studio doorway across the symbolic sequence; product previews show clay, glazed ware and tools; the setting direction shows shelves and a studio window. The text mode kept the opening headline to three lines.
+
+The subject safeguard now maps a clear subject from the prompt and rejects unsupported model categories. It also replaces an exact stale subject label in the plan and direction motifs, so the pottery blueprint no longer says “bread”. Regression checks verify that a pottery brief cannot retain “bread” and an online clothing shop without a shipping cue cannot become a parcel illustration. Unlisted categories fall back to an abstract treatment while keeping the model's scene descriptions. This prevents mismatched artwork; it does not replace the still-needed expansion of the subject-specific art library. Text/story slides with no supplied brand name also use the composition title instead of repeating “A story in motion”.
+
+### Latest sample scorecards
+
+Scores describe the inspected artifacts and code behaviour, not audience results.
+
+| Category | Invoice picture-led | Ceramics text-led | Evidence and remaining gap |
+| --- | ---: | ---: | --- |
+| Connected story | 8/10 | 8/10 | Both use a clear opening, development and close; the invoice invitation still makes an unsupported quality claim. |
+| Composition | 8/10 | 7/10 | Invoice scenes use strong subject scale and varied layouts; ceramics text leaves generous room but its illustrations remain modest line art. |
+| Typography | 8/10 | 7/10 | Invoice headlines are clear; ceramics uses three-line hooks, though longer copy can still feel plain. |
+| Visual distinction | 8/10 | 7/10 | Three named invoice directions and three pottery art grammars render differently; the symbolic pottery sequence remains deliberately abstract. |
+| Subject fidelity | 9/10 | 9/10 after restore | Invoice is drawn as a screen-based tool; ceramics now corrects the saved bread classification. More categories are still untested. |
+| Copy trust | 6/10 | 8/10 | Invoice warnings are visible but not automatically resolved; the ceramics copy has no flagged phrase in this sample. |
+| Export and rendering | 9/10 | 9/10 | Each export has three PNGs plus storyboard JSON, with no browser exceptions. |
+| Scroll-stop impact | Not scored | Not scored | Requires actual customer feedback in a feed; preview inspection cannot establish it. |
+
+The invoice screenshot is `outputs/design-study/live-software-picture-led-after-fix.png`. Its export is `outputs/design-study/live-software-export/Freelance-Invoicing-Flow.zip`. The restored ceramics screenshot is `outputs/design-study/live-text-led-ceramics-after-subject-fix.png`; the final export is `outputs/design-study/live-text-led-pottery-export.zip`, with extracted frames under `outputs/design-study/live-text-led-pottery-export/`.
+
+This is stronger evidence than a component-only render check, but it does not establish consistent quality for every short prompt or brand category. Human approval/rejection records remain empty until customers review and rate the work.
 
 
 ## Quality rules retained from the references

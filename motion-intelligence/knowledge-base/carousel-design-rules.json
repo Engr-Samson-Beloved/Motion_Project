@@ -5,6 +5,8 @@
   "humanApprovedExamples": [],
   "principles": [
     "Start from the subject, its material and audience rather than a universal card template.",
+    "When the customer brief names a clear subject, correct a conflicting model subject before rendering; digital products should read as screen-based tools.",
+    "Only keep a concrete model subject when the brief supports that category; for an unlisted product or service, use an abstract visual treatment and preserve its real subject in scene descriptions.",
     "For picture-led work, a meaningful large image carries the opening idea; typography stays separate and editable.",
     "Keep inspiration and actual product assets in different roles. Never copy reference brands, claims or contact details.",
     "Offer three visibly different background, type and illustration treatments without making three paid image calls.",
@@ -17,6 +19,6 @@
     "Review words, image details and factual values before exporting. Do not record automated tests as human approval.",
     "Customer visual taste overrides aesthetic defaults; website-specific bans are not carousel rules."
   ],
-  "antiPatterns": ["same small icon over every headline", "unrelated decorative shapes", "every card centered identically", "invented numbers or URLs", "repeated generic swipe arrows", "rasterized misspelled headlines", "automatic paid image batches", "retrying an exhausted image quota"],
+  "antiPatterns": ["same small icon over every headline", "unrelated decorative shapes", "every card centered identically", "invented numbers or URLs", "repeated generic swipe arrows", "repeated generic identity copy when a composition-specific title is available", "rasterized misspelled headlines", "a model subject overriding a clear customer brief", "accepting an unrelated model subject when the customer's category is not in the illustration library", "software or invoices drawn as a shipping box", "generic symbolic shapes that do not advance the story", "automatic paid image batches", "retrying an exhausted image quota"],
   "runtimeIntegration": ["web/lib/carousel-design.ts", "web/carousel/PictureCard.tsx", "web/carousel/Studio.tsx"]
 }
