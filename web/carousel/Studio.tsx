@@ -4,8 +4,8 @@ import {
   enrichPlan,
   inspirationSystem,
   styleBlock,
-  storyboardSignature,
   factualWarnings,
+  inferCarouselMode,
   type CarouselMedia,
 } from "../lib/carousel-design";
 import { useEffect, useRef, useState } from "react";
@@ -44,6 +44,15 @@ const emberBrand: BrandProfile = {
   ink: "#382e26",
   accent: "#b68449",
 };
+const hearthBrand: BrandProfile = {
+  ...NEUTRAL,
+  id: "carousel-hearth",
+  name: "Hearth & Crumb",
+  ground: "#244a83",
+  ink: "#f5ecd9",
+  accent: "#e6ad58",
+};
+type TopicIdea = { title: string; angle: string };
 export function CarouselStudio({
   onBack,
   onProjects,
@@ -86,9 +95,9 @@ export function CarouselStudio({
     [edit, setEdit] = useState("");
   const [media, setMedia] = useState<CarouselMedia[]>([]),
     [inspirationSummary, setInspirationSummary] = useState(""),
-    [approved, setApproved] = useState(""),
     [imageBusy, setImageBusy] = useState(false),
     [exported, setExported] = useState<{ name: string; url: string }[]>([]);
+  const [topics, setTopics] = useState<TopicIdea[]>([]);
   const [exportScale, setExportScale] = useState(1);
   const [imageAvailable, setImageAvailable] = useState<boolean | null>(null);
   useEffect(() => {
@@ -105,6 +114,7 @@ export function CarouselStudio({
   );
   const [brands] = useState(() => [
     NEUTRAL,
+    hearthBrand,
     ...BUILT_IN_BRANDS.filter((b) => b.id !== "neutral"),
     ...loadCustomBrands(),
   ]);
@@ -129,7 +139,6 @@ export function CarouselStudio({
         setCount(found.plan.cards.length as 1 | 3 | 5);
         setMedia(found.media || []);
         setInspirationSummary(found.inspirationSummary || "");
-        setApproved(found.approvedSignature || "");
         setMode(found.plan.mode);
         setStyle(found.plan.style);
         setFormat(found.plan.format);
@@ -163,7 +172,6 @@ export function CarouselStudio({
         brief,
         media,
         inspirationSummary,
-        approvedSignature: approved,
         updatedAt: Date.now(),
       }).then((ok) =>
         setNotice(
@@ -186,7 +194,6 @@ export function CarouselStudio({
     format,
     media,
     inspirationSummary,
-    approved,
   ]);
   const change = (next: CarouselPlan) => {
     if (plan) history.current.push(plan);
@@ -202,14 +209,15 @@ export function CarouselStudio({
         media,
       ),
     card = display.cards[selected] || display.cards[0];
+  const directionPreviewIndices =
+    display.cards.length > 3
+      ? [0, Math.floor((display.cards.length - 1) / 2), display.cards.length - 1]
+      : display.cards.map((_, index) => index);
   const warnings = display.cards.flatMap((_, i) =>
     cardLayout(display, i).overflow
       ? [`Card ${i + 1}: add a headline or shorten copy to fit safely.`]
       : [],
   );
-  const reviewed =
-    Boolean(approved) &&
-    approved === storyboardSignature(display, brand, media);
   const factChecks = factualWarnings(display, brief);
   const addMedia = async (
     files: FileList | null,
@@ -308,6 +316,126 @@ export function CarouselStudio({
     } catch (e) {
       if (!controller.signal.aborted)
         setError(e instanceof Error ? e.message : "Reference review failed.");
+    } finally {
+      setBusy(false);
+      abort.current = null;
+    }
+  };
+  const refinePrompt = async () => {
+    if (!brief.trim() || busy || imageBusy) return;
+    const original = brief.trim();
+    const controller = new AbortController();
+    abort.current = controller;
+    setBusy(true);
+    setError("");
+    try {
+      const { generateComposition } = await import("../lib/providers");
+      const system = `You are a senior brand copywriter and carousel art director. Rewrite the customer's rough note as a clear, useful brief for a ${count}-card social carousel. Keep supplied names and exact facts. Never add statistics, prices, ingredients, awards, promises, links or contact details. Make the story specific to the real product or topic, with a strong opening, a connected progression and one natural ending. Describe the desired visual subject and feeling only when the brief supports it. Fill creative gaps without asking questions or making up business facts. Return a short plain-text prompt, not JSON and not the finished slide copy.`;
+      const identity = JSON.stringify({ system, original, count });
+      const digest = await crypto.subtle.digest(
+        "SHA-256",
+        new TextEncoder().encode(identity),
+      );
+      const key =
+        "carousel-refine-" +
+        Array.from(new Uint8Array(digest), (b) =>
+          b.toString(16).padStart(2, "0"),
+        ).join("");
+      const cached = await loadGenerationCheckpoint(key);
+      const output =
+        cached ??
+        (await generateComposition({
+          credentials: {
+            provider: "hosted",
+            apiKey: "",
+            model: "",
+            baseUrl: "",
+            effort: "good",
+          },
+          system,
+          prompt: original,
+          task: "refinement",
+          maxTokens: 1000,
+          signal: controller.signal,
+        }));
+      if (controller.signal.aborted) return;
+      if (!cached) await saveGenerationCheckpoint(key, output);
+      setBrief(output.trim());
+      setTopics([]);
+      setNotice("Prompt refined. Check the details, then create your carousel.");
+    } catch (e) {
+      if (!controller.signal.aborted)
+        setError(e instanceof Error ? e.message : "Prompt refinement failed.");
+    } finally {
+      setBusy(false);
+      abort.current = null;
+    }
+  };
+  const suggestTopics = async () => {
+    if (!brief.trim() || busy || imageBusy) return;
+    const controller = new AbortController();
+    abort.current = controller;
+    setBusy(true);
+    setError("");
+    try {
+      const { generateComposition } = await import("../lib/providers");
+      const system = `You are a brand editor planning social carousels. Return JSON only: {"topics":[{"title":"short topic name","angle":"one sentence describing the useful or emotional story this carousel can tell"}]}. Suggest exactly three meaningfully different topics grounded in the customer's actual brief. A topic can be a product use, customer moment, process, comparison, question, or small story. Never invent business facts, results, prices, ingredients, credentials, dates, locations, offers, or links. If details are missing, suggest safe themes that do not depend on those details. Do not write the slides yet.`;
+      const prompt = JSON.stringify({ brief: brief.trim(), brand: brand.name });
+      const identity = JSON.stringify({ system, prompt });
+      const digest = await crypto.subtle.digest(
+        "SHA-256",
+        new TextEncoder().encode(identity),
+      );
+      const key =
+        "carousel-topics-" +
+        Array.from(new Uint8Array(digest), (b) =>
+          b.toString(16).padStart(2, "0"),
+        ).join("");
+      const cached = await loadGenerationCheckpoint(key);
+      const output =
+        cached ??
+        (await generateComposition({
+          credentials: {
+            provider: "hosted",
+            apiKey: "",
+            model: "",
+            baseUrl: "",
+            effort: "good",
+          },
+          system,
+          prompt,
+          task: "planning",
+          maxTokens: 1100,
+          signal: controller.signal,
+        }));
+      if (controller.signal.aborted) return;
+      if (!cached) await saveGenerationCheckpoint(key, output);
+      const parsed = JSON.parse(
+        output
+          .trim()
+          .replace(/^```(?:json)?\s*/i, "")
+          .replace(/\s*```$/, ""),
+      );
+      const nextTopics = Array.isArray(parsed.topics)
+        ? parsed.topics
+            .filter(
+              (topic: unknown): topic is Record<string, unknown> =>
+                Boolean(topic) && typeof topic === "object",
+            )
+            .map((topic: Record<string, unknown>) => ({
+              title: typeof topic.title === "string" ? topic.title.trim() : "",
+              angle: typeof topic.angle === "string" ? topic.angle.trim() : "",
+            }))
+            .filter((topic: TopicIdea) => topic.title && topic.angle)
+            .slice(0, 3)
+        : [];
+      if (nextTopics.length < 3)
+        throw new Error("I couldn't shape three topic ideas. Your prompt is safe.");
+      setTopics(nextTopics);
+      setNotice("Choose a topic to add it to your brief, or keep your current idea.");
+    } catch (e) {
+      if (!controller.signal.aborted)
+        setError(e instanceof Error ? e.message : "Topic ideas are unavailable.");
     } finally {
       setBusy(false);
       abort.current = null;
@@ -421,6 +549,7 @@ export function CarouselStudio({
     setError("");
     try {
       const { generateComposition } = await import("../lib/providers");
+      const effectiveMode = revision ? mode : inferCarouselMode(brief);
       const imageReferences = await Promise.all(
         media
           .filter((m) => m.kind !== "logo")
@@ -429,8 +558,8 @@ export function CarouselStudio({
       );
       const context = `\nShared visual style: ${styleBlock(style, brand)}\nInspiration analysis: ${inspirationSummary || "none supplied"}\nAssets: ${JSON.stringify(media.map(({ id, name, kind, note }) => ({ id, name, kind, note })))}. Use different layouts for different cards. Format: ${format}.`;
       const prompt = revision
-        ? `${carouselPrompt(brief, count, mode, style, brand)}\nRevise only card ${selected + 1} as requested: ${edit}. Return the full JSON, preserving every other card verbatim. Current storyboard: ${JSON.stringify(plan)}`
-        : carouselPrompt(brief, count, mode, style, brand);
+        ? `${carouselPrompt(brief, count, effectiveMode, style, brand)}\nRevise only card ${selected + 1} as requested: ${edit}. Return the full JSON, preserving every other card verbatim. Current storyboard: ${JSON.stringify(plan)}`
+        : carouselPrompt(brief, count, effectiveMode, style, brand);
       const identity = JSON.stringify({
         version: 2,
         system: enrichedCarouselSystem,
@@ -468,7 +597,7 @@ export function CarouselStudio({
       if (!cached) await saveGenerationCheckpoint(key, response);
       let next: CarouselPlan;
       try {
-        next = parseCarousel(response, count, mode, style, format);
+        next = parseCarousel(response, count, effectiveMode, style, format);
       } catch {
         const repaired =
           (await loadGenerationCheckpoint(key + "-repair")) ??
@@ -476,7 +605,7 @@ export function CarouselStudio({
             `Repair this JSON to exactly ${count} cards in the required schema. Preserve supplied facts; do not invent claims. Brief: ${brief}\nCandidate: ${response}`,
           ));
         await saveGenerationCheckpoint(key + "-repair", repaired);
-        next = parseCarousel(repaired, count, mode, style, format);
+        next = parseCarousel(repaired, count, effectiveMode, style, format);
       }
       if (controller.signal.aborted) return;
       if (revision && plan) {
@@ -488,13 +617,16 @@ export function CarouselStudio({
         };
         setEdit("");
       }
-      if (!revision) next = enrichPlan(next, brief, mode, media);
+      if (!revision) {
+        next = enrichPlan(next, brief, effectiveMode, media);
+        setMode(effectiveMode);
+      }
       change(next);
       setSelected(revision ? selected : 0);
       setNotice(
         cached
           ? "Resumed a completed AI stage without another request."
-          : "Storyboard created. Review copy before publishing.",
+          : "Your storyboard is ready. Choose a design direction, then download the slides.",
       );
     } catch (e) {
       if (!controller.signal.aborted)
@@ -510,10 +642,6 @@ export function CarouselStudio({
     setExporting(true);
     setError("");
     try {
-      if (!reviewed)
-        throw new Error(
-          "Review the storyboard and choose Approve storyboard before exporting.",
-        );
       if (warnings.length)
         throw new Error("Shorten overflowing text before exporting.");
       const nodes = Array.from(
@@ -586,21 +714,89 @@ export function CarouselStudio({
       </header>
       <main>
         <section className="carousel-controls">
-          <h1>Give your brand a picture worth stopping for.</h1>
+          <span className="carousel-eyebrow">BRAND CAROUSEL STUDIO</span>
+          <h1>Turn your idea into a carousel.</h1>
           <p>
-            Carousels and single brand pictures. Bring an inspiration, a product
-            photo, or just an idea.
+            Type a topic, product or brand. We’ll shape the story, then show you
+            three different design directions to choose from.
           </p>
           <label>
-            Your brief
+            What do you want to share?
             <textarea
               value={brief}
               disabled={busy || imageBusy}
-              onChange={(e) => setBrief(e.target.value)}
-              placeholder="Describe your business, audience and message. You can also supply exact copy for each card."
-              rows={5}
+              onChange={(e) => {
+                setBrief(e.target.value);
+                setTopics([]);
+              }}
+              placeholder="For example: a neighbourhood bakery introducing its sourdough, or tips for choosing a first camera. One sentence is enough."
+              rows={4}
             />
           </label>
+          <div className="carousel-prompt-actions">
+            <button
+              disabled={!brief.trim() || busy || imageBusy}
+              onClick={() => void refinePrompt()}
+            >
+              Refine prompt
+            </button>
+            <button
+              disabled={!brief.trim() || busy || imageBusy}
+              onClick={() => void suggestTopics()}
+            >
+              Suggest topics
+            </button>
+            <button
+              className="primary"
+              disabled={!brief.trim() || busy || imageBusy}
+              onClick={() => void request()}
+            >
+              {busy
+                ? "Creating your storyboard…"
+                : plan
+                  ? "Create another direction"
+                  : "Create my carousel"}
+            </button>
+            {(busy || imageBusy) && (
+              <button onClick={() => abort.current?.abort()}>Stop</button>
+            )}
+          </div>
+          {topics.length > 0 && (
+            <section className="carousel-topic-suggestions" aria-label="Suggested carousel topics">
+              <h2>Choose a topic</h2>
+              <p>Tap one to add its angle to your prompt.</p>
+              <div>
+                {topics.map((topic) => (
+                  <button
+                    type="button"
+                    key={topic.title}
+                    onClick={() => {
+                      setBrief(
+                        `${brief.trim()}\n\nCarousel topic: ${topic.title}. ${topic.angle}`,
+                      );
+                      setTopics([]);
+                      setNotice(`Added “${topic.title}” to your prompt.`);
+                    }}
+                  >
+                    <strong>{topic.title}</strong>
+                    <span>{topic.angle}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+          <p role="status" className="carousel-status">
+            {busy || imageBusy
+              ? "Working on your request. Completed AI steps can resume without repeating them."
+              : notice}
+          </p>
+          {error && (
+            <p role="alert" className="carousel-error">
+              {error}
+            </p>
+          )}
+          <details className="carousel-advanced">
+            <summary>Optional: slide count, format, photos and brand settings</summary>
           <div className="carousel-settings">
             <label>
               Cards
@@ -620,46 +816,6 @@ export function CarouselStudio({
               </select>
             </label>
             <label>
-              Mode
-              <select
-                value={mode}
-                disabled={busy || imageBusy}
-                onChange={(e) => {
-                  const m = e.target.value as CarouselMode;
-                  setMode(m);
-                  if (plan) change({ ...plan, mode: m });
-                }}
-              >
-                <option value="picture">Picture-led</option>
-                <option value="information">Information-led</option>
-                <option value="story">
-                  Storytelling · icons and descriptions
-                </option>
-                <option value="text">Text-led · expressive typography</option>
-              </select>
-            </label>
-            <label>
-              Style
-              <select
-                value={style}
-                disabled={busy || imageBusy}
-                onChange={(e) => {
-                  const s = e.target.value as CarouselStyle;
-                  setStyle(s);
-                  if (plan) change({ ...plan, style: s });
-                }}
-              >
-                <option value="studio">Studio object / product photo</option>
-                <option value="collage">
-                  Cut-paper colour / condensed type
-                </option>
-                <option value="blueprint">Technical grid / monospace</option>
-                <option value="editorial">Editorial</option>
-                <option value="bold">Bold type</option>
-                <option value="minimal">Quiet minimal</option>
-              </select>
-            </label>
-            <label>
               Format
               <select
                 value={format}
@@ -675,6 +831,17 @@ export function CarouselStudio({
                 <option value="tall">Tall · 1080 × 1440</option>
                 <option value="story">Story · 1080 × 1920</option>
                 <option value="wide">Landscape · 1280 × 720</option>
+              </select>
+            </label>
+            <label>
+              Export resolution
+              <select
+                value={exportScale}
+                disabled={busy || imageBusy}
+                onChange={(e) => setExportScale(Number(e.target.value))}
+              >
+                <option value={1}>Standard</option>
+                <option value={2}>High resolution · 2×</option>
               </select>
             </label>
             <label>
@@ -859,19 +1026,22 @@ export function CarouselStudio({
               </details>
             )}
           </section>
+          </details>
+          {plan && (
           <section
             className="design-look-choices"
             aria-label="Choose an art direction"
           >
-            <h2>Three ways to tell it</h2>
+            <h2>Choose your design</h2>
             <p>
-              Compare the first card without spending AI tokens. Pick, mix or
-              keep your own style.
+              The words stay the same; each option gives them a distinct visual
+              treatment. Tap the direction that fits your brand.
             </p>
             <div className="design-looks">
               {(["studio", "collage", "blueprint"] as const).map((look) => (
                 <button
                   key={look}
+                  type="button"
                   disabled={busy || imageBusy}
                   aria-pressed={style === look}
                   onClick={() => {
@@ -879,87 +1049,71 @@ export function CarouselStudio({
                     if (plan) change({ ...plan, style: look });
                   }}
                 >
-                  <CarouselCard
-                    plan={{
-                      ...display,
-                      style: look,
-                      mode: mode === "text" ? "text" : "picture",
-                    }}
-                    brand={brand}
-                    index={0}
-                    media={media}
-                  />
+                  <div className="design-look-preview">
+                    {directionPreviewIndices.map((index) => {
+                      const previewCard = display.cards[index];
+                      return (
+                      <div className="design-look-slide" key={previewCard.id}>
+                        <CarouselCard
+                          plan={{
+                            ...display,
+                            style: look,
+                            mode: display.mode,
+                          }}
+                          brand={brand}
+                          index={index}
+                          media={media}
+                        />
+                        <small>{index + 1}</small>
+                      </div>
+                      );
+                    })}
+                  </div>
                   <strong>
                     {look === "studio"
-                      ? "Studio object"
+                      ? "Tactile studio"
                       : look === "collage"
-                        ? "Cut-paper colour"
-                        : "Technical editorial"}
+                        ? "Cut-paper collage"
+                        : "Graphic linework"}
                   </strong>
                   <span>
                     {look === "studio"
-                      ? "Soft light, serif type, a tactile product hero."
+                      ? "Sculpted product art, soft light and editorial type."
                       : look === "collage"
-                        ? "Cut-paper shapes, condensed type, expressive scale."
-                        : "A geometric grid, diagrammatic objects, monospace type."}
+                        ? "Bold colour, layered shapes and expressive scale."
+                        : "Precise illustration, spacious grids and sharp type."}
                   </span>
                 </button>
               ))}
             </div>
           </section>
+          )}
           <div className="carousel-actions">
             <button
-              className="primary"
-              disabled={busy || imageBusy || !brief.trim()}
-              onClick={() => void request()}
-            >
-              {busy
-                ? "Writing your story…"
-                : plan
-                  ? "Generate from brief"
-                  : "Create my storyboard"}
-            </button>
-            {(busy || imageBusy) && (
-              <button onClick={() => abort.current?.abort()}>Stop</button>
-            )}
-            <button
+              type="button"
               disabled={busy || imageBusy}
               onClick={() => {
                 setBrief(
-                  "Ember is a fictional coffee brand for people who enjoy slower mornings. Use a calm editorial tone. Tell a story about making room for a moment; no prices, claims or website.",
+                  "Hearth & Crumb is a fictional neighbourhood bakery. Create a picture-led story around the crackling crust and soft centre of a fresh sourdough loaf, then end with a warm invitation to visit. Use cobalt blue, cream and toasted gold. Do not add prices, opening hours, awards or a website.",
                 );
                 change(
                   enrichPlan(
                     exampleCarousel(count, mode, style, format),
-                    "coffee",
+                    "bread",
                     mode,
                     media,
                   ),
                 );
-                setBrand(emberBrand);
+                setBrand(hearthBrand);
                 setSelected(0);
+                setTopics([]);
               }}
             >
-              Load example · no AI call
+              Load bakery example · no AI call
             </button>
           </div>
-          {!plan && (
-            <p className="carousel-note">
-              Preview below is an Ember example. Generate your own or load it to
-              edit.
-            </p>
-          )}
-          <p role="status">
-            {busy || imageBusy
-              ? "Your request is running. Completed stages are saved for retry."
-              : notice}
-          </p>
-          {error && (
-            <p role="alert" className="carousel-error">
-              {error}
-            </p>
-          )}
         </section>
+        {plan && (
         <section
           aria-label="Carousel storyboard"
           className="carousel-workspace"
@@ -976,71 +1130,57 @@ export function CarouselStudio({
                     : display.mode === "information"
                       ? "Information-led"
                       : "Text-led"}
-                {plan ? "" : " · Example preview"}
+                {display.mode === "story"
+                  ? " · A connected story"
+                  : display.mode === "information"
+                    ? " · Information-led"
+                    : " · Ready to refine"}
               </p>
             </div>
             <div className="carousel-actions">
-              <label>
-                Export size
-                <select
-                  aria-label="Export resolution"
-                  value={exportScale}
-                  onChange={(e) => setExportScale(Number(e.target.value))}
-                >
-                  <option value={1}>Native size</option>
-                  <option value={2}>2× sharp PNG</option>
-                </select>
-              </label>
               <button
+                className="primary"
                 disabled={
                   busy ||
                   imageBusy ||
                   exporting ||
-                  warnings.length > 0 ||
-                  !reviewed
+                  warnings.length > 0
                 }
-                onClick={() => void exportCards(false)}
+                onClick={() => void exportCards(display.cards.length > 1)}
               >
-                Export selected PNG
+                {exporting
+                  ? "Preparing download…"
+                  : display.cards.length > 1
+                    ? "Download all slides"
+                    : "Download brand picture"}
               </button>
               <button
                 disabled={
                   busy ||
                   imageBusy ||
                   exporting ||
-                  warnings.length > 0 ||
-                  !reviewed
+                  warnings.length > 0
                 }
                 onClick={() => void exportCards(true)}
               >
-                {exporting ? "Exporting…" : "Download all · ZIP"}
+                Download with storyboard
               </button>
             </div>
           </div>
           <div className="storyboard-review">
-            <p>
-              {reviewed
-                ? "Storyboard approved. Any design change will ask you to review it again."
-                : "Review the words, pictures, product details and supplied facts before export."}
-            </p>
+            <p>Slides save automatically. Check your wording and brand details before sharing.</p>
             {factChecks.length > 0 && (
-              <ul>
-                {factChecks.map((w) => (
-                  <li key={w}>{w}</li>
-                ))}
-              </ul>
+              <details>
+                <summary>Check these details</summary>
+                <ul>
+                  {factChecks.map((w) => (
+                    <li key={w}>{w}</li>
+                  ))}
+                </ul>
+              </details>
             )}
-            <button
-              disabled={busy || imageBusy || warnings.length > 0}
-              onClick={() => {
-                if (!plan) setPlan(display);
-                setApproved(storyboardSignature(display, brand, media));
-              }}
-            >
-              Approve storyboard
-            </button>
             <details>
-              <summary>Slide-by-slide plan</summary>
+              <summary>View the storyboard outline</summary>
               <table>
                 <thead>
                   <tr>
@@ -1097,7 +1237,8 @@ export function CarouselStudio({
               {warnings.join(" ")}
             </div>
           )}
-          <section className="carousel-editor" aria-label="Edit selected card">
+          <details className="carousel-editor" aria-label="Fine-tune a slide">
+            <summary>Fine-tune slide {selected + 1}</summary>
             <fieldset disabled={busy || imageBusy}>
               <h3>Card {selected + 1}</h3>
               <label>
@@ -1269,7 +1410,7 @@ export function CarouselStudio({
                 no AI tokens.
               </p>
             </fieldset>
-          </section>
+          </details>
           {exported.length > 0 && (
             <section className="exported-pictures">
               <h3>Your exported pictures</h3>
@@ -1285,6 +1426,7 @@ export function CarouselStudio({
             </section>
           )}
         </section>
+        )}
       </main>
     </div>
   );

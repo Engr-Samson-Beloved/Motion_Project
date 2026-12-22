@@ -188,14 +188,14 @@ export function exampleCarousel(
 ): CarouselPlan {
   const story = [
     [
-      "Make room for a moment.",
-      "Some mornings deserve a slower start.",
-      "clock",
+      "A good loaf starts here.",
+      "A neighbourhood bakery, made for the everyday table.",
+      "spark",
     ],
-    ["Let the day wait.", "A little space before the next thing.", "path"],
-    ["Your coffee. Your pace.", "Take this moment for yourself.", "cup"],
-    ["Stay a little longer.", "There is room to enjoy the pause.", "spark"],
-    ["Find your moment.", "Ember · A fictional coffee brand.", "cup"],
+    ["Hear the crust crack.", "Golden outside. Soft at the centre.", "path"],
+    ["Pass around the warm middle.", "One more slice, shared slowly.", "leaf"],
+    ["Leave room for a little more.", "Bread, butter and an easy moment.", "spark"],
+    ["Come by for something warm.", "Hearth & Crumb · A fictional bakery.", "arrow"],
   ];
   const selected =
     count === 1
@@ -206,12 +206,12 @@ export function exampleCarousel(
   return {
     version: 1,
     type: "carousel",
-    title: "Ember · A slower morning",
-    brandName: "Ember",
+    title: "Hearth & Crumb · A loaf worth sharing",
+    brandName: "Hearth & Crumb",
     mode,
     style,
     format,
-    motif: "A copper line travels through the morning ritual.",
+    motif: "A cobalt bakery tray carries one loaf from oven to table.",
     cards: selected.map(([headline, description, icon], i) => ({
       id: `card-${i + 1}`,
       headline,

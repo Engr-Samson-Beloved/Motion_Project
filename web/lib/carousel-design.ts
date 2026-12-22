@@ -23,6 +23,16 @@ export const designStyles: CarouselStyle[] = [
   "bold",
   "minimal",
 ];
+export const inferCarouselMode = (brief: string): CarouselMode => {
+  const text = brief.toLowerCase();
+  if (/\b(quote|announcement|text[- ]only|typography|headline[- ]led)\b/.test(text))
+    return "text";
+  if (/\b(how to|steps?|checklist|menu|prices?|pricing|costs?|fees?|schedule|dates?|locations?|addresses?)\b/.test(text))
+    return "information";
+  if (/\b(story|storyboard|narrative|journey|before and after|beginning|ending)\b/.test(text))
+    return "story";
+  return "picture";
+};
 export const inferSubject = (
   brief: string,
 ): NonNullable<CarouselPlan["subject"]> =>

@@ -45,6 +45,89 @@
   line-height: 1.1;
   margin: 16px 0;
 }
+.carousel-eyebrow {
+  display: inline-block;
+  color: #a9c68c;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+.carousel-prompt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+.carousel-prompt-actions .primary,
+.carousel-workspace-head .primary {
+  min-width: 200px;
+  font-weight: 700;
+}
+.carousel-status {
+  min-height: 1.5em;
+  margin: 10px 0;
+  font-size: 14px;
+}
+.carousel-topic-suggestions {
+  margin: 24px 0;
+  padding: 20px;
+  background: #151d18;
+  border: 1px solid #364339;
+  border-radius: 14px;
+}
+.carousel-topic-suggestions h2 {
+  margin: 0;
+  font-size: 21px;
+}
+.carousel-topic-suggestions > p {
+  margin: 6px 0 14px;
+}
+.carousel-topic-suggestions > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.carousel-studio .carousel-topic-suggestions button {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  background: #202b23;
+}
+.carousel-topic-suggestions button strong {
+  font-size: 16px;
+}
+.carousel-topic-suggestions button span {
+  margin-top: 8px;
+  color: #bdc9bd;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.carousel-advanced {
+  margin: 22px 0 8px;
+  padding: 16px 18px;
+  background: #121914;
+  border: 1px solid #2d382f;
+  border-radius: 12px;
+}
+.carousel-advanced > summary {
+  cursor: pointer;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  color: #d5e2d3;
+  font-size: 14px;
+}
+.carousel-advanced[open] > summary {
+  margin-bottom: 16px;
+}
+.carousel-advanced .carousel-settings {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+.carousel-advanced .design-assets {
+  border-top: 1px solid #344238;
+}
 .carousel-controls > p,
 .carousel-workspace p {
   color: #aab7ab;
@@ -183,6 +266,9 @@
   outline-offset: 4px;
 }
 @media (max-width: 760px) {
+  .carousel-topic-suggestions > div {
+    grid-template-columns: 1fr;
+  }
   .carousel-settings {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -266,8 +352,8 @@
 .design-looks {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-  max-width: 900px;
+  gap: 16px;
+  max-width: 1180px;
 }
 .carousel-studio .design-looks > button {
   padding: 0;
@@ -276,11 +362,38 @@
   background: #18221c;
 }
 .design-looks > button[aria-pressed="true"] {
-  outline: 2px solid #d0e4b9;
-  outline-offset: 3px;
+  border-color: #d0e4b9;
+  box-shadow: 0 0 0 2px #d0e4b9, 0 18px 42px #0005;
 }
-.design-looks svg {
-  max-height: 280px;
+.design-look-preview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 10px;
+  background: #0e1410;
+}
+.design-look-slide {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+}
+.design-look-slide svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.design-look-slide small {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: #fff;
+  background: #111c;
+  border-radius: 50%;
+  font-size: 11px;
 }
 .design-looks strong,
 .design-looks span {
@@ -315,6 +428,25 @@
   width: 100%;
   font-size: 14px;
   min-width: 520px;
+}
+.storyboard-review {
+  margin: 12px 0 20px;
+  padding: 0;
+  border: 0;
+}
+.storyboard-review details {
+  max-width: 100%;
+}
+.carousel-editor > summary {
+  cursor: pointer;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  color: #dbe7d8;
+  font-weight: 700;
+}
+.carousel-editor[open] > summary {
+  margin-bottom: 18px;
 }
 .carousel-studio th,
 .carousel-studio td {
@@ -364,6 +496,7 @@
 }
 @media (max-width: 600px) {
   .design-looks {
+    grid-template-columns: 1fr;
     gap: 10px;
   }
   .design-looks strong {
