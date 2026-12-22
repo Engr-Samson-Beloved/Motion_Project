@@ -11,7 +11,7 @@ const {
   parseCarousel,
   selectCarouselDirection,
 } = require("../web/lib/carousel.ts");
-const { CarouselDirectionArtwork } = require("../web/carousel/PictureCard.tsx");
+const { CarouselDirectionArtwork, PictureCard } = require("../web/carousel/PictureCard.tsx");
 const { FactCheckNotice } = require("../web/carousel/FactCheckNotice.tsx");
 const {
   CarouselCard,
@@ -263,7 +263,7 @@ const { zipFiles } = require("../web/carousel/export.ts");
     Buffer.from(await zip.arrayBuffer()),
   );
   console.log(
-    `Carousel: 24 count/mode/style/format combinations, ${visualFamilies} subject/approach renders, three-direction text art, product-specific scenes, safe text layout, fact checks, malformed output and ZIP fixture passed.`,
+    `Carousel: 24 count/mode/style/format combinations, ${visualFamilies} subject/approach renders, device/serum scene progression, rendered fact-check panel, safe text layout, malformed output and ZIP fixture passed.`,
   );
 })().catch((e) => {
   console.error(e);
@@ -477,6 +477,55 @@ const deviceStoryRenders = [0, 1, 2].map((sceneIndex) =>
   ),
 );
 assert.equal(new Set(deviceStoryRenders).size, 3);
+const bottleStoryRenders = [0, 1, 2].map((sceneIndex) =>
+  renderToStaticMarkup(
+    React.createElement(CarouselDirectionArtwork, {
+      subject: "bottle",
+      scene: [
+        "A serum bottle starts a quiet evening ritual.",
+        "Cooling serum meets skin as a drop falls.",
+        "A serum bottle rests in the evening stillness.",
+      ][sceneIndex],
+      sceneIndex,
+      approach: "product",
+      motif: "A skincare serum moves from a first touch to a restful finish.",
+      accent: "#b87546",
+      paper: "#f4ecdc",
+      ink: "#173b32",
+    }),
+  ),
+);
+assert.equal(new Set(bottleStoryRenders).size, 3);
+assert.ok(bottleStoryRenders.every((markup) => markup.includes('y="90"')));
+const serumPicturePlan = {
+  ...exampleCarousel(3, "picture", "studio", "portrait"),
+  title: "Evening Ritual Serum Campaign",
+  subject: "bottle",
+  cards: [
+    { headline: "A moment of calm", description: "Begin your evening by setting the scene for restoration.", visualDescription: "A serum bottle in a warm pool of evening light.", eyebrow: "", icon: "none", role: "introduction" },
+    { headline: "Texture and touch", description: "Slow down as the cooling serum meets your skin.", visualDescription: "A close serum drop falls toward a soft surface.", eyebrow: "", icon: "none", role: "process" },
+    { headline: "Restorative stillness", description: "Prepare for the evening ahead with this simple act.", visualDescription: "A serum bottle rests as evening light settles.", eyebrow: "", icon: "none", role: "resolution" },
+  ],
+};
+const serumPictureRenders = serumPicturePlan.cards.map((_, index) =>
+  renderToStaticMarkup(
+    React.createElement(PictureCard, {
+      plan: serumPicturePlan,
+      brand: { ...directionTestBrand, ground: "#f4ecdc", ink: "#382e26", accent: "#b87546" },
+      index,
+      media: [],
+    }),
+  ),
+);
+assert.ok(serumPictureRenders[0].includes('stroke-dasharray="3 14"'));
+assert.ok(serumPictureRenders[1].includes("M410 190C410 220 385 233"));
+assert.ok(serumPictureRenders[2].includes("M435 115A44 44"));
+const unsupportedSerumClaims = factualWarnings(
+  { ...p, subject: "bottle", cards: [{ ...p.cards[0], headline: "Restorative stillness", description: "A cooling serum meets skin." }] },
+  "A new skincare serum helps people build an evening ritual.",
+);
+assert.ok(unsupportedSerumClaims.some((warning) => warning.includes("cooling")));
+assert.ok(unsupportedSerumClaims.some((warning) => warning.includes("Restorative")));
 for (const background of [
   "#b68449",
   "#ffcc00",

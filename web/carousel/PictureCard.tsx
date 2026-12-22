@@ -364,6 +364,11 @@ function GraphicObject({
   const fill = outline ? "none" : paper,
     stroke = ink;
   const sceneKind = inferIllustrationScene(scene, subject);
+  const serumBottle =
+    subject === "bottle" &&
+    /serum|skin|skincare|cooling|texture|dropper/.test(
+      `${scene} ${motif}`.toLowerCase(),
+    );
   let shape;
   if (approach === "symbolic")
     shape = (
@@ -537,7 +542,48 @@ function GraphicObject({
       </>
     );
   else if (subject === "bottle")
-    shape = (
+    shape = serumBottle ? (
+      <>
+        {sceneIndex === 0 && (
+          <circle
+            cx="300"
+            cy="312"
+            r="236"
+            fill={outline ? "none" : accent}
+            fillOpacity={outline ? 1 : ".1"}
+            stroke={accent}
+            strokeWidth="5"
+            strokeDasharray="3 14"
+          />
+        )}
+        {sceneIndex === 2 && (
+          <>
+            <path d="M102 456H498" fill="none" stroke={accent} strokeWidth="12" />
+            <path d="M130 456Q300 390 470 456" fill="none" stroke={ink} strokeWidth="5" opacity=".45" />
+            <path d="M435 115A44 44 0 1 0 485 177A52 52 0 1 1 435 115Z" fill={outline ? "none" : accent} stroke={ink} strokeWidth="5" />
+            <circle cx="400" cy="174" r="7" fill={accent} />
+            <circle cx="477" cy="223" r="5" fill={accent} />
+          </>
+        )}
+        <g transform={sceneIndex === 1 ? "rotate(-9 300 330) translate(0 12)" : undefined}>
+          <rect x="174" y="195" width="252" height="288" rx="48" fill={outline ? "none" : paper} stroke={ink} strokeWidth="10" />
+          <rect x="238" y="148" width="124" height="58" rx="13" fill={outline ? "none" : accent} stroke={ink} strokeWidth="8" />
+          <rect x="265" y="90" width="70" height="65" rx="12" fill={outline ? "none" : ink} stroke={ink} strokeWidth="7" />
+          <path d="M298 105V340" fill="none" stroke={outline ? ink : paper} strokeWidth="8" strokeLinecap="round" />
+          <path d="M211 260H389V390H211Z" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".48"} stroke={ink} strokeWidth="5" />
+          <path d="M237 292H362M237 320H342M237 351H365" fill="none" stroke={ink} strokeWidth="5" opacity=".55" />
+          {sceneIndex === 2 && <ellipse cx="300" cy="500" rx="165" ry="22" fill={accent} opacity=".22" />}
+        </g>
+        {sceneIndex === 1 && (
+          <g fill="none" stroke={accent} strokeLinecap="round">
+            <path d="M410 190C410 220 385 233 385 253" strokeWidth="8" />
+            <path d="M385 253C370 269 375 291 391 299C407 291 412 269 385 253Z" fill={accent} fillOpacity=".36" strokeWidth="5" />
+            <circle cx="155" cy="180" r="18" strokeWidth="6" />
+            <circle cx="447" cy="365" r="10" fill={accent} strokeWidth="4" />
+          </g>
+        )}
+      </>
+    ) : (
       <>
         <rect x="160" y="145" width="280" height="380" rx="60" />
         <rect x="205" y="60" width="190" height="100" rx="12" />
@@ -686,6 +732,10 @@ export function PictureCard({
     c.visualDescription?.trim() ||
     c.imagePrompt?.trim() ||
     `${c.headline}. ${c.description}`;
+  const productSceneDescription = `${sceneDescription} ${c.headline} ${c.description} ${plan.title}`;
+  const serumProduct =
+    plan.subject === "bottle" &&
+    /serum|skincare|skin care|dropper|essence/i.test(productSceneDescription);
   const selectedDirection = plan.creativeDirections?.find(
     (direction) => direction.id === plan.selectedDirectionId,
   );
@@ -846,6 +896,19 @@ export function PictureCard({
                 ink={ink}
                 approach={visualApproach}
                 motif={selectedDirection?.motif || plan.motif}
+              />
+            </svg>
+          ) : serumProduct ? (
+            <svg width={art.w} height={art.h} viewBox="0 0 600 600">
+              <GraphicObject
+                subject={plan.subject}
+                scene={productSceneDescription}
+                sceneIndex={index}
+                accent={brand.accent}
+                paper={background}
+                ink={ink}
+                approach={visualApproach}
+                motif={`${selectedDirection?.motif || plan.motif} ${plan.title}`}
               />
             </svg>
           ) : plan.subject === "bread" ? (

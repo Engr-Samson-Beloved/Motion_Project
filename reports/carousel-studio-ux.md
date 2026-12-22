@@ -86,9 +86,15 @@ The product-led app art now carries a three-beat screen sequence: invoice rows, 
 
 ### Remaining validation gaps
 
-1. Run fresh short prompts for picture-led software and a non-software service or beauty brand to check broad subject coverage without extra scene direction.
-2. Re-run the software story when another model call is worthwhile, then confirm the live warning panel against any unsupported copy it returns.
+1. Run a fresh short prompt for picture-led software to check that interface art gets the same scene progression as the tested device story.
+2. Re-run the software and skincare prompts when another model call is worthwhile, then confirm the expanded live warnings against any unsupported copy.
 3. Collect customer approval or rejection before making a scroll-stop claim.
+
+## Skincare picture-led generalization check
+
+On 22 December 2026, the local app was run with: “A new skincare serum helps people build an evening ritual. Show a calm, tactile bottle across three connected slides.” It produced “A moment of calm”, “Texture and touch” and “Restorative stillness”, plus Product-led **Tactile Product Focus**, Symbol-led **Evening Stillness Metaphor** and Setting-led **Atmospheric Interior Ritual** directions. The browser reported no page errors. The live screenshot is `outputs/design-study/llm-skincare-picture-final.png`.
+
+The generated directions were distinct, but the first selected product-led export repeated the same bottle pose across its opening and ending cards. The bottle renderer now gives serum scenes a hero halo, a tilted drop with a pipette in the middle, and a bottle on a crescent-lit plinth at the end. The updated full-size controlled render is `outputs/design-study/skincare-scene-progression.png`; it verifies the art grammar without another model request. The live generation also introduced “cooling” and “restorative” cosmetic claims not supplied by the brief. The factual checker now flags those terms for skincare briefs, and regression coverage verifies the open warning panel. The live model has not been called again since those final changes.
 
 
 ## Quality rules retained from the references

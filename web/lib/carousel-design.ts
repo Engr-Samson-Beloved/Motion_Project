@@ -168,6 +168,8 @@ export function factualWarnings(plan: CarouselPlan, brief: string): string[] {
     /\b(?:sent|pending|completed|overdue)\b/gi,
     /\b(?:in one|in a single)\s+(?:calm\s+)?(?:space|place|view|dashboard)\b/gi,
   ];
+  if (/\b(?:serum|skincare|skin care|beauty|cosmetic|perfume)\b/i.test(supplied))
+    claims.push(/\b(?:cooling|restorative|hydrating|soothing|anti[- ]?aging|rejuvenating|healing)\b/gi);
   plan.cards.forEach((c, i) => {
     const copy = `${c.headline} ${c.description}`;
     const values =
