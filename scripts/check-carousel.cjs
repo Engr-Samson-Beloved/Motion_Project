@@ -219,31 +219,53 @@ const { zipFiles } = require("../web/carousel/export.ts");
     "tea",
     "bread",
     "pottery",
+    "dish",
     "bottle",
     "device",
+    "lamp",
     "leaf",
+    "flower",
+    "apparel",
     "parcel",
     "abstract",
   ];
   const visualApproaches = ["product", "symbolic", "environmental"];
   for (const subject of productSubjects)
-    for (const approach of visualApproaches) {
-      const markup = renderToStaticMarkup(
+    for (const approach of visualApproaches)
+      for (const sceneIndex of [0, 1, 2]) {
+        const markup = renderToStaticMarkup(
+          React.createElement(CarouselDirectionArtwork, {
+            subject,
+            scene: `A ${subject} rests by a window as a copper line moves across the room.`,
+            sceneIndex,
+            approach,
+            motif: "A slow line opens into morning light.",
+            accent: "#b87546",
+            paper: "#f4ecdc",
+            ink: "#173b32",
+          }),
+        );
+        assert.ok(markup.startsWith("<svg"));
+        assert.doesNotMatch(markup, /NaN|undefined|Infinity/);
+        visualFamilies++;
+      }
+  for (const subject of ["flower", "apparel"]) {
+    const stages = [0, 1, 2].map((sceneIndex) =>
+      renderToStaticMarkup(
         React.createElement(CarouselDirectionArtwork, {
           subject,
-          scene: `A ${subject} rests by a window as a copper line moves across the room.`,
-          sceneIndex: visualFamilies % 3,
-          approach,
-          motif: "A slow line opens into morning light.",
+          scene: `A ${subject} progresses through three stages.`,
+          sceneIndex,
+          approach: "product",
+          motif: "A clear progression through the set.",
           accent: "#b87546",
           paper: "#f4ecdc",
           ink: "#173b32",
         }),
-      );
-      assert.ok(markup.startsWith("<svg"));
-      assert.doesNotMatch(markup, /NaN|undefined|Infinity/);
-      visualFamilies++;
-    }
+      ),
+    );
+    assert.equal(new Set(stages).size, 3, `${subject} product scenes should progress visually.`);
+  }
   const malformedDirections = parseCarousel(
     JSON.stringify({ ...source, creativeDirections: [null, {}, { scenes: [null] }] }),
     3,
@@ -375,6 +397,16 @@ const potteryBrief =
   "A neighborhood ceramics studio is opening. Create a three-card carousel about the new pottery studio.";
 assert.equal(inferSubject(potteryBrief), "pottery");
 assert.equal(subjectMatchesBrief("bread", potteryBrief), false);
+const commonBriefs = [
+  ["A neighborhood florist introduces spring bouquets.", "flower"],
+  ["An independent fashion label presents its new garments.", "apparel"],
+  ["A sculptural table lamp warms a reading corner.", "lamp"],
+  ["A neighborhood bistro shares a dinner menu.", "dish"],
+];
+for (const [brief, expected] of commonBriefs) {
+  assert.equal(inferSubject(brief), expected);
+  assert.equal(subjectMatchesBrief(expected, brief), true);
+}
 const wrongPotteryPlan = {
   ...exampleCarousel(3, "text", "editorial", "portrait"),
   subject: "bread",
@@ -443,8 +475,8 @@ assert.equal(
     "picture",
     [],
   ).subject,
-  "abstract",
-  "An online shop without a shipping cue should not become a parcel illustration.",
+  "apparel",
+  "An online clothing shop should use the product category rather than a parcel illustration.",
 );
 assert.equal(
   inferCarouselMode("Make a carousel. Do not invent facts, prices or links."),
@@ -517,6 +549,38 @@ assert.equal(
     "Our simple ingredients make this loaf special",
   ).length,
   0,
+);
+const ungroundedShopInvitation = {
+  ...p,
+  cards: [
+    { ...p.cards[0], description: "Visit our shop to select your everyday bouquet." },
+  ],
+};
+const floristBrief = "A small florist designs bouquets for quiet everyday moments.";
+assert.ok(
+  factualWarnings(ungroundedShopInvitation, floristBrief).some((warning) =>
+    warning.includes("Visit our shop"),
+  ),
+);
+const safeShopInvitation = enrichPlan(
+  ungroundedShopInvitation,
+  floristBrief,
+  "story",
+  [],
+);
+assert.equal(
+  safeShopInvitation.cards[0].description,
+  "Explore the collection to select your everyday bouquet.",
+);
+assert.equal(factualWarnings(safeShopInvitation, floristBrief).length, 0);
+assert.equal(
+  enrichPlan(
+    ungroundedShopInvitation,
+    "Visit our shop to choose from the florist's bouquet collection.",
+    "story",
+    [],
+  ).cards[0].description,
+  "Visit our shop to select your everyday bouquet.",
 );
 const ungroundedSoftwareStory = {
   ...p,

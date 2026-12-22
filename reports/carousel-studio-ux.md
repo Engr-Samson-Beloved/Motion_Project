@@ -109,7 +109,30 @@ Two short customer prompts were run through the configured text model earlier in
 
 The ceramics prompt requested a text-only three-card story about a neighborhood studio opening. Its original generated plan incorrectly classified the subject as bread. I seeded that saved generated plan into an isolated browser session and restored it through the actual app; the subject is now pottery, the same three headlines remain in order, and the saved result updates without another text-model request. The only intercepted API request was the brand-image availability check; no `/api/ai` generation call occurred. I inspected the full-size three-slide export and all three were included with `storyboard.json`. The new renderer shows a formed clay vessel, a cobalt spiral, and a studio doorway across the symbolic sequence; product previews show clay, glazed ware and tools; the setting direction shows shelves and a studio window. The text mode kept the opening headline to three lines.
 
-The subject safeguard now maps a clear subject from the prompt and rejects unsupported model categories. It also replaces an exact stale subject label in the plan and direction motifs, so the pottery blueprint no longer says “bread”. Regression checks verify that a pottery brief cannot retain “bread” and an online clothing shop without a shipping cue cannot become a parcel illustration. Unlisted categories fall back to an abstract treatment while keeping the model's scene descriptions. This prevents mismatched artwork; it does not replace the still-needed expansion of the subject-specific art library. Text/story slides with no supplied brand name also use the composition title instead of repeating “A story in motion”.
+The subject safeguard now maps a clear subject from the prompt and rejects unsupported model categories. It also replaces an exact stale subject label in the plan and direction motifs, so the pottery blueprint no longer says “bread”. The procedural subject set now includes dishes and lighting from the existing product illustrator, plus dedicated flower and apparel grammars with different product, symbol and setting visuals. Regression checks verify subject inference, all three approaches and all three scene positions across 13 product families (117 static renders); flower and apparel product sequences are also checked for three distinct stages. I visually inspected the controlled matrix after refining it: the flower setting now leaves open space around the bouquet, the lighting symbol closes on a lamp silhouette, and dining symbolism uses a plate and flatware. The matrix is `outputs/design-study/expanded-subjects-static-matrix.png`. The flower category now has one live model example; apparel, dishes and lighting still have controlled-render evidence only. Unlisted categories fall back to an abstract treatment while keeping the model's scene descriptions. Text/story slides with no supplied brand name also use the composition title instead of repeating “A story in motion”.
+
+## Carousel landing-mode verification
+
+The landing page previously changed its headline and prompt placeholder when customers selected carousel mode, but still showed video templates and a film showcase below. Carousel mode now has a separate library with three autoplaying, connected story previews: a bakery, a florist and a lighting studio. The looks use different palettes and artwork; each **Start here** action opens Brand Studio with that example prompt and three-card story mode already selected. The previews pause when offscreen, when the page is hidden, and for customers who prefer reduced motion.
+
+The local browser check on 22 December 2026 verified all three sample titles, carousel prompt copy, automatic advance to card 02/03, the prefilled Brand Studio prompt, no browser errors and no AI generation request. A sizing issue found in the first screenshot was fixed before the final capture. The inspected screen is `outputs/design-study/carousel-app-carousel-mode-live.png`. This confirms the landing flow and controlled preview rendering; it does not count as a live model output or customer approval.
+
+## One live floral story generation
+
+One configured text-generation request completed with HTTP 200 for: “A small florist designs bouquets for quiet everyday moments. Make a connected three-card story from one flower to a finished bouquet, ending with a simple invitation.” It returned **It Begins with a Single Stem** → **Gathered with Purpose** → **Bring Nature Indoors Today**, and three directions: **Single Stem to Studio Bouquet**, **Ribbons of Botanical Form**, and **Sunlit Florist Workspace**. The browser reported no page errors. This was one text-only request; no generated product images were requested. The inspected preview is `outputs/design-study/live-flower-carousel-first-iteration.png`.
+
+The live copy ended with “Visit our shop”, which the customer had not supplied. The generation prompt now prohibits an assumed public location, and `enrichPlan` converts unsupported shop-visit wording into a neutral collection invitation. A regression check verifies the corrected wording and preserves an explicitly supplied invitation. The screenshot above predates that rewrite; I did not spend another model request to regenerate it.
+
+| Category | Score | Evidence and remaining gap |
+| --- | ---: | --- |
+| Connected story | 8/10 | Clear stem → bouquet → invitation progression; final card could be less generic. |
+| Subject fidelity | 9/10 | Flower artwork stays on subject and advances from one stem to a bouquet. |
+| Direction distinction | 8/10 | Product, botanical symbol and florist setting are named and visibly different; the symbol direction can use richer bespoke art. |
+| Composition | 7/10 | Strong editable type and readable hierarchy, but the artwork remains small beside the copy. |
+| Typography | 8/10 | Short headlines and consistent spacing read well in the three-card preview. |
+| Copy trust | 5/10 before rewrite | The raw output inferred a physical shop. The targeted rewrite is regression-tested but has not been exercised in a second live response. |
+| Export quality | Not scored | The generated preview was inspected; this run did not download an export. |
+| Scroll-stop impact | Not scored | Requires customer feedback in a feed. |
 
 ### Latest sample scorecards
 
@@ -121,7 +144,7 @@ Scores describe the inspected artifacts and code behaviour, not audience results
 | Composition | 8/10 | 7/10 | Invoice scenes use strong subject scale and varied layouts; ceramics text leaves generous room but its illustrations remain modest line art. |
 | Typography | 8/10 | 7/10 | Invoice headlines are clear; ceramics uses three-line hooks, though longer copy can still feel plain. |
 | Visual distinction | 8/10 | 7/10 | Three named invoice directions and three pottery art grammars render differently; the symbolic pottery sequence remains deliberately abstract. |
-| Subject fidelity | 9/10 | 9/10 after restore | Invoice is drawn as a screen-based tool; ceramics now corrects the saved bread classification. More categories are still untested. |
+| Subject fidelity | 9/10 | 9/10 after restore | Invoice is drawn as a screen-based tool; ceramics corrects the saved bread classification. New category art is covered by controlled renders, but still needs live prompt evidence. |
 | Copy trust | 6/10 | 8/10 | Invoice warnings are visible but not automatically resolved; the ceramics copy has no flagged phrase in this sample. |
 | Export and rendering | 9/10 | 9/10 | Each export has three PNGs plus storyboard JSON, with no browser exceptions. |
 | Scroll-stop impact | Not scored | Not scored | Requires actual customer feedback in a feed; preview inspection cannot establish it. |

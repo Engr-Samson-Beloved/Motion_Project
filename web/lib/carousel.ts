@@ -70,9 +70,13 @@ export type CarouselPlan = {
     | "tea"
     | "bread"
     | "pottery"
+    | "dish"
     | "bottle"
     | "device"
+    | "lamp"
     | "leaf"
+    | "flower"
+    | "apparel"
     | "parcel"
     | "abstract";
   motif: string;
@@ -204,9 +208,13 @@ export function parseCarousel(
       "tea",
       "bread",
       "pottery",
+      "dish",
       "bottle",
       "device",
+      "lamp",
       "leaf",
+      "flower",
+      "apparel",
       "parcel",
       "abstract",
     ].includes(value.subject)

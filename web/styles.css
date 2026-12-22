@@ -1285,8 +1285,16 @@ code {
 .sample-info h3 { margin:0; font-family:var(--heading); font-size:clamp(16px,1.6vw,21px); font-weight:600; line-height:1.2; letter-spacing:-.035em; }
 .sample-info .sample-start { display:inline-flex; align-items:center; gap:10px; flex-shrink:0; padding:10px 13px; border:1px solid #445348; border-radius:5px; color:#e6eee7; font-size:12px; font-weight:550; transition:background .15s,border-color .15s; }
 .sample-card:hover .sample-start { background:#213d2b; border-color:#7ca48b; }
+.carousel-sample-visual { position:relative; display:block; height:auto; aspect-ratio:4/5; overflow:hidden; background:#171c19; }
+.carousel-sample-track { display:flex; width:300%; height:100%; transition:transform 650ms cubic-bezier(.22,.72,.2,1); will-change:transform; }
+.sample-visual > .carousel-sample-track { width:300%; height:100%; }
+.carousel-sample-slide { flex:0 0 33.333333%; width:33.333333%; min-width:0; height:100%; overflow:hidden; }
+.carousel-sample-slide > svg { display:block; width:100%; height:auto; }
+.carousel-sample-details { display:flex; justify-content:flex-end; margin:9px 1px 0; color:#99a49c; font-size:11px; letter-spacing:.025em; }
+.carousel-sample-grid .carousel-landing-card { display:block; }
+@media(prefers-reduced-motion:reduce){.carousel-sample-track{transition:none}}
 @media(max-width:1000px){.sample-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}}
-@media(max-width:560px){.sample-grid{grid-template-columns:1fr;gap:30px}.sample-visual{max-width:360px;margin-inline:auto}.sample-info{max-width:360px;margin-inline:auto}.sample-card{padding:0}.sample-info h3{font-size:20px}}
+@media(max-width:560px){.sample-grid{grid-template-columns:1fr;gap:30px}.sample-visual{max-width:360px;margin-inline:auto}.carousel-sample-visual{height:auto}.sample-info{max-width:360px;margin-inline:auto}.sample-card{padding:0}.sample-info h3{font-size:20px}}
 
 .prompt-tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:14px;text-align:left}.prompt-tools button{border:1px solid var(--line-2);border-radius:9px;background:var(--surface);color:var(--ink,#f5f7f5);padding:10px 14px;cursor:pointer}.prompt-tools button:disabled{opacity:.45;cursor:default}.prompt-tools [role="status"]{flex-basis:100%;font-size:13px;color:#a9b4ad}.sample-idea-foot button:disabled{opacity:.45;cursor:default}
 

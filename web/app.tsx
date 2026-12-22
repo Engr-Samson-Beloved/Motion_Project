@@ -27,6 +27,7 @@ const Studio = lazy(() =>
   import("./studio").then((m) => ({ default: m.Studio })),
 );
 const CarouselStudio = lazy(()=>import("./carousel/Studio").then(m=>({default:m.CarouselStudio})));
+const CarouselLandingPreview = lazy(()=>import("./carousel/LandingPreview").then(m=>({default:m.CarouselLandingPreview})));
 const Projects = lazy(() => import("./projects").then((m)=>({default:m.Projects})));
 import {
   COMPOSITIONS,
@@ -318,16 +319,57 @@ const SampleLibrary: FC<{onSelect:(id:string)=>void;onStart:(idea?:string,carous
               : refineError}
           </span>
         </div>
-        <span className="sample-hero-bridge">Or choose a starting point below ↓</span>
+        <span className="sample-hero-bridge">
+          {output === "carousel" ? "Or choose a carousel example below ↓" : "Or choose a starting point below ↓"}
+        </span>
       </div>
     </header>
     <main>
-      <section id="templates" className="sample-browse" aria-label="Video templates"><div className="sample-browse-head"><div><span className="sample-eyebrow">Explore the library</span><h2>Start with a video</h2></div><p>Pick a look. Make it yours.</p></div><div className="sample-grid">{VIDEO_SAMPLES.map((sample)=><SampleCard key={sample.id} sample={sample} onSelect={onSelect}/>)}</div></section>
-      <section id="how-it-works" className="marketing-section marketing-process"><div className="marketing-section-head"><span className="sample-eyebrow">A simpler way to make motion</span><h2>From a few words to a video you can shape.</h2><p>Start with your own idea or a template. You stay in control of the look and the final message.</p></div><div className="marketing-steps"><div><span>01</span><h3>Tell us about your brand</h3><p>Add a short description, logo, product photo, or app screenshot. Start without assets if you have none.</p></div><div><span>02</span><h3>Choose a creative direction</h3><p>Review the suggested feel and visual idea before the video is built.</p></div><div><span>03</span><h3>Refine by chatting</h3><p>Ask for a change, adjust a scene, and export when it feels right. Drafts stay on this device.</p></div></div></section>
-      <section className="marketing-section marketing-showcase" aria-label="Finished video showcase"><div className="marketing-section-head marketing-showcase-head"><div><span className="sample-eyebrow">Made in motion</span><h2>See what a brand story can become.</h2><p>These are finished SkoolConnect campaign pieces. The templates above are neutral starting points for your own brand.</p></div><button type="button" onClick={onShowcase}>View the full showcase ↗</button></div><div className="showcase-grid">{FEATURED_FILMS.map((id)=>{const entry=findComposition(id);return entry?<ShowcaseTile key={id} entry={entry} onOpen={onOpenFilm}/>:null;})}</div></section>
-      <section className="marketing-section marketing-close"><span className="sample-eyebrow">Your brand has a story</span><h2>Let’s make it move.</h2><p>Start with one sentence. Add the details as you go.</p><button type="button" onClick={()=>onStart()}>Make a video ↗</button></section>
+      {output === "carousel" ? (
+        <Suspense fallback={<section className="sample-browse" aria-live="polite">Loading carousel examples…</section>}>
+          <CarouselLandingPreview
+            onStart={(prompt, options) => onStart(prompt, options)}
+          />
+        </Suspense>
+      ) : (
+        <section id="templates" className="sample-browse" aria-label="Video templates">
+          <div className="sample-browse-head">
+            <div><span className="sample-eyebrow">Explore the library</span><h2>Start with a video</h2></div>
+            <p>Pick a look. Make it yours.</p>
+          </div>
+          <div className="sample-grid">{VIDEO_SAMPLES.map((sample) => <SampleCard key={sample.id} sample={sample} onSelect={onSelect} />)}</div>
+        </section>
+      )}
+      <section id="how-it-works" className="marketing-section marketing-process">
+        {output === "carousel" ? (
+          <>
+            <div className="marketing-section-head"><span className="sample-eyebrow">A simpler way to make a carousel</span><h2>From one prompt to connected cards.</h2><p>Start with your product, brand or topic. The story and visual directions come together for you.</p></div>
+            <div className="marketing-steps">
+              <div><span>01</span><h3>Type a short prompt</h3><p>A product or topic is enough. Add details only when they matter.</p></div>
+              <div><span>02</span><h3>Choose a visual direction</h3><p>Compare three connected looks. Each changes the full story, not just the colours.</p></div>
+              <div><span>03</span><h3>Refine and download</h3><p>Adjust the wording or images, then download the cards together.</p></div>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="marketing-section-head"><span className="sample-eyebrow">A simpler way to make motion</span><h2>From a few words to a video you can shape.</h2><p>Start with your own idea or a template. You stay in control of the look and the final message.</p></div>
+            <div className="marketing-steps"><div><span>01</span><h3>Tell us about your brand</h3><p>Add a short description, logo, product photo, or app screenshot. Start without assets if you have none.</p></div><div><span>02</span><h3>Choose a creative direction</h3><p>Review the suggested feel and visual idea before the video is built.</p></div><div><span>03</span><h3>Refine by chatting</h3><p>Ask for a change, adjust a scene, and export when it feels right. Drafts stay on this device.</p></div></div>
+          </>
+        )}
+      </section>
+      {output === "video" && (
+        <section className="marketing-section marketing-showcase" aria-label="Finished video showcase"><div className="marketing-section-head marketing-showcase-head"><div><span className="sample-eyebrow">Made in motion</span><h2>See what a brand story can become.</h2><p>These are finished SkoolConnect campaign pieces. The templates above are neutral starting points for your own brand.</p></div><button type="button" onClick={onShowcase}>View the full showcase ↗</button></div><div className="showcase-grid">{FEATURED_FILMS.map((id)=>{const entry=findComposition(id);return entry?<ShowcaseTile key={id} entry={entry} onOpen={onOpenFilm}/>:null;})}</div></section>
+      )}
+      <section className="marketing-section marketing-close">
+        <span className="sample-eyebrow">{output === "carousel" ? "One prompt. A connected story." : "Your brand has a story"}</span>
+        <h2>{output === "carousel" ? "Make your story a carousel." : "Let’s make it move."}</h2>
+        <p>{output === "carousel" ? "Start with one sentence. Refine the cards as you go." : "Start with one sentence. Add the details as you go."}</p>
+        <button type="button" onClick={() => onStart(idea.trim(), output === "carousel" ? { cards: carouselCount, mode: carouselMode } : undefined)}>
+          {output === "carousel" ? "Start my carousel ↗" : "Make a video ↗"}
+        </button>
+      </section>
     </main>
-    <footer className="marketing-footer"><div><a href="/" className="sample-wordmark" aria-label="Motion Project home">M<span aria-hidden="true">●</span></a><p>Motion design made approachable for every brand.</p></div><nav aria-label="Footer"><a href="#templates">Templates</a><a href="#how-it-works">How it works</a><button type="button" onClick={onShowcase}>Films</button><button type="button" onClick={onProjects}>My projects</button></nav><small>© {new Date().getFullYear()} Motion Project</small></footer>
+    <footer className="marketing-footer"><div><a href="/" className="sample-wordmark" aria-label="Motion Project home">M<span aria-hidden="true">●</span></a><p>Motion design made approachable for every brand.</p></div><nav aria-label="Footer"><a href="#templates">{output === "carousel" ? "Carousel examples" : "Templates"}</a><a href="#how-it-works">How it works</a>{output === "video" && <button type="button" onClick={onShowcase}>Films</button>}<button type="button" onClick={onProjects}>My projects</button></nav><small>© {new Date().getFullYear()} Motion Project</small></footer>
   </div>;
 };
 

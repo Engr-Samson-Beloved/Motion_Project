@@ -149,6 +149,208 @@ function Bread({ colour }: { colour: string }) {
     </g>
   );
 }
+function FlowerHead({
+  cx,
+  cy,
+  radius,
+  accent,
+  ink,
+  paper,
+  outline = false,
+}: {
+  cx: number;
+  cy: number;
+  radius: number;
+  accent: string;
+  ink: string;
+  paper: string;
+  outline?: boolean;
+}) {
+  return (
+    <g transform={`translate(${cx} ${cy})`} stroke={ink} strokeWidth="4">
+      {Array.from({ length: 8 }, (_, index) => (
+        <ellipse
+          key={index}
+          cx="0"
+          cy={-radius * 0.58}
+          rx={radius * 0.27}
+          ry={radius * 0.52}
+          transform={`rotate(${index * 45})`}
+          fill={outline ? "none" : index % 2 ? paper : accent}
+        />
+      ))}
+      <circle r={radius * 0.25} fill={outline ? "none" : paper} />
+    </g>
+  );
+}
+function FlowerProduct({
+  sceneIndex,
+  accent,
+  paper,
+  ink,
+  outline,
+}: {
+  sceneIndex: number;
+  accent: string;
+  paper: string;
+  ink: string;
+  outline: boolean;
+}) {
+  if (sceneIndex === 0)
+    return (
+      <g fill="none" stroke={ink} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M300 460V292M300 378Q230 368 196 302M300 348Q370 333 402 264" />
+        <path d="M300 316Q260 246 300 170Q344 247 300 316Z" fill={outline ? "none" : accent} />
+        <path d="M165 462H435" stroke={accent} strokeWidth="12" />
+      </g>
+    );
+  if (sceneIndex === 1)
+    return (
+      <g fill="none" stroke={ink} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M300 455V210M300 365Q232 350 203 286M300 327Q368 314 402 246" />
+        <path d="M300 365Q244 318 205 300Q220 360 300 390ZM300 327Q358 274 398 259Q385 321 300 352Z" fill={outline ? "none" : accent} fillOpacity=".45" />
+        <FlowerHead cx={300} cy={180} radius={76} accent={accent} ink={ink} paper={paper} outline={outline} />
+        <path d="M222 456H378" stroke={accent} strokeWidth="12" />
+      </g>
+    );
+  return (
+    <g fill="none" stroke={ink} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M105 455H495M148 455V366M230 455V300M370 455V304M452 455V368" stroke={accent} strokeWidth="10" />
+      <path d="M165 385Q190 332 215 385V456M255 330Q300 292 345 330V456M390 386Q414 332 438 386V456" fill={outline ? "none" : paper} />
+      <FlowerHead cx={181} cy={344} radius={43} accent={accent} ink={ink} paper={paper} outline={outline} />
+      <FlowerHead cx={300} cy={278} radius={62} accent={ink} ink={ink} paper={paper} outline={outline} />
+      <FlowerHead cx={419} cy={345} radius={43} accent={accent} ink={ink} paper={paper} outline={outline} />
+      <path d="M130 474Q300 502 470 474" stroke={accent} strokeWidth="9" />
+    </g>
+  );
+}
+function ApparelProduct({
+  sceneIndex,
+  accent,
+  paper,
+  ink,
+  outline,
+}: {
+  sceneIndex: number;
+  accent: string;
+  paper: string;
+  ink: string;
+  outline: boolean;
+}) {
+  const garmentFill = outline ? "none" : paper;
+  if (sceneIndex === 0)
+    return (
+      <g stroke={ink} strokeWidth="7" strokeLinejoin="round">
+        <path d="M147 182Q300 122 453 182L423 438Q300 484 177 438Z" fill={garmentFill} />
+        <path d="M159 238Q300 283 441 238M168 310Q300 354 432 310M176 380Q300 421 424 380" fill="none" stroke={accent} strokeWidth="11" />
+        <path d="M203 448Q300 476 397 448" fill="none" strokeLinecap="round" />
+      </g>
+    );
+  if (sceneIndex === 1)
+    return (
+      <g stroke={ink} strokeWidth="8" strokeLinejoin="round">
+        <path d="M218 152L164 192L108 284L184 322L218 268V458H382V268L416 322L492 284L436 192L382 152Q300 204 218 152Z" fill={garmentFill} />
+        <path d="M218 152Q231 238 300 244Q369 238 382 152M300 244V458M196 326H250M350 326H404" fill="none" stroke={accent} strokeWidth="7" />
+        <circle cx="300" cy="298" r="6" fill={accent} />
+        <circle cx="300" cy="340" r="6" fill={accent} />
+      </g>
+    );
+  return (
+    <g stroke={ink} strokeWidth="8" strokeLinejoin="round">
+      <path d="M182 134L300 90L418 134M300 90V178" fill="none" strokeLinecap="round" />
+      <path d="M242 178L190 454H410L358 178Q300 211 242 178Z" fill={garmentFill} />
+      <path d="M242 268Q300 293 358 268M218 396H382" fill="none" stroke={accent} strokeWidth="9" />
+      <path d="M282 178V238M318 178V238" fill="none" stroke={accent} strokeWidth="6" />
+    </g>
+  );
+}
+function LampProduct({
+  sceneIndex,
+  accent,
+  paper,
+  ink,
+  outline,
+}: {
+  sceneIndex: number;
+  accent: string;
+  paper: string;
+  ink: string;
+  outline: boolean;
+}) {
+  return (
+    <g stroke={ink} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
+      {sceneIndex === 0 ? (
+        <>
+          <ellipse cx="300" cy="487" rx="150" ry="24" fill={accent} opacity=".14" />
+          <path d="M300 438V274Q300 222 366 199" fill="none" strokeWidth="18" />
+          <path d="M266 210Q266 92 367 92Q468 92 468 210Z" fill={outline ? "none" : paper} />
+          <ellipse cx="367" cy="210" rx="101" ry="20" fill={outline ? "none" : accent} />
+          <ellipse cx="300" cy="454" rx="103" ry="25" fill={outline ? "none" : paper} />
+        </>
+      ) : sceneIndex === 1 ? (
+        <>
+          <path d="M300 224L150 450H450Z" fill={accent} fillOpacity={outline ? 0 : ".18"} stroke="none" />
+          <path d="M300 425V264Q300 224 350 206" fill="none" strokeWidth="17" />
+          <path d="M258 209Q258 100 354 100Q450 100 450 209Z" fill={outline ? "none" : accent} />
+          <ellipse cx="354" cy="209" rx="96" ry="20" fill={outline ? "none" : paper} />
+          <path d="M170 454H430" stroke={accent} strokeWidth="11" />
+        </>
+      ) : (
+        <>
+          <path d="M302 252L125 469H485Z" fill={accent} fillOpacity={outline ? 0 : ".12"} stroke="none" />
+          <path d="M300 432V258Q300 214 367 190" fill="none" strokeWidth="17" />
+          <path d="M264 204Q264 92 367 92Q470 92 470 204Z" fill={outline ? "none" : paper} />
+          <path d="M264 204Q367 232 470 204" fill="none" stroke={accent} strokeWidth="11" />
+          <path d="M150 464H450M184 486H416" stroke={ink} strokeWidth="8" />
+        </>
+      )}
+    </g>
+  );
+}
+function DishProduct({
+  sceneIndex,
+  accent,
+  paper,
+  ink,
+  outline,
+}: {
+  sceneIndex: number;
+  accent: string;
+  paper: string;
+  ink: string;
+  outline: boolean;
+}) {
+  if (sceneIndex === 0)
+    return (
+      <g stroke={ink} strokeWidth="7" strokeLinejoin="round">
+        <ellipse cx="300" cy="390" rx="216" ry="92" fill={outline ? "none" : paper} />
+        <ellipse cx="300" cy="386" rx="168" ry="60" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".22"} />
+        <path d="M172 380Q220 300 266 380T358 380T438 370" fill="none" stroke={accent} strokeWidth="10" />
+        <circle cx="232" cy="365" r="18" fill={outline ? "none" : paper} />
+        <circle cx="336" cy="402" r="15" fill={outline ? "none" : ink} />
+        <path d="M174 468Q300 500 426 468" fill="none" stroke={ink} strokeWidth="8" />
+      </g>
+    );
+  if (sceneIndex === 1)
+    return (
+      <g stroke={ink} strokeWidth="8" strokeLinejoin="round">
+        <path d="M105 330Q300 235 495 330L455 424Q300 502 145 424Z" fill={outline ? "none" : paper} />
+        <ellipse cx="300" cy="330" rx="195" ry="75" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".2"} />
+        <path d="M170 328Q215 282 258 328T346 328T430 323" fill="none" stroke={accent} strokeWidth="10" />
+        <path d="M145 420Q300 474 455 420" fill="none" stroke={ink} strokeWidth="7" />
+      </g>
+    );
+  return (
+    <g stroke={ink} strokeWidth="7" strokeLinejoin="round">
+      <path d="M96 466H504M122 466V510M478 466V510" fill="none" strokeWidth="9" />
+      <path d="M132 442Q146 411 160 442V480M440 442Q454 411 468 442V480" fill="none" stroke={accent} strokeWidth="8" />
+      <ellipse cx="300" cy="390" rx="167" ry="68" fill={outline ? "none" : paper} />
+      <ellipse cx="300" cy="386" rx="128" ry="42" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".2"} />
+      <path d="M214 384Q250 350 284 384T354 384T400 378" fill="none" stroke={ink} strokeWidth="8" />
+      <path d="M178 320L152 452M198 322L176 452M402 322L424 452M422 320L450 452" fill="none" stroke={accent} strokeWidth="5" />
+    </g>
+  );
+}
 function SymbolicObject({
   subject,
   scene,
@@ -180,6 +382,109 @@ function SymbolicObject({
         ? sceneIdea
         : motif.toLowerCase();
   const fill = outline ? "none" : accent;
+  if (subject === "lamp")
+    return (
+      <g fill="none" stroke={ink} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
+        {sceneIndex === 0 ? (
+          <>
+            <path d="M300 144L170 438H430Z" fill={fill} fillOpacity={outline ? 0 : ".12"} stroke={accent} />
+            <circle cx="300" cy="145" r="18" fill={accent} stroke="none" />
+            <path d="M215 470H385" strokeWidth="11" />
+          </>
+        ) : sceneIndex === 1 ? (
+          <>
+            <circle cx="300" cy="300" r="74" fill={fill} fillOpacity={outline ? 0 : ".22"} stroke={accent} strokeWidth="10" />
+            <circle cx="300" cy="300" r="148" stroke={accent} strokeWidth="7" strokeDasharray="18 16" />
+            <circle cx="300" cy="300" r="222" stroke={ink} strokeWidth="4" strokeDasharray="3 22" />
+          </>
+        ) : (
+          <>
+            <path d="M178 272Q178 138 300 138Q422 138 422 272Z" fill={fill} fillOpacity={outline ? 0 : ".14"} stroke={accent} strokeWidth="10" />
+            <path d="M220 272V322H380V272M258 322V396H342V322M228 432H372M252 462H348" stroke={ink} strokeWidth="11" />
+            <path d="M182 300L132 360M418 300L468 360M300 92V46" stroke={accent} strokeWidth="9" />
+          </>
+        )}
+      </g>
+    );
+  if (subject === "dish")
+    return (
+      <g fill="none" stroke={ink} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
+        {sceneIndex === 0 ? (
+          <>
+            <path d="M145 360Q300 442 455 360Q438 454 300 470Q162 454 145 360Z" fill={fill} stroke={accent} strokeWidth="10" />
+            <path d="M145 360Q300 408 455 360M180 424Q300 462 420 424" stroke={accent} strokeWidth="9" />
+            <path d="M226 278C196 246 222 218 244 190M300 270C270 231 300 201 323 169M374 278C346 244 371 216 391 192" stroke={ink} strokeWidth="7" />
+          </>
+        ) : sceneIndex === 1 ? (
+          <>
+            <circle cx="300" cy="310" r="184" stroke={accent} strokeWidth="14" />
+            <circle cx="300" cy="310" r="126" stroke={ink} strokeWidth="6" />
+            {[0, 1, 2, 3, 4].map((i) => {
+              const angle = (Math.PI * 2 * i) / 5 - Math.PI / 2;
+              return <circle key={i} cx={300 + Math.cos(angle) * 157} cy={310 + Math.sin(angle) * 157} r="15" fill={fill} stroke={accent} />;
+            })}
+            <circle cx="300" cy="310" r="21" fill={accent} />
+          </>
+        ) : (
+          <>
+            <ellipse cx="300" cy="318" rx="158" ry="168" fill={fill} fillOpacity={outline ? 0 : ".14"} stroke={accent} strokeWidth="14" />
+            <ellipse cx="300" cy="318" rx="112" ry="120" stroke={ink} strokeWidth="6" />
+            <path d="M92 204V430M72 204V264M92 204V264M112 204V264M72 264H112M92 264V430" stroke={accent} strokeWidth="8" />
+            <path d="M508 274C469 255 470 204 508 186C546 204 547 255 508 274ZM508 274V430" stroke={accent} strokeWidth="8" />
+            <path d="M260 318Q300 288 340 318Q300 350 260 318Z" fill={accent} stroke="none" />
+          </>
+        )}
+      </g>
+    );
+  if (subject === "flower")
+    return (
+      <g fill="none" stroke={ink} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round">
+        {sceneIndex === 0 ? (
+          <>
+            <path d="M100 440Q300 406 500 440M140 470Q300 444 460 470" stroke={accent} strokeWidth="12" />
+            <ellipse cx="300" cy="362" rx="38" ry="64" transform="rotate(-16 300 362)" fill={fill} stroke={accent} />
+          </>
+        ) : sceneIndex === 1 ? (
+          <>
+            <path d="M300 475V228M300 378Q228 374 195 306M300 340Q376 331 409 254" stroke={accent} strokeWidth="12" />
+            <path d="M300 380Q238 328 203 315Q220 373 300 405ZM300 339Q368 282 404 270Q391 333 300 365Z" fill={fill} />
+            <FlowerHead cx={300} cy={190} radius={70} accent={accent} ink={ink} paper={paper} outline={outline} />
+          </>
+        ) : (
+          <>
+            <path d="M90 448Q300 480 510 448" stroke={accent} strokeWidth="13" />
+            <FlowerHead cx={205} cy={298} radius={72} accent={accent} ink={ink} paper={paper} outline={outline} />
+            <FlowerHead cx={395} cy={298} radius={72} accent={ink} ink={ink} paper={paper} outline={outline} />
+            <FlowerHead cx={300} cy={402} radius={58} accent={accent} ink={ink} paper={paper} outline={outline} />
+          </>
+        )}
+      </g>
+    );
+  if (subject === "apparel")
+    return (
+      <g fill="none" stroke={ink} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round">
+        {sceneIndex === 0 ? (
+          <>
+            <path d="M98 420C163 420 150 230 225 230S274 420 335 365C397 310 350 180 445 180S482 330 520 280" stroke={accent} strokeWidth="18" />
+            <path d="M108 452H492" stroke={ink} strokeWidth="7" />
+            <circle cx="225" cy="230" r="15" fill={fill} />
+          </>
+        ) : sceneIndex === 1 ? (
+          <>
+            <path d="M118 392L178 452L482 148" stroke={accent} strokeWidth="17" />
+            <path d="M128 448H480" stroke={ink} strokeWidth="7" />
+            <circle cx="178" cy="392" r="14" fill={fill} />
+            <circle cx="368" cy="262" r="14" fill={fill} />
+          </>
+        ) : (
+          <>
+            <path d="M128 192H472M128 260H472M128 328H472M128 396H472" stroke={accent} strokeWidth="11" />
+            <path d="M128 192V396M196 192V396M264 192V396M332 192V396M400 192V396M472 192V396" stroke={ink} strokeWidth="4" opacity=".55" />
+            <path d="M102 448H498" stroke={ink} strokeWidth="7" />
+          </>
+        )}
+      </g>
+    );
   if (/leaf|grow|unfurl|bloom|root|seed/.test(idea))
     return (
       <g fill="none" stroke={ink} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
@@ -302,6 +607,50 @@ function EnvironmentalBackdrop({
   paper: string;
   ink: string;
 }) {
+  if (subject === "flower")
+    return (
+      <g>
+        <rect x="28" y="28" width="544" height="544" rx="26" fill={paper} />
+        <path d="M72 72H350V340H72Z" fill={accent} opacity=".14" stroke={ink} strokeWidth="9" />
+        <path d="M210 72V340M72 206H350" stroke={ink} strokeWidth="7" opacity=".7" />
+        <path d="M85 288Q140 234 210 288T337 280V334H85Z" fill={accent} opacity=".22" />
+        <path d="M80 485H530M112 485V536M494 485V536" stroke={ink} strokeWidth="10" />
+        <path d="M390 84Q472 166 390 248M410 84Q492 166 410 248" fill="none" stroke={ink} strokeWidth="7" opacity=".2" />
+      </g>
+    );
+  if (subject === "apparel")
+    return (
+      <g>
+        <rect x="28" y="28" width="544" height="544" rx="26" fill={paper} />
+        <path d="M74 76H526V330H74Z" fill={accent} opacity=".12" stroke={ink} strokeWidth="8" />
+        <path d="M300 76V330M74 203H526" stroke={ink} strokeWidth="6" opacity=".42" />
+        <path d="M92 480H508M126 480V538M474 480V538" stroke={ink} strokeWidth="10" />
+        <path d="M128 160H276M128 183H248M128 206H264" stroke={accent} strokeWidth="6" opacity=".7" />
+        <path d="M364 134V285M358 134L420 98L482 134M381 285L360 210L400 184L420 201L440 184L480 210L459 285Z" fill={paper} stroke={ink} strokeWidth="6" />
+        <path d={sceneIndex % 2 ? "M401 226H440M412 248H448" : "M390 222H450M402 246H438"} stroke={accent} strokeWidth="6" />
+      </g>
+    );
+  if (subject === "lamp")
+    return (
+      <g>
+        <rect x="28" y="28" width="544" height="544" rx="26" fill={paper} />
+        <path d="M68 470H532M82 470V536M518 470V536" stroke={ink} strokeWidth="9" />
+        <path d={sceneIndex === 0 ? "M300 216L160 452H440Z" : sceneIndex === 1 ? "M300 214L200 452H400Z" : "M300 210L120 452H480Z"} fill={accent} opacity=".16" />
+        <path d="M85 90H515V350H85Z" fill="none" stroke={ink} strokeWidth="7" opacity=".42" />
+        <path d="M190 350H410" stroke={accent} strokeWidth="8" />
+      </g>
+    );
+  if (subject === "dish")
+    return (
+      <g>
+        <rect x="28" y="28" width="544" height="544" rx="26" fill={paper} />
+        <path d="M72 82H528V284H72Z" fill={accent} opacity=".12" stroke={ink} strokeWidth="8" />
+        <path d="M300 82V284M72 182H528" stroke={ink} strokeWidth="6" opacity=".5" />
+        <path d="M70 408Q300 348 530 408V492H70Z" fill={accent} opacity=".2" />
+        <path d="M76 492H524" stroke={ink} strokeWidth="9" />
+        <circle cx={sceneIndex === 0 ? 176 : sceneIndex === 1 ? 300 : 424} cy="350" r="12" fill={accent} />
+      </g>
+    );
   if (subject === "pottery")
     return (
       <g>
@@ -472,6 +821,46 @@ function GraphicObject({
         subject={subject}
         scene={scene}
         motif={motif}
+        sceneIndex={sceneIndex}
+        accent={accent}
+        paper={paper}
+        ink={ink}
+        outline={outline}
+      />
+    );
+  else if (subject === "flower")
+    shape = (
+      <FlowerProduct
+        sceneIndex={sceneIndex}
+        accent={accent}
+        paper={paper}
+        ink={ink}
+        outline={outline}
+      />
+    );
+  else if (subject === "apparel")
+    shape = (
+      <ApparelProduct
+        sceneIndex={sceneIndex}
+        accent={accent}
+        paper={paper}
+        ink={ink}
+        outline={outline}
+      />
+    );
+  else if (subject === "lamp")
+    shape = (
+      <LampProduct
+        sceneIndex={sceneIndex}
+        accent={accent}
+        paper={paper}
+        ink={ink}
+        outline={outline}
+      />
+    );
+  else if (subject === "dish")
+    shape = (
+      <DishProduct
         sceneIndex={sceneIndex}
         accent={accent}
         paper={paper}
@@ -1017,7 +1406,7 @@ export function PictureCard({
                 outline={plan.style === "blueprint"}
               />
             </svg>
-          ) : visualApproach !== "product" || /window|curtain|outside|garden|open air|desk|notebook|paper|pen|ink|worktable|cup|tea|teapot|saucer|steam/i.test(sceneDescription) || plan.subject === "tea" || plan.subject === "pottery" ? (
+          ) : visualApproach !== "product" || /window|curtain|outside|garden|open air|desk|notebook|paper|pen|ink|worktable|cup|tea|teapot|saucer|steam/i.test(sceneDescription) || plan.subject === "tea" || plan.subject === "pottery" || plan.subject === "dish" || plan.subject === "lamp" || plan.subject === "flower" || plan.subject === "apparel" ? (
             <svg width={art.w} height={art.h} viewBox="0 0 600 600">
               <GraphicObject
                 subject={plan.subject}
