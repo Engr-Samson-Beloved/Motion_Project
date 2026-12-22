@@ -162,7 +162,7 @@ export function factualWarnings(plan: CarouselPlan, brief: string): string[] {
     /\b(?:simple ingredients|organic|locally sourced|hand[- ]made|handcrafted|small[- ]batch|award[- ]winning|certified|sustainable|eco[- ]friendly|vegan|gluten[- ]free|sugar[- ]free|all[- ]natural)\b/gi,
     /\b(?:free\s+(?:trial|plan|shipping|consultation)|limited[- ]time|risk[- ]free|money[- ]back)\b/gi,
     /\b(?:exactly|predictable|guaranteed|guarantee|stress[- ]free|effortless(?:ly)?|instantly|automatic(?:ally)?)\b/gi,
-    /\b(?:cash[ -]?flow|revenue|income|profits?|savings?|timelines?|dashboards?|reminders?|notifications?|spreadsheets?)\b/gi,
+    /\b(?:cash[ -]?flow|revenue|income|profits?|savings?|timelines?|dashboards?|reminders?|notifications?|spreadsheets?|real[- ]time|processing)\b/gi,
     /\b(?:send button|via email|email directly|directly\s+(?:in|from|through)\s+(?:the\s+)?app|client portal|push notifications?|auto[- ]send)\b/gi,
     /\bwithout\s+(?:the\s+)?stress\b/gi,
     /\b(?:designed to|built to)\b/gi,
