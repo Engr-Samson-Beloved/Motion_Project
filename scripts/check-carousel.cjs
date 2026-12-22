@@ -1,7 +1,12 @@
 require("sucrase/register");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
-const { exampleCarousel, parseCarousel } = require("../web/lib/carousel.ts");
+const {
+  exampleCarousel,
+  mergeCarouselRevision,
+  parseCarousel,
+  selectCarouselDirection,
+} = require("../web/lib/carousel.ts");
 const { cardLayout, wrapCardText } = require("../web/carousel/Card.tsx");
 const { zipFiles } = require("../web/carousel/export.ts");
 (async () => {
@@ -35,6 +40,101 @@ const { zipFiles } = require("../web/carousel/export.ts");
   assert.throws(() =>
     parseCarousel('{"cards":[]}', 3, "story", "editorial", "portrait"),
   );
+  const source = exampleCarousel(3, "picture", "studio", "portrait");
+  const withDirections = {
+    ...source,
+    creativeDirections: [
+      {
+        name: "Quiet product",
+        concept: "A close product study leads the story.",
+        motif: "One cup moves from steam to stillness.",
+        scenes: ["A cup rests on warm paper.", "Leaves open in a glass infuser.", "Hands cradle a finished tea bowl."].map((visualDescription) => ({
+          visualDescription,
+          imagePrompt: `${visualDescription} with warm paper and soft directional light.`,
+        })),
+      },
+      {
+        name: "Window pause",
+        concept: "Changing daylight turns the pause into a small ritual.",
+        motif: "A window frames the day settling down.",
+        scenes: ["A cup sits beside a sunlit window.", "A sheer curtain moves above tea leaves.", "Hands hold a bowl before a quiet garden."].map((visualDescription) => ({
+          visualDescription,
+          imagePrompt: `${visualDescription} with warm paper and soft directional light.`,
+        })),
+      },
+      {
+        name: "Paper journey",
+        concept: "A drawn path carries the eye from rush to rest.",
+        motif: "One copper line uncoils across a desk.",
+        scenes: ["A copper line circles a cup on a desk.", "Leaves unfurl inside a glass vessel.", "An open notebook sits beside held tea."].map((visualDescription) => ({
+          visualDescription,
+          imagePrompt: `${visualDescription} with warm paper and soft directional light.`,
+        })),
+      },
+    ],
+  };
+  const directed = parseCarousel(
+    JSON.stringify(withDirections),
+    3,
+    "picture",
+    "studio",
+    "portrait",
+  );
+  assert.equal(directed.creativeDirections.length, 3);
+  assert.equal(directed.selectedDirectionId, "direction-1");
+  assert.deepEqual(
+    directed.creativeDirections.map((direction) => direction.visualApproach),
+    ["product", "symbolic", "environmental"],
+  );
+  assert.equal(
+    directed.cards[0].visualDescription,
+    withDirections.creativeDirections[0].scenes[0].visualDescription,
+  );
+  const selectedDirection = selectCarouselDirection(directed, "direction-2");
+  assert.equal(selectedDirection.selectedDirectionId, "direction-2");
+  assert.equal(selectedDirection.cards[0].headline, directed.cards[0].headline);
+  assert.equal(
+    selectedDirection.cards[0].visualDescription,
+    withDirections.creativeDirections[1].scenes[0].visualDescription,
+  );
+  assert.equal(
+    selectedDirection.creativeDirections[1].visualApproach,
+    "symbolic",
+  );
+  const revisionCandidate = JSON.parse(JSON.stringify(withDirections));
+  revisionCandidate.cards[1].headline = "Let the day settle.";
+  revisionCandidate.creativeDirections[1].scenes[1].visualDescription =
+    "Tea leaves open inside a wide copper ripple.";
+  const revisionPlan = parseCarousel(
+    JSON.stringify(revisionCandidate),
+    3,
+    "picture",
+    "studio",
+    "portrait",
+  );
+  const mergedRevision = mergeCarouselRevision(
+    selectedDirection,
+    revisionPlan,
+    1,
+  );
+  assert.equal(mergedRevision.selectedDirectionId, "direction-2");
+  assert.equal(mergedRevision.cards[1].headline, "Let the day settle.");
+  assert.equal(
+    mergedRevision.cards[1].visualDescription,
+    "Tea leaves open inside a wide copper ripple.",
+  );
+  assert.equal(
+    mergedRevision.creativeDirections[0].scenes[1].visualDescription,
+    withDirections.creativeDirections[0].scenes[1].visualDescription,
+  );
+  const malformedDirections = parseCarousel(
+    JSON.stringify({ ...source, creativeDirections: [null, {}, { scenes: [null] }] }),
+    3,
+    "picture",
+    "studio",
+    "portrait",
+  );
+  assert.equal(malformedDirections.creativeDirections, undefined);
   assert.ok(wrapCardText("W".repeat(300), 850, 90).length > 1);
   const long = exampleCarousel(3, "story", "editorial", "square");
   long.cards[0].description = "A long description ".repeat(100);
@@ -60,11 +160,33 @@ const { zipFiles } = require("../web/carousel/export.ts");
 
 const { resizeCarousel } = require("../web/lib/carousel.ts");
 const five = exampleCarousel(5, "story", "editorial", "portrait");
-const three = resizeCarousel(five, 3);
+const directedFive = {
+  ...five,
+  creativeDirections: withFiveDirectionScenes(five.cards.length),
+};
+function withFiveDirectionScenes(count) {
+  return ["one", "two", "three"].map((name, directionIndex) => ({
+    id: `direction-${directionIndex + 1}`,
+    name,
+    concept: `Concept ${name}`,
+    motif: `Motif ${name}`,
+    scenes: Array.from({ length: count }, (_, index) => ({
+      visualDescription: `${name} scene ${index + 1}`,
+      imagePrompt: `${name} prompt ${index + 1}`,
+    })),
+  }));
+}
+const three = resizeCarousel(directedFive, 3);
 assert.deepEqual(three.cards, [five.cards[0], five.cards[2], five.cards[4]]);
+assert.deepEqual(
+  three.creativeDirections[0].scenes.map((scene) => scene.visualDescription),
+  ["one scene 1", "one scene 3", "one scene 5"],
+);
 const expanded = resizeCarousel(three, 5);
 assert.equal(expanded.cards[0].headline, three.cards[0].headline);
 assert.equal(expanded.cards[4].headline, three.cards[2].headline);
+assert.equal(expanded.creativeDirections[0].scenes.length, 5);
+assert.ok(expanded.creativeDirections[0].scenes[1].visualDescription.startsWith("A transition from"));
 assert.equal(cardLayout(expanded, 1).overflow, true);
 
 const {

@@ -400,6 +400,18 @@
   display: block;
   padding: 12px 16px 0;
 }
+.design-looks .design-look-kicker {
+  display: block;
+  padding: 14px 16px 0;
+  color: #9db68e;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.design-looks .design-look-kicker + strong {
+  padding-top: 5px;
+}
 .design-looks span {
   font-size: 13px;
   line-height: 1.5;

@@ -143,6 +143,122 @@ function Bread({ colour }: { colour: string }) {
     </g>
   );
 }
+function SymbolicObject({
+  scene,
+  motif,
+  sceneIndex,
+  accent,
+  paper,
+  ink,
+  outline = false,
+}: {
+  scene: string;
+  motif: string;
+  sceneIndex: number;
+  accent: string;
+  paper: string;
+  ink: string;
+  outline?: boolean;
+}) {
+  const idea = `${scene} ${motif}`.toLowerCase();
+  const fill = outline ? "none" : accent;
+  if (/leaf|grow|unfurl|bloom|root|seed/.test(idea))
+    return (
+      <g fill="none" stroke={ink} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M300 500V176" stroke={accent} strokeWidth="12" />
+        <path d="M300 388C213 365 150 290 148 188C240 193 300 259 300 388Z" fill={fill} fillOpacity={outline ? 0 : ".28"} />
+        <path d="M302 318C385 290 443 215 444 120C362 126 304 193 302 318Z" fill={outline ? "none" : paper} />
+        <path d="M300 438C235 413 205 373 188 330M302 292C361 263 390 221 414 175" stroke={outline ? ink : accent} strokeWidth="5" />
+        {sceneIndex > 0 && <path d="M300 232C251 212 228 170 231 122C278 130 300 166 300 232Z" fill={fill} fillOpacity={outline ? 0 : ".42"} />}
+      </g>
+    );
+  if (/path|journey|line|thread|route|progress|rhythm/.test(idea))
+    return (
+      <g fill="none" stroke={ink} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round">
+        <path
+          d={
+            sceneIndex === 0
+              ? "M74 452C95 452 78 374 132 374S177 448 214 410C274 348 205 277 270 238C332 202 356 330 414 288S456 170 524 160"
+              : sceneIndex === 1
+                ? "M78 450C170 450 170 142 302 142S430 452 522 452"
+                : "M78 450C180 450 214 355 274 300C334 245 392 150 474 150Q524 150 524 208"
+          }
+          stroke={accent}
+          strokeWidth="20"
+        />
+        <path
+          d={
+            sceneIndex === 0
+              ? "M74 452C95 452 78 374 132 374S177 448 214 410C274 348 205 277 270 238C332 202 356 330 414 288S456 170 524 160"
+              : sceneIndex === 1
+                ? "M80 450C180 450 188 145 302 145S422 455 520 455"
+                : "M78 450C180 450 214 355 274 300C334 245 392 150 474 150Q524 150 524 208"
+          }
+          stroke={ink}
+          strokeWidth="3"
+          strokeDasharray="7 17"
+        />
+        {[0, 1, 2].slice(0, sceneIndex + 2).map((i) => (
+          <circle key={i} cx={112 + i * 190} cy={418 - (i % 2) * 252} r={18 + i * 3} fill={fill} stroke={ink} strokeWidth="5" />
+        ))}
+      </g>
+    );
+  if (/sun|light|day|dawn|glow|warmth/.test(idea))
+    return (
+      <g fill="none" stroke={ink} strokeWidth="7" strokeLinecap="round">
+        <circle cx={300 + (sceneIndex - 1) * 42} cy="248" r={100 + sceneIndex * 14} fill={fill} stroke={accent} strokeWidth="10" />
+        {Array.from({ length: 12 }, (_, i) => {
+          const angle = (Math.PI * 2 * i) / 12;
+          const x1 = 300 + Math.cos(angle) * 142;
+          const y1 = 248 + Math.sin(angle) * 142;
+          const x2 = 300 + Math.cos(angle) * 206;
+          const y2 = 248 + Math.sin(angle) * 206;
+          return <path key={i} d={`M${x1} ${y1}L${x2} ${y2}`} />;
+        })}
+        <path d="M80 470Q166 406 250 468T420 468T550 455" stroke={accent} strokeWidth="14" />
+      </g>
+    );
+  if (/wave|ripple|water|breath|steam|flow/.test(idea))
+    return (
+      <g fill="none" stroke={accent} strokeWidth="12" strokeLinecap="round">
+        {Array.from({ length: 4 }, (_, i) => (
+          <path key={i} d={`M78 ${190 + i * 82}C150 ${124 + i * 82} 226 ${124 + i * 82} 300 ${190 + i * 82}S450 ${256 + i * 82} 522 ${190 + i * 82}`} opacity={0.94 - i * 0.12} />
+        ))}
+        <circle cx={300 + sceneIndex * 18} cy="190" r="16" fill={outline ? "none" : paper} stroke={ink} strokeWidth="6" />
+      </g>
+    );
+  return (
+    <g fill="none" stroke={ink} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="300" cy="300" r="190" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".18"} stroke={accent} strokeWidth="12" />
+      <path d="M300 108V492M108 300H492M164 164L436 436M164 436L436 164" />
+      {Array.from({ length: sceneIndex + 3 }, (_, i) => (
+        <circle key={i} cx={300 + Math.cos((i / (sceneIndex + 3)) * Math.PI * 2) * 143} cy={300 + Math.sin((i / (sceneIndex + 3)) * Math.PI * 2) * 143} r="11" fill={fill} />
+      ))}
+    </g>
+  );
+}
+function EnvironmentalBackdrop({
+  sceneIndex,
+  accent,
+  paper,
+  ink,
+}: {
+  sceneIndex: number;
+  accent: string;
+  paper: string;
+  ink: string;
+}) {
+  return (
+    <g>
+      <rect x="28" y="28" width="544" height="544" rx="26" fill={accent} opacity=".12" />
+      <circle cx={sceneIndex === 0 ? 442 : sceneIndex === 1 ? 354 : 178} cy="142" r="49" fill={paper} stroke={accent} strokeWidth="6" />
+      <path d="M28 402Q140 322 248 398T462 384T572 390V572H28Z" fill={accent} opacity=".19" />
+      <path d="M28 476Q140 406 274 468T572 455V572H28Z" fill={paper} opacity=".7" />
+      <path d="M54 516H548" stroke={ink} strokeWidth="4" opacity=".28" />
+      <path d={sceneIndex % 2 ? "M105 422Q120 354 136 422M136 422Q155 330 176 422M486 440Q502 370 518 440" : "M94 426Q110 362 126 426M126 426Q147 338 166 426M472 428Q494 354 518 428"} fill="none" stroke={ink} strokeWidth="8" strokeLinecap="round" opacity=".4" />
+    </g>
+  );
+}
 function GraphicObject({
   subject,
   scene,
@@ -150,6 +266,8 @@ function GraphicObject({
   accent,
   paper,
   ink,
+  approach = "product",
+  motif = "",
   outline = false,
 }: {
   subject: CarouselPlan["subject"];
@@ -158,13 +276,27 @@ function GraphicObject({
   accent: string;
   paper: string;
   ink: string;
+  approach?: "product" | "symbolic" | "environmental";
+  motif?: string;
   outline?: boolean;
 }) {
   const fill = outline ? "none" : paper,
     stroke = ink;
   const sceneKind = inferIllustrationScene(scene, subject);
   let shape;
-  if (sceneKind === "desk")
+  if (approach === "symbolic")
+    shape = (
+      <SymbolicObject
+        scene={scene}
+        motif={motif}
+        sceneIndex={sceneIndex}
+        accent={accent}
+        paper={paper}
+        ink={ink}
+        outline={outline}
+      />
+    );
+  else if (sceneKind === "desk")
     shape = (
       <>
         <rect x="48" y="72" width="504" height="456" rx="28" fill={outline ? "none" : accent} opacity={outline ? 1 : ".16"} />
@@ -335,6 +467,14 @@ function GraphicObject({
       strokeLinecap="round"
       strokeLinejoin="round"
     >
+      {approach === "environmental" && (
+        <EnvironmentalBackdrop
+          sceneIndex={sceneIndex}
+          accent={accent}
+          paper={paper}
+          ink={ink}
+        />
+      )}
       {shape}
     </g>
   );
@@ -357,6 +497,10 @@ export function PictureCard({
     c.visualDescription?.trim() ||
     c.imagePrompt?.trim() ||
     `${c.headline}. ${c.description}`;
+  const selectedDirection = plan.creativeDirections?.find(
+    (direction) => direction.id === plan.selectedDirectionId,
+  );
+  const visualApproach = selectedDirection?.visualApproach || "product";
   const background =
       plan.style === "blueprint"
         ? "#dfe9ef"
@@ -497,10 +641,12 @@ export function PictureCard({
                 accent={brand.accent}
                 paper={background}
                 ink={ink}
+                approach={visualApproach}
+                motif={selectedDirection?.motif || plan.motif}
                 outline={plan.style === "blueprint"}
               />
             </svg>
-          ) : /window|curtain|outside|garden|open air|desk|notebook|paper|pen|ink|worktable|cup|tea|teapot|saucer|steam/i.test(sceneDescription) || plan.subject === "tea" ? (
+          ) : visualApproach !== "product" || /window|curtain|outside|garden|open air|desk|notebook|paper|pen|ink|worktable|cup|tea|teapot|saucer|steam/i.test(sceneDescription) || plan.subject === "tea" ? (
             <svg width={art.w} height={art.h} viewBox="0 0 600 600">
               <GraphicObject
                 subject={plan.subject}
@@ -509,6 +655,8 @@ export function PictureCard({
                 accent={brand.accent}
                 paper={background}
                 ink={ink}
+                approach={visualApproach}
+                motif={selectedDirection?.motif || plan.motif}
               />
             </svg>
           ) : plan.subject === "bread" ? (

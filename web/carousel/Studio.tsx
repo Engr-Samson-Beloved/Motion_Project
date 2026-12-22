@@ -1,6 +1,7 @@
 import { readUserImage, prepareImageReference } from "../lib/assets";
 import {
   enrichedCarouselSystem,
+  creativeDirectionsSystem,
   enrichPlan,
   inspirationSystem,
   styleBlock,
@@ -19,7 +20,9 @@ import {
 import {
   carouselIcons,
   carouselPrompt,
+  mergeCarouselRevision,
   parseCarousel,
+  selectCarouselDirection,
   exampleCarousel,
   resizeCarousel,
   type CarouselPlan,
@@ -552,6 +555,7 @@ export function CarouselStudio({
       const { generateComposition } = await import("../lib/providers");
       const effectiveMode = revision ? mode : inferCarouselMode(brief);
       const effectiveBrand = revision ? brand : inferBrandPalette(brief, brand);
+      const generationSystem = `${enrichedCarouselSystem}\n${creativeDirectionsSystem}`;
       const imageReferences = await Promise.all(
         media
           .filter((m) => m.kind !== "logo")
@@ -563,8 +567,8 @@ export function CarouselStudio({
         ? `${carouselPrompt(brief, count, effectiveMode, style, effectiveBrand)}\nRevise only card ${selected + 1} as requested: ${edit}. Return the full JSON, preserving every other card verbatim. Current storyboard: ${JSON.stringify(plan)}`
         : carouselPrompt(brief, count, effectiveMode, style, effectiveBrand);
       const identity = JSON.stringify({
-        version: 2,
-        system: enrichedCarouselSystem,
+        version: 3,
+        system: generationSystem,
         prompt: prompt + context,
         images: imageReferences,
       });
@@ -587,11 +591,11 @@ export function CarouselStudio({
             baseUrl: "",
             effort: "good",
           },
-          system: enrichedCarouselSystem,
+          system: generationSystem,
           prompt: p + context,
           images: imageReferences,
           task: "planning",
-          maxTokens: 2800,
+          maxTokens: count === 5 ? 4400 : 3200,
           signal: controller.signal,
         });
       const response = cached ?? (await generate(prompt));
@@ -611,12 +615,7 @@ export function CarouselStudio({
       }
       if (controller.signal.aborted) return;
       if (revision && plan) {
-        next = {
-          ...plan,
-          cards: plan.cards.map((c, i) =>
-            i === selected ? { ...next.cards[i], id: c.id } : c,
-          ),
-        };
+        next = mergeCarouselRevision(plan, next, selected);
         setEdit("");
       }
       if (!revision) {
@@ -1040,59 +1039,117 @@ export function CarouselStudio({
             className="design-look-choices"
             aria-label="Choose an art direction"
           >
-            <h2>Choose your design</h2>
+            <h2>
+              {display.creativeDirections?.length === 3
+                ? "Choose a visual concept"
+                : "Choose your design"}
+            </h2>
             <p>
-              The words stay the same; each option gives them a distinct visual
-              treatment. Tap the direction that fits your brand.
+              {display.creativeDirections?.length === 3
+                ? "The words stay the same. Each direction tells them through a different visual idea."
+                : "The words stay the same; each option gives them a distinct visual treatment."}
             </p>
             <div className="design-looks">
-              {(["studio", "collage", "blueprint"] as const).map((look) => (
-                <button
-                  key={look}
-                  type="button"
-                  disabled={busy || imageBusy}
-                  aria-pressed={style === look}
-                  onClick={() => {
-                    setStyle(look);
-                    if (plan) change({ ...plan, style: look });
-                  }}
-                >
-                  <div className="design-look-preview">
-                    {directionPreviewIndices.map((index) => {
-                      const previewCard = display.cards[index];
-                      return (
-                      <div className="design-look-slide" key={previewCard.id}>
-                        <CarouselCard
-                          plan={{
-                            ...display,
-                            style: look,
-                            mode: display.mode,
-                          }}
-                          brand={brand}
-                          index={index}
-                          media={media}
-                        />
-                        <small>{index + 1}</small>
-                      </div>
-                      );
-                    })}
-                  </div>
-                  <strong>
-                    {look === "studio"
-                      ? "Tactile studio"
-                      : look === "collage"
-                        ? "Cut-paper collage"
-                        : "Graphic linework"}
-                  </strong>
-                  <span>
-                    {look === "studio"
-                      ? "Sculpted product art, soft light and editorial type."
-                      : look === "collage"
-                        ? "Bold colour, layered shapes and expressive scale."
-                        : "Precise illustration, spacious grids and sharp type."}
-                  </span>
-                </button>
-              ))}
+              {display.creativeDirections?.length === 3
+                ? display.creativeDirections.map((direction) => {
+                    const concept = selectCarouselDirection(
+                      display,
+                      direction.id,
+                    );
+                    return (
+                      <button
+                        key={direction.id}
+                        type="button"
+                        disabled={busy || imageBusy}
+                        aria-pressed={
+                          display.selectedDirectionId === direction.id
+                        }
+                        onClick={() => {
+                          if (plan)
+                            change(
+                              selectCarouselDirection(plan, direction.id),
+                            );
+                        }}
+                      >
+                        <div className="design-look-preview">
+                          {directionPreviewIndices.map((index) => {
+                            const previewCard = concept.cards[index];
+                            return (
+                              <div
+                                className="design-look-slide"
+                                key={previewCard.id}
+                              >
+                                <CarouselCard
+                                  plan={concept}
+                                  brand={brand}
+                                  index={index}
+                                  media={media}
+                                />
+                                <small>{index + 1}</small>
+                              </div>
+                            );
+                          })}
+                        </div>
+                        <small className="design-look-kicker">
+                          {direction.visualApproach === "product"
+                            ? "Product-led"
+                            : direction.visualApproach === "symbolic"
+                              ? "Symbol-led"
+                              : "Setting-led"}
+                        </small>
+                        <strong>{direction.name}</strong>
+                        <span>{direction.concept}</span>
+                      </button>
+                    );
+                  })
+                : (["studio", "collage", "blueprint"] as const).map(
+                    (look) => (
+                      <button
+                        key={look}
+                        type="button"
+                        disabled={busy || imageBusy}
+                        aria-pressed={style === look}
+                        onClick={() => {
+                          setStyle(look);
+                          if (plan) change({ ...plan, style: look });
+                        }}
+                      >
+                        <div className="design-look-preview">
+                          {directionPreviewIndices.map((index) => {
+                            const previewCard = display.cards[index];
+                            return (
+                              <div
+                                className="design-look-slide"
+                                key={previewCard.id}
+                              >
+                                <CarouselCard
+                                  plan={{ ...display, style: look }}
+                                  brand={brand}
+                                  index={index}
+                                  media={media}
+                                />
+                                <small>{index + 1}</small>
+                              </div>
+                            );
+                          })}
+                        </div>
+                        <strong>
+                          {look === "studio"
+                            ? "Tactile studio"
+                            : look === "collage"
+                              ? "Cut-paper collage"
+                              : "Graphic linework"}
+                        </strong>
+                        <span>
+                          {look === "studio"
+                            ? "Sculpted product art, soft light and editorial type."
+                            : look === "collage"
+                              ? "Bold colour, layered shapes and expressive scale."
+                              : "Precise illustration, spacious grids and sharp type."}
+                        </span>
+                      </button>
+                    ),
+                  )}
             </div>
           </section>
           )}

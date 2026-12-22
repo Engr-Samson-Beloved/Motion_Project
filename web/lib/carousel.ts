@@ -38,6 +38,17 @@ export type CarouselCard = {
   assetId?: string;
   crop?: "cover" | "contain";
 };
+export type CarouselCreativeDirection = {
+  id: string;
+  name: string;
+  concept: string;
+  motif: string;
+  visualApproach: "product" | "symbolic" | "environmental";
+  scenes: Array<{
+    visualDescription: string;
+    imagePrompt: string;
+  }>;
+};
 export type CarouselPlan = {
   version: 1;
   type: "carousel";
@@ -57,6 +68,8 @@ export type CarouselPlan = {
     | "abstract";
   motif: string;
   fontFamily?: string;
+  creativeDirections?: CarouselCreativeDirection[];
+  selectedDirectionId?: string;
   cards: CarouselCard[];
 };
 export type CarouselDraft = {
@@ -128,6 +141,46 @@ export function parseCarousel(
         : "none",
     };
   });
+  const directionRows = Array.isArray(value.creativeDirections)
+    ? value.creativeDirections
+    : [];
+  const parsedDirections = directionRows.map((rawDirection: unknown, i: number) => {
+    const direction = record(rawDirection);
+    const requestedApproach = text(direction.visualApproach || direction.approach);
+    const approaches = ["product", "symbolic", "environmental"] as const;
+    const scenes = Array.isArray(direction.scenes)
+      ? direction.scenes.map((rawScene: unknown) => {
+          const scene = record(rawScene);
+          const visualDescription = text(scene.visualDescription);
+          return {
+            visualDescription,
+            imagePrompt: text(scene.imagePrompt, visualDescription),
+          };
+        })
+      : [];
+    return {
+      id: `direction-${i + 1}`,
+      name: text(direction.name) || text(direction.title),
+      concept: text(direction.concept) || text(direction.description),
+      motif: text(direction.motif),
+      visualApproach: approaches.includes(requestedApproach as (typeof approaches)[number])
+        ? (requestedApproach as (typeof approaches)[number])
+        : approaches[i % approaches.length],
+      scenes,
+    };
+  });
+  const creativeDirections =
+    parsedDirections.length === 3 &&
+    parsedDirections.every(
+      (direction: CarouselCreativeDirection) =>
+        direction.name &&
+        direction.concept &&
+        direction.scenes.length === count &&
+        direction.scenes.every((scene) => scene.visualDescription),
+    )
+      ? (parsedDirections as CarouselCreativeDirection[])
+      : undefined;
+  const initialDirection = creativeDirections?.[0];
   return {
     version: 1,
     type: "carousel",
@@ -149,9 +202,84 @@ export function parseCarousel(
     ].includes(value.subject)
       ? (value.subject as CarouselPlan["subject"])
       : undefined,
-    cards,
+    cards: initialDirection
+      ? cards.map((card: CarouselCard, i: number) => ({
+          ...card,
+          visualDescription: initialDirection.scenes[i].visualDescription,
+          imagePrompt: initialDirection.scenes[i].imagePrompt,
+        }))
+      : cards,
+    creativeDirections,
+    selectedDirectionId: initialDirection?.id,
   };
 }
+export function selectCarouselDirection(
+  plan: CarouselPlan,
+  directionId: string,
+): CarouselPlan {
+  const direction = plan.creativeDirections?.find((item) => item.id === directionId);
+  if (!direction) return plan;
+  return {
+    ...plan,
+    motif: direction.motif || plan.motif,
+    selectedDirectionId: direction.id,
+    cards: plan.cards.map((card, i) => ({
+      ...card,
+      visualDescription: direction.scenes[i]?.visualDescription || card.visualDescription,
+      imagePrompt: direction.scenes[i]?.imagePrompt || card.imagePrompt,
+    })),
+  };
+}
+export function mergeCarouselRevision(
+  current: CarouselPlan,
+  generated: CarouselPlan,
+  cardIndex: number,
+): CarouselPlan {
+  const existingCard = current.cards[cardIndex];
+  const revisedCard = generated.cards[cardIndex];
+  if (!existingCard || !revisedCard) return current;
+  const directionRevision = generated.creativeDirections?.find(
+    (direction) => direction.id === current.selectedDirectionId,
+  )?.scenes[cardIndex];
+  const revisedVisualDescription =
+    directionRevision?.visualDescription || revisedCard.visualDescription;
+  const revisedImagePrompt = directionRevision?.imagePrompt || revisedCard.imagePrompt;
+  const creativeDirections = current.creativeDirections?.map((direction) => {
+    if (direction.id !== current.selectedDirectionId) return direction;
+    return {
+      ...direction,
+      scenes: direction.scenes.map((scene, index) =>
+        index === cardIndex
+          ? {
+              visualDescription:
+                revisedVisualDescription || scene.visualDescription,
+              imagePrompt: revisedImagePrompt || scene.imagePrompt,
+            }
+          : scene,
+      ),
+    };
+  });
+  return {
+    ...current,
+    creativeDirections,
+    selectedDirectionId: current.selectedDirectionId,
+    cards: current.cards.map((card, index) =>
+      index === cardIndex
+        ? {
+            ...revisedCard,
+            id: card.id,
+            visualDescription:
+              revisedVisualDescription || revisedCard.visualDescription,
+            imagePrompt: revisedImagePrompt || revisedCard.imagePrompt,
+          }
+        : card,
+    ),
+  };
+}
+const record = (value: unknown): Record<string, unknown> =>
+  value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
 export const carouselSystem = `You are a senior editorial designer and copywriter. Return only JSON: {"title":"short project title","brandName":"supplied name or empty","motif":"one visual motif that progresses through the cards","cards":[{"headline":"short expressive headline","description":"one short supporting sentence","eyebrow":"optional short label","icon":"spark|cup|target|check|path|leaf|clock|message|arrow|none","role":"hook|context|turn|resolution|invitation"}]}. Follow the exact requested card count. Text-led mode uses expressive short statements and minimal description. Storytelling mode connects the wording across cards: each introduces something that the next develops or resolves. Use problem/solution, narrative, explanation or steps as appropriate, never the same formula for every business. Icons must add meaning, not decoration. Make headline lengths and rhythm vary: aim for 3–9 words, maximum 80 characters; description maximum 140 characters, eyebrow maximum 25. A 3-card story needs a hook, development and ending; a 5-card story has more room for context and a turn. Preserve exact supplied copy and real facts. Never invent features, performance claims, statistics, prices, ingredients, discounts, URLs, contact details or assets. Creative invitation copy is allowed without invented facts. If the business is vague, make a conservative concept with no factual claims. No clarification is mandatory. Brand name must come from the brief or supplied brand profile. End with the supplied call to action, otherwise a general invitation. No markdown.`;
 export const carouselPrompt = (
   brief: string,
@@ -163,6 +291,7 @@ export const carouselPrompt = (
   JSON.stringify({
     brief,
     cards: count,
+    creativeDirections: 3,
     mode:
       mode === "story"
         ? "Storytelling"
@@ -236,9 +365,43 @@ export function resizeCarousel(
   count: 1 | 3 | 5,
 ): CarouselPlan {
   if (plan.cards.length === count) return plan;
-  if (count === 1) return { ...plan, cards: [plan.cards[0]] };
+  const resizedDirections = plan.creativeDirections?.map((direction) => {
+    if (count === 1) return { ...direction, scenes: direction.scenes.slice(0, 1) };
+    if (count === 3 && direction.scenes.length === 5)
+      return {
+        ...direction,
+        scenes: [direction.scenes[0], direction.scenes[2], direction.scenes[4]],
+      };
+    if (count === 5 && direction.scenes.length === 3) {
+      const bridge = (before: string, after: string) => ({
+        visualDescription: `A transition from ${before} toward ${after}`,
+        imagePrompt: `Connect the previous scene (${before}) to the next scene (${after}) with one clear visual transition, preserving the same palette and materials.`,
+      });
+      return {
+        ...direction,
+        scenes: [
+          direction.scenes[0],
+          bridge(direction.scenes[0].visualDescription, direction.scenes[1].visualDescription),
+          direction.scenes[1],
+          bridge(direction.scenes[1].visualDescription, direction.scenes[2].visualDescription),
+          direction.scenes[2],
+        ],
+      };
+    }
+    return direction;
+  });
+  if (count === 1)
+    return {
+      ...plan,
+      cards: [plan.cards[0]],
+      creativeDirections: resizedDirections,
+    };
   if (count === 3 && plan.cards.length === 5)
-    return { ...plan, cards: [plan.cards[0], plan.cards[2], plan.cards[4]] };
+    return {
+      ...plan,
+      cards: [plan.cards[0], plan.cards[2], plan.cards[4]],
+      creativeDirections: resizedDirections,
+    };
   if (count === 5 && plan.cards.length === 3) {
     const blank = (id: string): CarouselCard => ({
       id,
@@ -250,6 +413,7 @@ export function resizeCarousel(
     });
     return {
       ...plan,
+      creativeDirections: resizedDirections,
       cards: [
         plan.cards[0],
         blank("added-context"),
@@ -269,5 +433,9 @@ export function resizeCarousel(
       icon: "none",
       role: "development",
     });
-  return { ...plan, cards: next.slice(0, count) };
+  return {
+    ...plan,
+    cards: next.slice(0, count),
+    creativeDirections: resizedDirections,
+  };
 }
