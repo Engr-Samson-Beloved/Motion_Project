@@ -13,6 +13,7 @@
     "Use fixed output dimensions, safe text margins, calculated contrast and overflow checks.",
     "Generate one selected picture at a time and inspect the first before requesting more.",
     "A targeted revision preserves unaffected cards. Retain completed responses for exact retries.",
+    "Treat product capabilities, status labels, offers and outcomes absent from the customer's brief as unverified; surface concise review warnings before sharing.",
     "Review words, image details and factual values before exporting. Do not record automated tests as human approval.",
     "Customer visual taste overrides aesthetic defaults; website-specific bans are not carousel rules."
   ],
