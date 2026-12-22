@@ -38,11 +38,11 @@ Both generated packages were downloaded from the customer-facing flow and inspec
 
 ## LLM creative directions: live verification
 
-On 22 December 2026, I ran the updated prompt once in the local app with a short tea brief. The model returned three directions: **Tactile Product Focus**, **Abstract Calm Metaphor**, and **Atmospheric Window Light**. The app labelled them Product-led, Symbol-led, and Setting-led and displayed all three across the same three-card story. The symbolic preview moved from a ripple to a line to a sprout without repeating the tea cup; the product option showed the tea ritual; the setting-led option used a wider environmental frame. The initial product direction remained selected. The browser reported no page errors or model-repair request.
+On 22 December 2026, I ran the updated prompt once in the local app with a short tea brief. The model returned three directions: **Tactile Product Focus**, **Abstract Calm Metaphor**, and **Atmospheric Window Light**. The app labelled them Product-led, Symbol-led, and Setting-led and displayed all three across the same three-card story. The symbolic preview moved from a ripple to a line to a sprout without repeating the tea cup; the product option showed the tea ritual; the setting-led option used a wider environmental frame. The initial product direction remained selected. The browser reported no page errors.
 
 This live run exposed a real weakness before the latest change: the earlier model response named three different ideas, but two previews still drew the same desk/product objects. The renderer now has three explicit illustration grammars, and the generated direction carries its scene plan through selection and export data. A controlled nine-card comparison also verified that the renderer can show distinct sequences without another model request. The live app screenshot is `outputs/design-study/llm-creative-directions-final.png`.
 
-One Included AI response took roughly 90 seconds. The app made one generation request and did not repeat it. Selecting a direction does not require another AI call. Parser, direction-selection, malformed-response, and 3-to-5/5-to-3 scene-resizing checks pass. A short prompt is still enough to produce a connected story and three art directions, although customers may wait over a minute when the text model is under load.
+The live generation action took roughly 90 seconds. Selecting a direction does not require another AI call. Parser, direction-selection, malformed-response, and 3-to-5/5-to-3 scene-resizing checks pass. A short prompt is still enough to produce a connected story and three art directions, although customers may wait over a minute when the text model is under load.
 
 ### Observed scorecard
 
