@@ -83,7 +83,13 @@ export function pictureLayout(plan: CarouselPlan, index: number) {
       : plan.style === "blueprint"
         ? "Courier New, monospace"
         : "Georgia, serif");
-  let size = information ? 62 : wide ? 72 : plan.style === "collage" ? 96 : 86;
+  let size = information
+    ? 62
+    : wide || variant === "split"
+      ? 72
+      : plan.style === "collage"
+        ? 96
+        : 86;
   const body = wrapCardText(c.description, box.w, information ? 30 : 29);
   const reserve = c.description
     ? body.length * (information ? 42 : 40) + 38
@@ -928,6 +934,7 @@ export function PictureCard({
                   frame={index * 24}
                   progress={1}
                   id={`picture-${id}`}
+                  sceneIndex={index}
                 />
               </svg>
             </g>

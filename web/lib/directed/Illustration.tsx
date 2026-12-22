@@ -8,7 +8,8 @@ export const Illustration: React.FC<{
   frame: number;
   progress: number;
   id: string;
-}> = ({ subject, accent, ink, paper, frame, progress, id }) => {
+  sceneIndex?: number;
+}> = ({ subject, accent, ink, paper, frame, progress, id, sceneIndex = 0 }) => {
   const material = `url(#${id}-material)`,
     shine = `url(#${id}-shine)`;
   const draw = {
@@ -128,20 +129,35 @@ export const Illustration: React.FC<{
           fill={ink}
           opacity=".1"
         />
-        {[0, 1, 2].map((i) => (
-          <rect
-            key={i}
-            x={230 + i * 69}
-            y={197 + (i % 2) * 20}
-            width="53"
-            height={130 - (i % 2) * 20}
-            rx="8"
-            fill={accent}
-            opacity={0.3 + i * 0.25}
-          />
-        ))}
-        <path d="M230 345H425" stroke={ink} opacity=".3" strokeWidth="3" />
-        <circle cx="432" cy="170" r="8" fill={accent} />
+        {sceneIndex % 3 === 0 ? (
+          <>
+            <path d="M230 195H425M230 270H425M230 345H425" stroke={ink} opacity=".24" strokeWidth="3" />
+            <path d="M246 220H345M246 240H320M246 295H350M246 315H330M246 370H365" stroke={ink} opacity=".35" strokeWidth="5" strokeLinecap="round" />
+            <circle cx="400" cy="230" r="10" fill={accent} opacity=".55" />
+            <circle cx="400" cy="305" r="10" fill={accent} opacity=".76" />
+            <circle cx="400" cy="380" r="10" fill={accent} />
+          </>
+        ) : sceneIndex % 3 === 1 ? (
+          <>
+            <path d="M238 280H430" stroke={ink} opacity=".42" strokeWidth="6" strokeLinecap="round" />
+            {[0, 1, 2].map((i) => (
+              <g key={i}>
+                <circle cx={250 + i * 82} cy="280" r="18" fill={i === 1 ? accent : paper} stroke={ink} strokeWidth="4" />
+                <path d={`M${238 + i * 82} 222H${310 + i * 82}`} stroke={ink} opacity=".34" strokeWidth="4" strokeLinecap="round" />
+                <path d={`M${238 + i * 82} 338H${298 + i * 82}`} stroke={accent} opacity=".62" strokeWidth="6" strokeLinecap="round" />
+              </g>
+            ))}
+            <path d="M238 365H428" stroke={ink} opacity=".2" strokeWidth="3" />
+          </>
+        ) : (
+          <>
+            <circle cx="290" cy="270" r="64" fill={accent} opacity=".2" />
+            <circle cx="290" cy="270" r="50" fill="none" stroke={ink} strokeWidth="4" opacity=".65" />
+            <path d="M262 270L283 291L321 245" fill="none" stroke={accent} strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M370 230H430M370 265H418M370 300H430M230 350H425" stroke={ink} opacity=".3" strokeWidth="5" strokeLinecap="round" />
+            <circle cx="432" cy="170" r="8" fill={accent} />
+          </>
+        )}
       </>
     );
   else if (subject === "parcel")

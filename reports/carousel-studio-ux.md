@@ -73,7 +73,7 @@ On 22 December 2026, a short software-brand brief was run in the local app: “A
 
 The live output exposed a copy-trust gap: it added an unprovided invoice-status view (“sent, pending, and completed”) and claimed the app was “designed to” organize incoming work. An earlier response to the same brief added a free trial, predictable cash flow and stress-reduction language. The initial guard did not catch the more specific dashboard copy. The prompt now explicitly prohibits invented offers and emotional, productivity or financial outcomes. The local claim checker also flags unsupported offer, benefit, capability and status-list wording; regression coverage uses the exact phrases from both live outputs.
 
-The product-led app art now carries a three-beat screen sequence: invoice rows, a due-date rhythm, then a completion mark. A rendered comparison is at `outputs/design-study/device-story-progression.png`. The headline-spacing adjustment was inspected in this controlled full-size render; the latest live model screenshot predates it. This is a targeted generalization check, not evidence that every software brief will be accurate. The expanded warning rules and the open customer-facing warning panel have regression coverage, but the final rules have not yet been exercised in a fresh live model run.
+The product-led story art carries a three-beat phone screen sequence: invoice rows, a due-date rhythm, then a completion mark. A rendered comparison is at `outputs/design-study/device-story-progression.png`. Picture-led software uses the separate tablet renderer; it now progresses through the same three beats, with a controlled render at `outputs/design-study/software-picture-progression.png`. The headline-spacing adjustment was inspected in the controlled full-size picture render; the latest live model screenshot predates it. This is a targeted generalization check, not evidence that every software brief will be accurate. The expanded warning rules and the open customer-facing warning panel have regression coverage, but the final rules have not yet been exercised in a fresh live model run.
 
 ### Current software-story scorecard
 
@@ -86,7 +86,7 @@ The product-led app art now carries a three-beat screen sequence: invoice rows, 
 
 ### Remaining validation gaps
 
-1. Run a fresh short prompt for picture-led software to check that interface art gets the same scene progression as the tested device story.
+1. Run a fresh live picture-led software prompt to confirm generated scene descriptions route through the new tablet sequence.
 2. Re-run the software and skincare prompts when another model call is worthwhile, then confirm the expanded live warnings against any unsupported copy.
 3. Collect customer approval or rejection before making a scroll-stop claim.
 

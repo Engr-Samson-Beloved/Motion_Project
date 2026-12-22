@@ -11,7 +11,7 @@ const {
   parseCarousel,
   selectCarouselDirection,
 } = require("../web/lib/carousel.ts");
-const { CarouselDirectionArtwork, PictureCard } = require("../web/carousel/PictureCard.tsx");
+const { CarouselDirectionArtwork, PictureCard, pictureLayout } = require("../web/carousel/PictureCard.tsx");
 const { FactCheckNotice } = require("../web/carousel/FactCheckNotice.tsx");
 const {
   CarouselCard,
@@ -263,7 +263,7 @@ const { zipFiles } = require("../web/carousel/export.ts");
     Buffer.from(await zip.arrayBuffer()),
   );
   console.log(
-    `Carousel: 24 count/mode/style/format combinations, ${visualFamilies} subject/approach renders, device/serum scene progression, rendered fact-check panel, safe text layout, malformed output and ZIP fixture passed.`,
+    `Carousel: 24 count/mode/style/format combinations, ${visualFamilies} subject/approach renders, picture/text device and serum scene progression, rendered fact-check panel, safe text layout, malformed output and ZIP fixture passed.`,
   );
 })().catch((e) => {
   console.error(e);
@@ -520,6 +520,31 @@ const serumPictureRenders = serumPicturePlan.cards.map((_, index) =>
 assert.ok(serumPictureRenders[0].includes('stroke-dasharray="3 14"'));
 assert.ok(serumPictureRenders[1].includes("M410 190C410 220 385 233"));
 assert.ok(serumPictureRenders[2].includes("M435 115A44 44"));
+const devicePicturePlan = {
+  ...exampleCarousel(3, "picture", "studio", "portrait"),
+  title: "Freelance Invoicing App",
+  subject: "device",
+  cards: [
+    { headline: "Bring the open invoices into view", description: "See the work that needs attention.", visualDescription: "An invoice screen with a short queue.", eyebrow: "", icon: "none", role: "hook" },
+    { headline: "Give every due date a place", description: "Move through the sequence one invoice at a time.", visualDescription: "A clear timeline for due dates.", eyebrow: "", icon: "none", role: "body" },
+    { headline: "Choose the next small step", description: "Explore a calmer way to organize your work.", visualDescription: "A completed invoice sequence.", eyebrow: "", icon: "none", role: "invitation" },
+  ],
+};
+const devicePictureRenders = devicePicturePlan.cards.map((_, index) =>
+  renderToStaticMarkup(
+    React.createElement(PictureCard, {
+      plan: devicePicturePlan,
+      brand: { ...directionTestBrand, ground: "#f4ecdc", ink: "#382e26", accent: "#b87546" },
+      index,
+      media: [],
+    }),
+  ),
+);
+assert.equal(pictureLayout(devicePicturePlan, 1).overflow, false);
+assert.equal(pictureLayout(devicePicturePlan, 1).size, 72);
+assert.ok(devicePictureRenders[0].includes("M230 195H425M230 270H425"));
+assert.ok(devicePictureRenders[1].includes("M238 280H430"));
+assert.ok(devicePictureRenders[2].includes("M262 270L283 291L321 245"));
 const unsupportedSerumClaims = factualWarnings(
   { ...p, subject: "bottle", cards: [{ ...p.cards[0], headline: "Restorative stillness", description: "A cooling serum meets skin." }] },
   "A new skincare serum helps people build an evening ritual.",
