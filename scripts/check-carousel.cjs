@@ -208,6 +208,36 @@ const { zipFiles } = require("../web/carousel/export.ts");
     }),
   );
   assert.match(teaDeskArtwork, /M248 277H424/);
+  let visualFamilies = 0;
+  const productSubjects = [
+    "coffee",
+    "tea",
+    "bread",
+    "bottle",
+    "device",
+    "leaf",
+    "parcel",
+    "abstract",
+  ];
+  const visualApproaches = ["product", "symbolic", "environmental"];
+  for (const subject of productSubjects)
+    for (const approach of visualApproaches) {
+      const markup = renderToStaticMarkup(
+        React.createElement(CarouselDirectionArtwork, {
+          subject,
+          scene: `A ${subject} rests by a window as a copper line moves across the room.`,
+          sceneIndex: visualFamilies % 3,
+          approach,
+          motif: "A slow line opens into morning light.",
+          accent: "#b87546",
+          paper: "#f4ecdc",
+          ink: "#173b32",
+        }),
+      );
+      assert.ok(markup.startsWith("<svg"));
+      assert.doesNotMatch(markup, /NaN|undefined|Infinity/);
+      visualFamilies++;
+    }
   const malformedDirections = parseCarousel(
     JSON.stringify({ ...source, creativeDirections: [null, {}, { scenes: [null] }] }),
     3,
@@ -232,7 +262,7 @@ const { zipFiles } = require("../web/carousel/export.ts");
     Buffer.from(await zip.arrayBuffer()),
   );
   console.log(
-    "Carousel: 24 count/mode/style/format combinations, three-direction text art, subject-specific scenes, safe text layout, fact checks, malformed output and ZIP fixture passed.",
+    `Carousel: 24 count/mode/style/format combinations, ${visualFamilies} subject/approach renders, three-direction text art, product-specific scenes, safe text layout, fact checks, malformed output and ZIP fixture passed.`,
   );
 })().catch((e) => {
   console.error(e);
