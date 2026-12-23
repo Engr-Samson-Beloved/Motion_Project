@@ -8,6 +8,8 @@ import {
   factualWarnings,
   inferCarouselMode,
   inferBrandPalette,
+  carouselPromptRefinementSystem,
+  rememberCarouselPrompt,
   type CarouselMedia,
 } from "../lib/carousel-design";
 import { useEffect, useRef, useState } from "react";
@@ -59,6 +61,32 @@ const hearthBrand: BrandProfile = {
   accent: "#e6ad58",
 };
 type TopicIdea = { title: string; angle: string };
+const promptHistoryStorageKey = (draftId: string) =>
+  `motion-carousel-prompt-history:${draftId}`;
+const draftBriefStorageKey = (draftId: string) =>
+  `motion-carousel-brief:${draftId}`;
+const readSavedCarouselBrief = (draftId: string): string | null => {
+  try {
+    return localStorage.getItem(draftBriefStorageKey(draftId));
+  } catch {
+    return null;
+  }
+};
+const readPromptHistory = (draftId: string): string[] => {
+  try {
+    const saved = localStorage.getItem(promptHistoryStorageKey(draftId));
+    const parsed: unknown = saved ? JSON.parse(saved) : [];
+    return Array.isArray(parsed)
+      ? parsed
+          .filter((value): value is string => typeof value === "string")
+          .map((value) => value.trim())
+          .filter(Boolean)
+          .slice(-8)
+      : [];
+  } catch {
+    return [];
+  }
+};
 export function CarouselStudio({
   onBack,
   onProjects,
@@ -67,6 +95,12 @@ export function CarouselStudio({
   onProjects: () => void;
 }) {
   const params = new URLSearchParams(window.location.search);
+  const [id] = useState(
+    () =>
+      (params.get("draft")?.startsWith("carousel:")
+        ? params.get("draft")
+        : null) || `carousel:${Date.now().toString(36)}`,
+  );
   const [count, setCount] = useState<1 | 3 | 5>(
       params.get("cards") === "1" ? 1 : params.get("cards") === "5" ? 5 : 3,
     ),
@@ -80,6 +114,11 @@ export function CarouselStudio({
     [style, setStyle] = useState<CarouselStyle>("studio"),
     [format, setFormat] = useState<CarouselPlan["format"]>("portrait");
   const [brief, setBrief] = useState(() => {
+    const draftId = params.get("draft");
+    const savedDraftBrief = draftId?.startsWith("carousel:")
+      ? readSavedCarouselBrief(draftId)
+      : null;
+    if (savedDraftBrief !== null) return savedDraftBrief;
     try {
       return (
         params.get("idea") ||
@@ -104,6 +143,9 @@ export function CarouselStudio({
     [imageBusy, setImageBusy] = useState(false),
     [exported, setExported] = useState<{ name: string; url: string }[]>([]);
   const [topics, setTopics] = useState<TopicIdea[]>([]);
+  const [promptHistory, setPromptHistory] = useState<string[]>(() =>
+    readPromptHistory(id),
+  );
   const [exportScale, setExportScale] = useState(1);
   const [imageAvailable, setImageAvailable] = useState<boolean | null>(null);
   useEffect(() => {
@@ -124,15 +166,24 @@ export function CarouselStudio({
     ...BUILT_IN_BRANDS.filter((b) => b.id !== "neutral"),
     ...loadCustomBrands(),
   ]);
-  const [id] = useState(
-    () =>
-      (params.get("draft")?.startsWith("carousel:")
-        ? params.get("draft")
-        : null) || `carousel:${Date.now().toString(36)}`,
-  );
   const abort = useRef<AbortController | null>(null),
     cards = useRef<HTMLDivElement | null>(null),
     history = useRef<CarouselPlan[]>([]);
+  useEffect(() => {
+    const route = new URL(window.location.href);
+    if (route.searchParams.get("draft") === id) return;
+    route.searchParams.set("draft", id);
+    window.history.replaceState(null, "", route);
+  }, [id]);
+  useEffect(() => {
+    try {
+      const key = draftBriefStorageKey(id);
+      if (brief) localStorage.setItem(key, brief);
+      else localStorage.removeItem(key);
+    } catch {
+      // The prompt remains in the active editor when storage is blocked.
+    }
+  }, [id, brief]);
   useEffect(() => {
     let active = true;
     void listCarouselDrafts().then((drafts) => {
@@ -149,6 +200,9 @@ export function CarouselStudio({
         );
         setBrand(found.brand);
         setBrief(found.brief);
+        setPromptHistory(
+          found.promptHistory?.length ? found.promptHistory : readPromptHistory(id),
+        );
         setCount(found.plan.cards.length as 1 | 3 | 5);
         setMedia(found.media || []);
         setInspirationSummary(found.inspirationSummary || "");
@@ -185,6 +239,7 @@ export function CarouselStudio({
         brief,
         media,
         inspirationSummary,
+        promptHistory,
         updatedAt: Date.now(),
       }).then((ok) =>
         setNotice(
@@ -207,7 +262,18 @@ export function CarouselStudio({
     format,
     media,
     inspirationSummary,
+    promptHistory,
   ]);
+  useEffect(() => {
+    try {
+      const key = promptHistoryStorageKey(id);
+      if (promptHistory.length)
+        localStorage.setItem(key, JSON.stringify(promptHistory.slice(-8)));
+      else localStorage.removeItem(key);
+    } catch {
+      // The prompt still remains available in the active editor when storage is blocked.
+    }
+  }, [id, promptHistory]);
   const change = (next: CarouselPlan) => {
     if (plan) history.current.push(plan);
     setPlan(next);
@@ -343,8 +409,8 @@ export function CarouselStudio({
     setError("");
     try {
       const { generateComposition } = await import("../lib/providers");
-      const system = `You are a senior brand copywriter and carousel art director. Rewrite the customer's rough note as a clear, useful brief for a ${count}-card social carousel. Keep supplied names and exact facts. Never add statistics, prices, ingredients, awards, promises, links or contact details. Make the story specific to the real product or topic, with a strong opening, a connected progression and one natural ending. Describe the desired visual subject and feeling only when the brief supports it. Fill creative gaps without asking questions or making up business facts. Return a short plain-text prompt, not JSON and not the finished slide copy.`;
-      const identity = JSON.stringify({ system, original, count });
+      const system = carouselPromptRefinementSystem(count, mode);
+      const identity = JSON.stringify({ system, original, count, mode });
       const digest = await crypto.subtle.digest(
         "SHA-256",
         new TextEncoder().encode(identity),
@@ -373,9 +439,19 @@ export function CarouselStudio({
         }));
       if (controller.signal.aborted) return;
       if (!cached) await saveGenerationCheckpoint(key, output);
-      setBrief(output.trim());
+      const refined = output.trim();
+      if (!refined)
+        throw new Error("The refinement came back empty. Your original prompt is safe.");
+      if (refined !== original) {
+        setPromptHistory((previous) => rememberCarouselPrompt(previous, original));
+        setBrief(refined);
+      }
       setTopics([]);
-      setNotice("Prompt refined. Check the details, then create your carousel.");
+      setNotice(
+        refined === original
+          ? "Your prompt is already clear. You can create the carousel or add more scene detail."
+          : "Prompt refined with a scene-by-scene visual arc. Your previous wording can be restored.",
+      );
     } catch (e) {
       if (!controller.signal.aborted)
         setError(e instanceof Error ? e.message : "Prompt refinement failed.");
@@ -777,6 +853,23 @@ export function CarouselStudio({
               <button onClick={() => abort.current?.abort()}>Stop</button>
             )}
           </div>
+          {promptHistory.length > 0 && (
+            <button
+              type="button"
+              className="carousel-restore-prompt"
+              disabled={busy || imageBusy}
+              onClick={() => {
+                const previous = promptHistory[promptHistory.length - 1];
+                if (!previous) return;
+                setBrief(previous);
+                setPromptHistory((history) => history.slice(0, -1));
+                setTopics([]);
+                setNotice("Previous prompt restored. Regenerate to apply it to the storyboard.");
+              }}
+            >
+              Restore previous prompt
+            </button>
+          )}
           {topics.length > 0 && (
             <section className="carousel-topic-suggestions" aria-label="Suggested carousel topics">
               <h2>Choose a topic</h2>

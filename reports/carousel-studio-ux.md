@@ -219,3 +219,23 @@ The browser review also showed that the horizontally scrollable slide row expose
 The latest picture-led browser capture and slides are in `outputs/design-study/browser-picture-final-v2/`; the text-led and connected-story captures are in `outputs/design-study/browser-text-final/` and `outputs/design-study/browser-story-final/`. The core gates passed after the final edits: `npm run build`, `npm run check:carousel`, `npm run lint`, and `git diff --check`. The build still reports its existing large-chunk and Remotion `use client` notices; the carousel checker reports the existing JSX-transform advisory.
 
 The original unresolved browser-export check is now closed for these built-in examples. Still unproven: consistent quality from fresh AI generations across unrelated customer subjects, realistic image generation while the configured image quota is unavailable, and whether customers find the designs compelling enough to stop scrolling. No human approval or rejection has been recorded yet.
+
+## Repeated-image screenshot and prompt refinement — 23 December 2026
+
+The customer screenshot showed the opening, middle and ending of a nutrition carousel reusing the same food illustration in each of three directions. The shared wording across the three directions is intentional, but the repeated artwork was not. Two causes were fixed: one uploaded product image could be assigned to every card, and the dish illustrator reused its opening or middle stage at later scene positions.
+
+Product and generated images are now assigned once per carousel. If a customer uploads one hero image, the remaining cards use their topic-specific illustration instead of copying that image. Nutrition and balanced-eating briefs now resolve to the dish subject. The food illustrator has five distinct moments for product, symbolic and environmental directions, and a three-card set selects opening, middle and ending stages with different silhouettes and compositions.
+
+The refined prompt engine now receives the selected card count and mode. It keeps supplied facts and requested scenes in order, asks for a specific visual beat on every card, varies the subject/action/crop/setting, and gives story, text, picture and information modes different guidance. It fills optional creative gaps without requiring the customer to provide a complete storyboard. A draft ID and current prompt are saved before the first storyboard exists; prompt history is stored locally and with the draft. **Restore previous prompt** returns to earlier wording before regeneration.
+
+The old wording that had already been overwritten by the earlier Refine Prompt action could not be recovered. This change preserves prompts from future refinements onward. I did not make a fresh model request for this check, so it used no AI-generation tokens. The screenshot-based controlled render at `outputs/design-study/live-ai-carousel/screenshot-food-preview.png` was inspected after the illustration fix: all nine opening/middle/ending scenes differ across the three directions and stay on the nutrition subject. It is a controlled fixture, not evidence from a new AI response.
+
+| Category | Score | Evidence and remaining gap |
+| --- | ---: | --- |
+| Subject match | 9/10 | All three directions depict food, nutrition or meal-related imagery. Other unlisted business types still need their own subject-specific illustration coverage. |
+| Scene variety | 8/10 | Opening, middle and ending are distinct in all three directions; the environmental direction uses small inset settings, so scale and visual weight could improve. |
+| Prompt recovery | 9/10 | Current wording and prior wording are stored under the draft ID before generation and can be restored without another model call; the browser reload cycle still needs a customer-side check. |
+| Composition and typography | 7/10 | Copy hierarchy remains clear in the controlled preview, but the art is modest in scale compared with the empty paper area. |
+| Scroll-stop impact | Not scored | Only customer feedback in a real feed can establish whether the carousel earns attention. |
+
+`npm run check:carousel`, `npm run lint`, `npm run build`, and `git diff --check` pass. The checker includes one-image de-duplication, nutrition subject inference, mode-specific refinement guidance, prompt-history behaviour, and distinct food scenes for each visual direction. The build still prints the existing large-chunk and Remotion `use client` notices.

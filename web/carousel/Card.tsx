@@ -99,7 +99,7 @@ export function cardLayout(plan: CarouselPlan, index: number) {
   const textWidth = hasCreativeDirections ? 520 : 850;
   let lines = wrapCardText(c.headline, textWidth, size, serif);
   const descriptions = wrapCardText(
-    plan.mode === "story" ? c.description : "",
+    plan.mode === "story" || plan.mode === "text" ? c.description : "",
     hasCreativeDirections ? 450 : 780,
     31,
   );

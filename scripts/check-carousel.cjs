@@ -51,6 +51,45 @@ const { zipFiles } = require("../web/carousel/export.ts");
   assert.throws(() =>
     parseCarousel('{"cards":[]}', 3, "story", "editorial", "portrait"),
   );
+  const wrappedFixture = exampleCarousel(3, "story", "editorial", "portrait");
+  const unwrappedFixture = parseCarousel(
+    JSON.stringify([wrappedFixture]),
+    3,
+    "story",
+    "editorial",
+    "portrait",
+  );
+  assert.deepEqual(
+    unwrappedFixture.cards.map((card) => card.headline),
+    wrappedFixture.cards.map((card) => card.headline),
+  );
+  const alternativeStoryboards = ["product", "symbolic", "environmental"].map(
+    (approach, directionIndex) => ({
+      ...wrappedFixture,
+      title: `Direction ${directionIndex + 1}`,
+      cards: wrappedFixture.cards.map((card, cardIndex) => ({
+        ...card,
+        visualDescription: `${approach} scene ${cardIndex + 1}`,
+        imagePrompt: `${approach} image ${cardIndex + 1}.`,
+      })),
+    }),
+  );
+  const normalizedAlternatives = parseCarousel(
+    JSON.stringify(alternativeStoryboards),
+    3,
+    "story",
+    "editorial",
+    "portrait",
+  );
+  assert.deepEqual(
+    normalizedAlternatives.creativeDirections?.map((direction) => direction.visualApproach),
+    ["product", "symbolic", "environmental"],
+  );
+  assert.deepEqual(
+    normalizedAlternatives.creativeDirections?.map((direction) => direction.scenes.length),
+    [3, 3, 3],
+  );
+  assert.equal(normalizedAlternatives.cards[0].headline, wrappedFixture.cards[0].headline);
   const source = exampleCarousel(3, "picture", "studio", "portrait");
   const withDirections = {
     ...source,
@@ -186,6 +225,22 @@ const { zipFiles } = require("../web/carousel/export.ts");
   assert.ok(textDirectionRenders.every((markup) => markup.includes("Ceramics Studio Opening")));
   for (let index = 0; index < textPlan.cards.length; index++)
     assert.equal(cardLayout(textPlan, index).overflow, false);
+  const textModePlan = { ...textPlan, mode: "text" };
+  const textModeMarkup = renderToStaticMarkup(
+    React.createElement(CarouselCard, {
+      plan: textModePlan,
+      brand: directionTestBrand,
+      index: 0,
+      media: [],
+    }),
+  );
+  const textModeDescriptionLines = cardLayout(textModePlan, 0).descriptions;
+  assert.ok(textModeDescriptionLines.length > 0);
+  assert.ok(
+    textModeDescriptionLines.every((line) =>
+      textModeMarkup.includes(line.replace(/&/g, "&amp;")),
+    ),
+  );
   const breadArtwork = renderToStaticMarkup(
     React.createElement(CarouselDirectionArtwork, {
       subject: "bread",
@@ -290,7 +345,7 @@ const { zipFiles } = require("../web/carousel/export.ts");
     Buffer.from(await zip.arrayBuffer()),
   );
   console.log(
-    `Carousel: 24 count/mode/style/format combinations, ${visualFamilies} subject/approach renders, connected five-stage bread and pottery, distinct text/story styles, device and serum progression, fact-check panel, safe layout, malformed output and ZIP fixture passed.`,
+    `Carousel: 24 count/mode/style/format combinations, ${visualFamilies} subject/approach renders, five-stage bread/flower/device/pottery, split-headline fitting, single and alternative-storyboard JSON normalization, distinct text/story styles, serum progression, fact-check panel, safe layout and ZIP fixture passed.`,
   );
 })().catch((e) => {
   console.error(e);
@@ -342,6 +397,8 @@ for (let index = 0; index < fivePotteryStory.cards.length; index++) {
     }),
   );
   assert.match(markup, /scale\(0\.8\)/);
+  if (index === 3)
+    assert.doesNotMatch(markup, /M68 172V421M68 172H255V421/);
 }
 function withFiveDirectionScenes(count) {
   return ["one", "two", "three"].map((name, directionIndex) => ({
@@ -379,6 +436,25 @@ const narrowTextLayout = cardLayout(narrowTextPlan, 0);
 assert.equal(narrowTextLayout.lines.length, 2);
 assert.ok(narrowTextLayout.size < 92);
 assert.equal(narrowTextLayout.overflow, false);
+const splitPicturePlan = {
+  ...exampleCarousel(5, "picture", "studio", "portrait"),
+  creativeDirections: withFiveDirectionScenes(5),
+  cards: exampleCarousel(5, "picture", "studio", "portrait").cards.map(
+    (card, index) =>
+      index === 1
+        ? {
+            ...card,
+            layout: "split",
+            headline: "Stems gather and find their rhythm.",
+            description: "Different shapes and textures meet.",
+          }
+        : card,
+  ),
+};
+const splitPictureLayout = cardLayout(splitPicturePlan, 1);
+assert.equal(splitPictureLayout.lines.length, 3);
+assert.ok(splitPictureLayout.size <= 58);
+assert.equal(splitPictureLayout.overflow, false);
 const stylePreviewPlan = {
   ...exampleCarousel(5, "story", "studio", "portrait"),
   subject: "bread",
@@ -429,9 +505,35 @@ const {
   inferIllustrationScene,
   inferSubject,
   subjectMatchesBrief,
+  carouselPromptRefinementSystem,
+  rememberCarouselPrompt,
 } = require("../web/lib/carousel-design.ts");
 const { NEUTRAL } = require("../web/lib/brand.ts");
 const { inkOn, contrastRatio } = require("../web/carousel/PictureCard.tsx");
+const restoredPromptHistory = rememberCarouselPrompt([], "  Original customer note  ");
+assert.deepEqual(restoredPromptHistory, ["Original customer note"]);
+assert.equal(
+  rememberCarouselPrompt(restoredPromptHistory, "Original customer note"),
+  restoredPromptHistory,
+);
+assert.deepEqual(
+  rememberCarouselPrompt(restoredPromptHistory, "Next version", 1),
+  ["Next version"],
+);
+for (const [mode, count, required] of [
+  ["picture", 3, "distinct subject, action, crop or setting detail"],
+  ["story", 5, "meaningful change or discovery in the middle"],
+  ["text", 3, "distinct typographic composition"],
+  ["information", 5, "distinct step, comparison or information group"],
+]) {
+  const system = carouselPromptRefinementSystem(count, mode);
+  assert.ok(system.includes(`${count}-card ${mode}-led carousel`));
+  assert.ok(system.includes(required));
+  assert.ok(system.includes("must not reuse one illustration"));
+  assert.ok(system.includes("do not ask questions"));
+  assert.ok(system.includes("at most 180 words"));
+}
+assert.ok(carouselPromptRefinementSystem(1, "picture").includes("standalone brand picture"));
 assert.equal(carouselModeLabel("picture"), "Picture-led story");
 assert.equal(carouselModeLabel("story"), "Connected story");
 assert.equal(carouselModeLabel("information"), "Information-led");
@@ -481,10 +583,58 @@ const commonBriefs = [
   ["An independent fashion label presents its new garments.", "apparel"],
   ["A sculptural table lamp warms a reading corner.", "lamp"],
   ["A neighborhood bistro shares a dinner menu.", "dish"],
+  ["A nutrition brand explains whole foods and a balanced plate.", "dish"],
 ];
 for (const [brief, expected] of commonBriefs) {
   assert.equal(inferSubject(brief), expected);
   assert.equal(subjectMatchesBrief(expected, brief), true);
+}
+const oneFoodPhoto = enrichPlan(
+  exampleCarousel(5, "picture", "studio", "portrait"),
+  "A nutrition brand explains whole foods and a balanced plate.",
+  "picture",
+  [
+    {
+      id: "single-food-photo",
+      name: "One food photo",
+      dataUrl: "data:image/png;base64,AA==",
+      kind: "product",
+      type: "image/png",
+    },
+  ],
+);
+assert.deepEqual(
+  oneFoodPhoto.cards.map((card) => card.assetId),
+  ["single-food-photo", undefined, undefined, undefined, undefined],
+);
+const foodScenes = [
+  "Whole greens and roots sit together on a ceramic plate.",
+  "Ingredients gather into a balanced meal.",
+  "Three portions share one plate.",
+  "A colourful bowl waits on the counter.",
+  "A finished meal sits at a shared table.",
+];
+for (const approach of ["product", "symbolic", "environmental"]) {
+  const foodArtwork = foodScenes.map((scene, sceneIndex) =>
+    renderToStaticMarkup(
+      React.createElement(CarouselDirectionArtwork, {
+        subject: "dish",
+        scene,
+        sceneIndex,
+        approach,
+        motif: "A balanced table grows from whole foods.",
+        accent: "#b87546",
+        paper: "#f4ecdc",
+        ink: "#173b32",
+      }),
+    ),
+  );
+  assert.equal(new Set(foodArtwork).size, 5, `${approach} food artwork must change for each card.`);
+  assert.equal(
+    new Set([foodArtwork[0], foodArtwork[2], foodArtwork[4]]).size,
+    3,
+    `${approach} opening, middle and ending previews must be visibly distinct.`,
+  );
 }
 const wrongPotteryPlan = {
   ...exampleCarousel(3, "text", "editorial", "portrait"),
@@ -567,6 +717,12 @@ assert.equal(
 );
 assert.equal(
   inferCarouselMode("Create a three-card storytelling carousel for a florist."),
+  "story",
+);
+assert.equal(
+  inferCarouselMode(
+    "Storytelling carousel for a planning app. Follow an idea to a shared next step.",
+  ),
   "story",
 );
 assert.equal(
@@ -728,6 +884,63 @@ assert.ok(
     warning.includes("before firing"),
   ),
 );
+const ungroundedKilnClaim = {
+  ...ungroundedPotteryMethod,
+  cards: [
+    {
+      ...ungroundedPotteryMethod.cards[0],
+      headline: "The Kiln",
+      description: "The vessel emerges transformed through the heat of the kiln.",
+      visualDescription: "Hands shape the bowl on a rotating wheel.",
+      imagePrompt: "A cobalt-glazed bowl with pigment marks on a warm kiln shelf.",
+    },
+  ],
+  creativeDirections: [
+    {
+      id: "pottery-process-check",
+      name: "Product study",
+      concept: "A bowl moves from clay to table.",
+      motif: "the bowl",
+      visualApproach: "product",
+      scenes: [
+        {
+          visualDescription: "Hands shape a bowl on a potter's wheel.",
+          imagePrompt: "A kiln shelf holds a cobalt bowl with glaze and pigment.",
+        },
+      ],
+    },
+  ],
+};
+assert.ok(
+  factualWarnings(ungroundedKilnClaim, potteryAvailabilityBrief).some((warning) =>
+    warning.toLowerCase().includes("kiln"),
+  ),
+);
+const safeKilnClaim = enrichPlan(
+  ungroundedKilnClaim,
+  "A small ceramics studio introduces a cobalt bowl.",
+  "picture",
+  [],
+);
+assert.equal(safeKilnClaim.cards[0].headline, "The Form");
+assert.equal(safeKilnClaim.cards[0].description, "The bowl's final form comes into view.");
+assert.equal(
+  safeKilnClaim.cards[0].visualDescription,
+  "A cobalt bowl resting on a simple cream tabletop.",
+);
+assert.doesNotMatch(safeKilnClaim.cards[0].visualDescription, /kiln|wheel/i);
+assert.doesNotMatch(safeKilnClaim.cards[0].imagePrompt, /kiln|glaze|pigment/i);
+assert.doesNotMatch(safeKilnClaim.creativeDirections[0].scenes[0].visualDescription, /kiln|wheel/i);
+assert.doesNotMatch(safeKilnClaim.creativeDirections[0].scenes[0].imagePrompt, /kiln|glaze|pigment/i);
+assert.equal(factualWarnings(safeKilnClaim, "A small ceramics studio introduces a cobalt bowl.").length, 0);
+const explicitlyRequestedKiln = enrichPlan(
+  ungroundedKilnClaim,
+  "A small ceramics studio introduces a cobalt bowl. Show it entering the kiln.",
+  "picture",
+  [],
+);
+assert.equal(explicitlyRequestedKiln.cards[0].headline, "The Kiln");
+assert.match(explicitlyRequestedKiln.cards[0].description, /kiln/i);
 const safePotteryMethod = enrichPlan(
   ungroundedPotteryMethod,
   potteryAvailabilityBrief,
@@ -800,14 +1013,16 @@ assert.equal(
   ).length,
   0,
 );
-const deviceStoryRenders = [0, 1, 2].map((sceneIndex) =>
+const deviceStoryRenders = Array.from({ length: 5 }, (_, sceneIndex) =>
   renderToStaticMarkup(
     React.createElement(CarouselDirectionArtwork, {
       subject: "device",
       scene: [
-        "A freelancer faces a queue of unpaid invoices.",
-        "Due dates become a clear sequence.",
-        "An invitation opens the next step.",
+        "One idea waits inside a quiet screen.",
+        "Three thoughts connect along a path.",
+        "The connected thoughts settle into a clear sequence.",
+        "A shared planning map joins the pieces.",
+        "One next action is highlighted for the team.",
       ][sceneIndex],
       sceneIndex,
       approach: "product",
@@ -818,7 +1033,7 @@ const deviceStoryRenders = [0, 1, 2].map((sceneIndex) =>
     }),
   ),
 );
-assert.equal(new Set(deviceStoryRenders).size, 3);
+assert.equal(new Set(deviceStoryRenders).size, 5);
 const potteryHero = renderToStaticMarkup(
   React.createElement(CarouselDirectionArtwork, {
     subject: "pottery",
@@ -882,6 +1097,27 @@ const fivePotteryScenes = [
   ),
 );
 assert.equal(new Set(fivePotteryScenes).size, 5);
+const fiveFlowerScenes = [
+  "One unopened coral bud rests on a single stem.",
+  "A single flower opens its petals in warm light.",
+  "Two flower stems gather with leaves.",
+  "A complete bouquet rises from simple wrapping.",
+  "A hand offers one selected bloom forward.",
+].map((scene, sceneIndex) =>
+  renderToStaticMarkup(
+    React.createElement(CarouselDirectionArtwork, {
+      subject: "flower",
+      scene,
+      sceneIndex,
+      approach: "product",
+      motif: "One stem becomes a bouquet, then a chosen flower is offered.",
+      accent: "#c56583",
+      paper: "#f4ecdc",
+      ink: "#173b32",
+    }),
+  ),
+);
+assert.equal(new Set(fiveFlowerScenes).size, 5);
 const fiveBreadScenes = Array.from({ length: 5 }, (_, sceneIndex) =>
   renderToStaticMarkup(
     React.createElement(CarouselDirectionArtwork, {

@@ -93,6 +93,7 @@ export type CarouselDraft = {
   updatedAt: number;
   media?: import("./carousel-design").CarouselMedia[];
   inspirationSummary?: string;
+  promptHistory?: string[];
   approvedSignature?: string;
 };
 export const carouselIcons: CarouselIcon[] = [
@@ -116,12 +117,75 @@ export function parseCarousel(
   style: CarouselStyle,
   format: CarouselPlan["format"],
 ): CarouselPlan {
-  const value = JSON.parse(
+  let value = JSON.parse(
     raw
       .trim()
       .replace(/^```(?:json)?\s*/i, "")
       .replace(/\s*```$/, ""),
   );
+  if (
+    Array.isArray(value) &&
+    value.length === 1 &&
+    value[0] &&
+    typeof value[0] === "object" &&
+    !Array.isArray(value[0])
+  )
+    value = value[0];
+  if (
+    Array.isArray(value) &&
+    value.length === 3 &&
+    value.every(
+      (option) =>
+        option &&
+        typeof option === "object" &&
+        !Array.isArray(option) &&
+        Array.isArray((option as Record<string, unknown>).cards) &&
+        ((option as Record<string, unknown>).cards as unknown[]).length === count,
+    )
+  ) {
+    const options = value as Record<string, unknown>[];
+    const baseCards = options[0].cards as unknown[];
+    const sameCopy = options.every((option) =>
+      (option.cards as unknown[]).every((candidate, index) => {
+        const base = record(baseCards[index]);
+        const card = record(candidate);
+        return (
+          text(base.headline) === text(card.headline) &&
+          text(base.description) === text(card.description)
+        );
+      }),
+    );
+    const hasScenes = options.every((option) =>
+      (option.cards as unknown[]).every((candidate) =>
+        text(record(candidate).visualDescription),
+      ),
+    );
+    if (sameCopy && hasScenes) {
+      const approaches = ["product", "symbolic", "environmental"] as const;
+      value = {
+        ...options[0],
+        creativeDirections: options.map((option, index) => {
+          const scenes = option.cards as unknown[];
+          const firstScene = text(record(scenes[0]).visualDescription);
+          const finalScene = text(record(scenes[count - 1]).visualDescription);
+          return {
+            name: text(option.title) || `Direction ${index + 1}`,
+            concept: `A visual sequence moves from ${firstScene} to ${finalScene}`,
+            motif: text(option.motif) || text(option.title),
+            visualApproach: approaches[index],
+            scenes: scenes.map((candidate) => {
+              const card = record(candidate);
+              const visualDescription = text(card.visualDescription);
+              return {
+                visualDescription,
+                imagePrompt: text(card.imagePrompt, visualDescription),
+              };
+            }),
+          };
+        }),
+      };
+    }
+  }
   if (!value || !Array.isArray(value.cards) || value.cards.length !== count)
     throw new Error(
       `The storyboard needs exactly ${count} cards. Your completed response is saved for recovery.`,

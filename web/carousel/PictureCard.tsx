@@ -95,6 +95,13 @@ export function pictureLayout(plan: CarouselPlan, index: number) {
     ? body.length * (information ? 42 : 40) + 38
     : 0;
   let lines = wrapCardText(c.headline, box.w, size, plan.style === "studio");
+  const maxHeadlineLines = variant === "split" ? 3 : 2;
+  if (plan.creativeDirections?.length === 3) {
+    while (size > 48 && lines.length > maxHeadlineLines) {
+      size -= 2;
+      lines = wrapCardText(c.headline, box.w, size, plan.style === "studio");
+    }
+  }
   while (size > 48 && lines.length * size * 1.08 + reserve > box.h) {
     size -= 2;
     lines = wrapCardText(c.headline, box.w, size, plan.style === "studio");
@@ -111,6 +118,8 @@ export function pictureLayout(plan: CarouselPlan, index: number) {
     overflow:
       !c.headline.trim() ||
       lines.length * size * 1.08 + reserve > box.h ||
+      (plan.creativeDirections?.length === 3 &&
+        lines.length > maxHeadlineLines) ||
       plan.brandName.length > 55,
   };
 }
@@ -249,6 +258,41 @@ function FlowerProduct({
         <path d="M222 456H378" stroke={accent} strokeWidth="12" />
       </g>
     );
+  if (sceneIndex === 2)
+    return (
+      <g fill="none" stroke={ink} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M185 470V304M185 398Q132 374 113 322M185 365Q242 344 266 292M392 470V276M392 370Q342 348 324 302" stroke={accent} strokeWidth="10" />
+        <path d="M185 398Q139 358 117 330Q130 383 185 418ZM185 365Q232 320 260 302Q247 354 185 386ZM392 370Q350 330 328 314Q340 362 392 390Z" fill={outline ? "none" : paper} />
+        <FlowerHead cx={185} cy={258} radius={62} accent={accent} ink={ink} paper={paper} outline={outline} />
+        <path d="M392 286Q356 244 392 196Q428 245 392 286Z" fill={outline ? "none" : accent} />
+        <path d="M108 480H492" stroke={accent} strokeWidth="10" />
+      </g>
+    );
+  if (sceneIndex === 3)
+    return (
+      <g fill="none" stroke={ink} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M152 470V344M240 470V292M360 470V292M448 470V344M300 470V240" stroke={accent} strokeWidth="10" />
+        <path d="M152 385Q118 356 112 328Q151 342 170 373ZM240 370Q195 334 190 300Q235 319 258 352ZM360 370Q403 333 410 300Q367 317 342 352ZM448 385Q484 354 490 328Q453 342 430 374Z" fill={outline ? "none" : paper} />
+        <FlowerHead cx={152} cy={324} radius={44} accent={accent} ink={ink} paper={paper} outline={outline} />
+        <FlowerHead cx={240} cy={270} radius={52} accent={ink} ink={ink} paper={paper} outline={outline} />
+        <FlowerHead cx={360} cy={270} radius={52} accent={accent} ink={ink} paper={paper} outline={outline} />
+        <FlowerHead cx={448} cy={324} radius={44} accent={ink} ink={ink} paper={paper} outline={outline} />
+        <FlowerHead cx={300} cy={218} radius={72} accent={accent} ink={ink} paper={paper} outline={outline} />
+        <path d="M140 412Q300 506 460 412L420 474H180Z" fill={outline ? "none" : paper} />
+        <path d="M270 448H330" stroke={accent} strokeWidth="12" />
+      </g>
+    );
+  if (sceneIndex >= 4)
+    return (
+      <g fill="none" stroke={ink} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M292 470V270M292 382Q234 354 216 300M292 346Q354 316 378 258" stroke={accent} strokeWidth="11" />
+        <path d="M292 382Q239 323 216 310Q232 374 292 405ZM292 346Q350 289 376 269Q358 337 292 370Z" fill={outline ? "none" : paper} />
+        <FlowerHead cx={292} cy={218} radius={76} accent={accent} ink={ink} paper={paper} outline={outline} />
+        <path d="M391 408Q462 408 498 454Q507 466 492 473H393Q377 462 391 408Z" fill={outline ? "none" : paper} />
+        <path d="M407 427Q444 423 472 452M414 449H480" stroke={accent} strokeWidth="7" />
+        <path d="M106 486H500" stroke={accent} strokeWidth="10" />
+      </g>
+    );
   return (
     <g fill="none" stroke={ink} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round">
       <path d="M105 455H495M148 455V366M230 455V300M370 455V304M452 455V368" stroke={accent} strokeWidth="10" />
@@ -356,34 +400,65 @@ function DishProduct({
   ink: string;
   outline: boolean;
 }) {
-  if (sceneIndex === 0)
+  const stage = ((sceneIndex % 5) + 5) % 5;
+  if (stage === 0)
     return (
       <g stroke={ink} strokeWidth="7" strokeLinejoin="round">
-        <ellipse cx="300" cy="390" rx="216" ry="92" fill={outline ? "none" : paper} />
-        <ellipse cx="300" cy="386" rx="168" ry="60" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".22"} />
-        <path d="M172 380Q220 300 266 380T358 380T438 370" fill="none" stroke={accent} strokeWidth="10" />
-        <circle cx="232" cy="365" r="18" fill={outline ? "none" : paper} />
-        <circle cx="336" cy="402" r="15" fill={outline ? "none" : ink} />
-        <path d="M174 468Q300 500 426 468" fill="none" stroke={ink} strokeWidth="8" />
+        <ellipse cx="300" cy="458" rx="214" ry="30" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".16"} />
+        <path d="M122 374C152 274 236 238 294 278C254 367 195 414 122 374Z" fill={outline ? "none" : paper} />
+        <path d="M142 365Q211 326 274 278M306 420C286 340 325 262 392 238C426 322 393 396 306 420Z" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".34"} />
+        <path d="M314 404Q351 325 392 250" fill="none" strokeWidth="5" />
+        <circle cx="425" cy="407" r="39" fill={outline ? "none" : paper} />
+        <path d="M425 369V386M407 378L414 393M443 378L436 393" stroke={accent} strokeWidth="6" />
+        <path d="M210 435L224 386L246 386L258 435ZM270 438L284 396L302 396L314 438Z" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".3"} />
       </g>
     );
-  if (sceneIndex === 1)
+  if (stage === 1)
     return (
       <g stroke={ink} strokeWidth="8" strokeLinejoin="round">
-        <path d="M105 330Q300 235 495 330L455 424Q300 502 145 424Z" fill={outline ? "none" : paper} />
-        <ellipse cx="300" cy="330" rx="195" ry="75" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".2"} />
-        <path d="M170 328Q215 282 258 328T346 328T430 323" fill="none" stroke={accent} strokeWidth="10" />
-        <path d="M145 420Q300 474 455 420" fill="none" stroke={ink} strokeWidth="7" />
+        <path d="M102 336Q300 242 498 336L458 425Q300 496 142 425Z" fill={outline ? "none" : paper} />
+        <ellipse cx="300" cy="336" rx="198" ry="76" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".18"} />
+        <path d="M160 326C202 282 244 284 278 326C312 368 346 368 382 324C404 298 425 298 442 316" fill="none" stroke={accent} strokeWidth="12" />
+        <circle cx="218" cy="314" r="17" fill={outline ? "none" : paper} />
+        <circle cx="332" cy="348" r="15" fill={outline ? "none" : ink} />
+        <path d="M166 402Q300 454 434 402" fill="none" stroke={ink} strokeWidth="7" />
+      </g>
+    );
+  if (stage === 2)
+    return (
+      <g stroke={ink} strokeWidth="8" strokeLinejoin="round">
+        <ellipse cx="300" cy="340" rx="218" ry="174" fill={outline ? "none" : paper} />
+        <ellipse cx="300" cy="338" rx="180" ry="138" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".16"} />
+        <path d="M300 202V476M120 338H480" fill="none" strokeWidth="6" opacity=".62" />
+        <path d="M300 338L300 202A180 138 0 0 1 480 338Z" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".34"} stroke="none" />
+        <path d="M120 338A180 138 0 0 1 300 200V338Z" fill={outline ? "none" : paper} fillOpacity={outline ? 0 : ".62"} stroke="none" />
+        <circle cx="205" cy="289" r="16" fill={outline ? "none" : accent} />
+        <circle cx="250" cy="394" r="14" fill={outline ? "none" : ink} />
+        <path d="M356 264C383 238 411 248 423 278M350 390C382 410 413 401 426 378" fill="none" stroke={accent} strokeWidth="10" />
+      </g>
+    );
+  if (stage === 3)
+    return (
+      <g stroke={ink} strokeWidth="8" strokeLinejoin="round">
+        <ellipse cx="300" cy="468" rx="188" ry="30" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".16"} />
+        <path d="M122 328Q300 405 478 328L446 430Q300 498 154 430Z" fill={outline ? "none" : paper} />
+        <ellipse cx="300" cy="328" rx="178" ry="60" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".2"} />
+        <path d="M164 328Q208 282 256 326T348 326T436 318" fill="none" stroke={accent} strokeWidth="12" />
+        <path d="M198 380Q300 420 402 380" fill="none" stroke={ink} strokeWidth="6" opacity=".5" />
+        <path d="M274 294C251 265 278 238 300 218C322 238 348 265 326 294Z" fill={outline ? "none" : paper} />
+        <path d="M300 289V252M300 276Q281 265 276 248M300 268Q321 255 326 240" fill="none" stroke={accent} strokeWidth="6" />
       </g>
     );
   return (
     <g stroke={ink} strokeWidth="7" strokeLinejoin="round">
-      <path d="M96 466H504M122 466V510M478 466V510" fill="none" strokeWidth="9" />
-      <path d="M132 442Q146 411 160 442V480M440 442Q454 411 468 442V480" fill="none" stroke={accent} strokeWidth="8" />
-      <ellipse cx="300" cy="390" rx="167" ry="68" fill={outline ? "none" : paper} />
-      <ellipse cx="300" cy="386" rx="128" ry="42" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".2"} />
-      <path d="M214 384Q250 350 284 384T354 384T400 378" fill="none" stroke={ink} strokeWidth="8" />
-      <path d="M178 320L152 452M198 322L176 452M402 322L424 452M422 320L450 452" fill="none" stroke={accent} strokeWidth="5" />
+      <path d="M96 470H504" fill="none" strokeWidth="8" />
+      <ellipse cx="304" cy="364" rx="172" ry="134" fill={outline ? "none" : paper} />
+      <ellipse cx="304" cy="358" rx="132" ry="92" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".18"} />
+      <path d="M166 356Q304 414 442 356M190 416Q304 458 418 416" fill="none" stroke={ink} strokeWidth="6" opacity=".55" />
+      <path d="M128 194V432M108 194V260M128 194V260M148 194V260M108 260H148M128 260V432" fill="none" stroke={accent} strokeWidth="8" />
+      <path d="M472 192L485 220L514 234L485 248L472 276L459 248L430 234L459 220Z" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".28"} />
+      <circle cx="244" cy="332" r="13" fill={outline ? "none" : paper} />
+      <circle cx="346" cy="390" r="12" fill={outline ? "none" : ink} />
     </g>
   );
 }
@@ -447,27 +522,49 @@ function SymbolicObject({
       <g fill="none" stroke={ink} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
         {sceneIndex === 0 ? (
           <>
-            <path d="M145 360Q300 442 455 360Q438 454 300 470Q162 454 145 360Z" fill={fill} stroke={accent} strokeWidth="10" />
-            <path d="M145 360Q300 408 455 360M180 424Q300 462 420 424" stroke={accent} strokeWidth="9" />
-            <path d="M226 278C196 246 222 218 244 190M300 270C270 231 300 201 323 169M374 278C346 244 371 216 391 192" stroke={ink} strokeWidth="7" />
+            <path d="M300 470V252" stroke={accent} strokeWidth="12" />
+            <path d="M300 385Q194 373 163 252Q274 250 300 385ZM300 326Q402 307 426 190Q322 197 300 326Z" fill={fill} fillOpacity={outline ? 0 : ".22"} />
+            <path d="M300 385L211 287M300 326L386 223" stroke={accent} strokeWidth="6" />
+            <circle cx="164" cy="426" r="35" fill={fill} stroke={accent} />
+            <circle cx="447" cy="385" r="23" fill={fill} stroke={accent} />
+            <path d="M145 466H465" strokeWidth="7" opacity=".5" />
           </>
         ) : sceneIndex === 1 ? (
           <>
-            <circle cx="300" cy="310" r="184" stroke={accent} strokeWidth="14" />
-            <circle cx="300" cy="310" r="126" stroke={ink} strokeWidth="6" />
-            {[0, 1, 2, 3, 4].map((i) => {
-              const angle = (Math.PI * 2 * i) / 5 - Math.PI / 2;
-              return <circle key={i} cx={300 + Math.cos(angle) * 157} cy={310 + Math.sin(angle) * 157} r="15" fill={fill} stroke={accent} />;
-            })}
-            <circle cx="300" cy="310" r="21" fill={accent} />
+            <circle cx="205" cy="298" r="54" fill={fill} fillOpacity={outline ? 0 : ".24"} stroke={accent} strokeWidth="10" />
+            <circle cx="395" cy="298" r="54" fill={fill} fillOpacity={outline ? 0 : ".24"} stroke={accent} strokeWidth="10" />
+            <path d="M246 298C275 250 325 250 354 298M246 298C275 346 325 346 354 298" stroke={accent} strokeWidth="11" />
+            <circle cx="300" cy="298" r="20" fill={accent} />
+            <path d="M140 422Q300 474 460 422M192 450H408" strokeWidth="7" />
+          </>
+        ) : sceneIndex === 2 ? (
+          <>
+            <path d="M300 138V408M192 202H408M208 202L154 344H262ZM392 202L338 344H446ZM225 424H375M258 454H342" stroke={ink} strokeWidth="9" />
+            <path d="M154 344Q208 376 262 344M338 344Q392 376 446 344" fill={fill} stroke={accent} strokeWidth="9" />
+            <circle cx="209" cy="300" r="15" fill={accent} />
+            <circle cx="391" cy="300" r="15" fill={accent} />
+            <circle cx="300" cy="145" r="18" fill={accent} />
+          </>
+        ) : sceneIndex === 3 ? (
+          <>
+            <path d="M108 424H492M138 388H226V424H138ZM256 330H344V424H256ZM374 256H462V424H374Z" fill={fill} fillOpacity={outline ? 0 : ".2"} stroke={accent} strokeWidth="9" />
+            <path d="M160 350L290 270L418 192" stroke={accent} strokeWidth="13" />
+            <circle cx="160" cy="350" r="17" fill={fill} stroke={ink} />
+            <circle cx="290" cy="270" r="17" fill={fill} stroke={ink} />
+            <circle cx="418" cy="192" r="17" fill={fill} stroke={ink} />
           </>
         ) : (
           <>
-            <ellipse cx="300" cy="318" rx="158" ry="168" fill={fill} fillOpacity={outline ? 0 : ".14"} stroke={accent} strokeWidth="14" />
-            <ellipse cx="300" cy="318" rx="112" ry="120" stroke={ink} strokeWidth="6" />
-            <path d="M92 204V430M72 204V264M92 204V264M112 204V264M72 264H112M92 264V430" stroke={accent} strokeWidth="8" />
-            <path d="M508 274C469 255 470 204 508 186C546 204 547 255 508 274ZM508 274V430" stroke={accent} strokeWidth="8" />
-            <path d="M260 318Q300 288 340 318Q300 350 260 318Z" fill={accent} stroke="none" />
+            <circle cx="300" cy="300" r="188" stroke={accent} strokeWidth="12" />
+            <circle cx="300" cy="300" r="126" stroke={ink} strokeWidth="6" />
+            {[0, 1, 2, 3, 4].map((i) => {
+              const angle = (Math.PI * 2 * i) / 5 - Math.PI / 2;
+              const cx = 300 + Math.cos(angle) * 158;
+              const cy = 300 + Math.sin(angle) * 158;
+              return <circle key={i} cx={cx} cy={cy} r="22" fill={fill} stroke={accent} strokeWidth="6" />;
+            })}
+            <path d="M238 302L280 344L370 246" stroke={accent} strokeWidth="17" />
+            <path d="M252 420H348" strokeWidth="8" />
           </>
         )}
       </g>
@@ -680,11 +777,54 @@ function EnvironmentalBackdrop({
     return (
       <g>
         <rect x="28" y="28" width="544" height="544" rx="26" fill={paper} />
-        <path d="M72 82H528V284H72Z" fill={accent} opacity=".12" stroke={ink} strokeWidth="8" />
-        <path d="M300 82V284M72 182H528" stroke={ink} strokeWidth="6" opacity=".5" />
-        <path d="M70 408Q300 348 530 408V492H70Z" fill={accent} opacity=".2" />
-        <path d="M76 492H524" stroke={ink} strokeWidth="9" />
-        <circle cx={sceneIndex === 0 ? 176 : sceneIndex === 1 ? 300 : 424} cy="350" r="12" fill={accent} />
+        {sceneIndex === 0 ? (
+          <g>
+            <rect x="70" y="72" width="460" height="252" rx="10" fill={accent} opacity=".1" stroke={ink} strokeWidth="8" />
+            <path d="M300 72V324M70 194H530" stroke={ink} strokeWidth="6" opacity=".42" />
+            <circle cx="420" cy="132" r="36" fill={accent} opacity=".42" />
+            <path d="M74 277Q152 200 236 272T402 258T528 266V324H74Z" fill={accent} opacity=".22" />
+            <path d="M62 430H538M94 430V520M506 430V520" stroke={ink} strokeWidth="9" />
+            <path d="M106 415Q155 366 204 415M404 415Q453 366 502 415" fill="none" stroke={accent} strokeWidth="10" />
+          </g>
+        ) : sceneIndex === 1 ? (
+          <g>
+            <path d="M70 108H530M70 192H530M70 276H530" stroke={ink} strokeWidth="5" opacity=".22" />
+            <path d="M92 400L282 282L454 400V478H92Z" fill={accent} opacity=".12" stroke={ink} strokeWidth="8" />
+            <path d="M116 414L264 322L400 414" fill="none" stroke={accent} strokeWidth="8" />
+            <path d="M402 142L475 257L458 272L385 158Z" fill={paper} stroke={ink} strokeWidth="7" />
+            <path d="M70 490H530" stroke={ink} strokeWidth="9" />
+            <circle cx="158" cy="356" r="18" fill={accent} />
+            <circle cx="220" cy="328" r="13" fill={ink} />
+            <circle cx="286" cy="350" r="16" fill={accent} />
+          </g>
+        ) : sceneIndex === 2 ? (
+          <g>
+            <path d="M72 92H528V252H72Z" fill={accent} opacity=".1" stroke={ink} strokeWidth="8" />
+            <path d="M72 172H528M300 92V252" stroke={ink} strokeWidth="5" opacity=".34" />
+            <path d="M90 312H510V490H90Z" fill={accent} opacity=".12" stroke={ink} strokeWidth="8" />
+            <path d="M90 398Q300 462 510 398M116 475H484" fill="none" stroke={ink} strokeWidth="7" />
+            <path d="M132 248V314H194V248M422 248V314H484V248" fill={paper} stroke={ink} strokeWidth="6" />
+            <path d="M144 274H182M434 274H472" stroke={accent} strokeWidth="6" />
+          </g>
+        ) : sceneIndex === 3 ? (
+          <g>
+            <rect x="80" y="78" width="440" height="245" fill={accent} opacity=".1" stroke={ink} strokeWidth="8" />
+            <path d="M300 78V323M80 200H520" stroke={ink} strokeWidth="6" opacity=".42" />
+            <path d="M82 290Q174 240 260 286T436 275T520 282V323H82Z" fill={accent} opacity=".2" />
+            <path d="M60 452H540M92 452V520M508 452V520" stroke={ink} strokeWidth="9" />
+            <path d="M112 440H488" stroke={accent} strokeWidth="16" opacity=".2" />
+            <circle cx="130" cy="250" r="18" fill={accent} />
+          </g>
+        ) : (
+          <g>
+            <path d="M88 78H512V322H88Z" fill={accent} opacity=".1" stroke={ink} strokeWidth="8" />
+            <path d="M300 78V322M88 198H512" stroke={ink} strokeWidth="6" opacity=".4" />
+            <path d="M88 270Q158 202 234 268T384 258T512 264V322H88Z" fill={accent} opacity=".2" />
+            <path d="M66 448H534M100 448V526M500 448V526" stroke={ink} strokeWidth="9" />
+            <path d="M132 416V320M132 366Q88 350 88 306Q128 310 132 366ZM132 344Q178 330 180 286Q140 292 132 344Z" fill={accent} opacity=".3" stroke={ink} strokeWidth="5" />
+            <path d="M430 124L452 146M452 124L430 146" stroke={accent} strokeWidth="7" />
+          </g>
+        )}
       </g>
     );
   if (subject === "pottery")
@@ -1126,13 +1266,13 @@ function GraphicObject({
           </>
         ) : sceneIndex === 3 ? (
           <>
-            <path d="M0 444H600" fill="none" stroke={ink} strokeWidth="12" opacity=".68" />
-            <path d="M68 172V421M68 172H255V421M255 172V285" fill="none" stroke={ink} strokeWidth="8" opacity=".28" />
-            <path d="M72 176L245 350H72Z" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".1"} stroke="none" />
-            <ellipse cx="344" cy="425" rx="146" ry="27" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".18"} />
-            <path d="M214 296H474L449 414Q344 459 239 414Z" fill={fill} />
-            <ellipse cx="344" cy="296" rx="130" ry="38" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".2"} />
-            <path d="M214 296Q344 350 474 296M238 366Q344 405 450 366" fill="none" stroke={accent} strokeWidth="9" />
+            <ellipse cx="300" cy="474" rx="190" ry="28" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".18"} />
+            <path d="M160 302Q300 352 440 302L414 421Q300 490 186 421Z" fill={fill} />
+            <ellipse cx="300" cy="302" rx="140" ry="43" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".2"} />
+            <path d="M160 302Q300 366 440 302M182 365Q300 414 418 365M204 421Q300 460 396 421" fill="none" stroke={accent} strokeWidth="10" />
+            <path d="M198 296Q300 326 402 296" fill="none" stroke={ink} strokeWidth="7" opacity=".45" />
+            <circle cx="118" cy="192" r="22" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".2"} />
+            <path d="M468 190L478 168L488 190L510 200L488 210L478 232L468 210L446 200Z" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".42"} stroke={accent} strokeWidth="5" />
           </>
         ) : (
           <>
@@ -1230,25 +1370,48 @@ function GraphicObject({
         <g fill="none" stroke={outline ? ink : paper} strokeWidth="10" strokeLinecap="round" strokeLinejoin="round">
           {sceneIndex === 0 ? (
             <>
-              <path d="M206 145H390M206 245H390M206 345H390" />
-              <path d="M220 185H325M220 205H285M220 285H345M220 305H300M220 385H330" strokeWidth="7" />
-              <circle cx="365" cy="197" r="12" fill={accent} stroke={outline ? ink : paper} />
-              <circle cx="365" cy="297" r="12" fill={accent} stroke={outline ? ink : paper} />
-              <circle cx="365" cy="397" r="12" fill={accent} stroke={outline ? ink : paper} />
+              <circle cx="300" cy="262" r="48" fill={outline ? "none" : accent} stroke={outline ? ink : paper} strokeWidth="7" />
+              <circle cx="300" cy="262" r="13" fill={outline ? ink : paper} stroke="none" />
+              <path d="M300 322V370M232 397Q300 354 368 397" strokeWidth="7" />
+              <circle cx="231" cy="398" r="8" fill={accent} stroke="none" />
+              <circle cx="369" cy="398" r="8" fill={accent} stroke="none" />
             </>
           ) : sceneIndex === 1 ? (
             <>
-              <path d="M225 150V410M225 175H390M225 275H390M225 375H390" />
-              <circle cx="225" cy="175" r="17" fill={paper} />
-              <circle cx="225" cy="275" r="17" fill={accent} />
-              <circle cx="225" cy="375" r="17" fill={paper} />
-              <path d="M268 195H360M268 295H370M268 395H340" strokeWidth="7" />
+              <path d="M222 300C246 218 352 218 378 300C402 378 298 398 248 362" strokeWidth="8" />
+              <circle cx="222" cy="300" r="22" fill={outline ? "none" : paper} stroke={accent} strokeWidth="8" />
+              <circle cx="378" cy="300" r="22" fill={outline ? "none" : accent} stroke={outline ? ink : paper} strokeWidth="7" />
+              <circle cx="248" cy="362" r="22" fill={outline ? "none" : paper} stroke={accent} strokeWidth="8" />
+              <path d="M222 300H272M328 300H378M248 362H356" strokeWidth="7" opacity=".68" />
+            </>
+          ) : sceneIndex === 2 ? (
+            <>
+              <rect x="205" y="145" width="190" height="62" rx="12" fill={outline ? "none" : accent} stroke={outline ? ink : paper} strokeWidth="6" />
+              <rect x="205" y="245" width="190" height="62" rx="12" fill={outline ? "none" : paper} stroke={outline ? ink : paper} strokeWidth="6" />
+              <rect x="205" y="345" width="190" height="62" rx="12" fill={outline ? "none" : accent} fillOpacity={outline ? 1 : ".52"} stroke={outline ? ink : paper} strokeWidth="6" />
+              <path d="M232 176H258M278 176H362M232 276H258M278 276H362M232 376H258M278 376H362" strokeWidth="7" />
+              <circle cx="235" cy="176" r="8" fill={outline ? ink : paper} stroke="none" />
+              <circle cx="235" cy="276" r="8" fill={accent} stroke="none" />
+              <circle cx="235" cy="376" r="8" fill={outline ? ink : paper} stroke="none" />
+            </>
+          ) : sceneIndex === 3 ? (
+            <>
+              <circle cx="300" cy="275" r="42" fill={outline ? "none" : accent} stroke={outline ? ink : paper} strokeWidth="7" />
+              <circle cx="235" cy="190" r="25" fill={outline ? "none" : paper} stroke={outline ? ink : paper} strokeWidth="7" />
+              <circle cx="366" cy="190" r="25" fill={outline ? "none" : paper} stroke={outline ? ink : paper} strokeWidth="7" />
+              <circle cx="235" cy="360" r="25" fill={outline ? "none" : paper} stroke={outline ? ink : paper} strokeWidth="7" />
+              <circle cx="366" cy="360" r="25" fill={outline ? "none" : paper} stroke={outline ? ink : paper} strokeWidth="7" />
+              <path d="M278 241L250 211M322 241L350 211M278 309L250 340M322 309L350 340" strokeWidth="8" />
+              <path d="M218 418H382M245 440H355" strokeWidth="7" opacity=".65" />
             </>
           ) : (
             <>
-              <circle cx="300" cy="245" r="86" strokeWidth="8" />
-              <path d="M255 245L288 278L350 208" strokeWidth="16" />
-              <path d="M220 365H380M245 395H355" strokeWidth="8" />
+              <rect x="212" y="178" width="176" height="202" rx="24" fill={outline ? "none" : paper} stroke={outline ? ink : paper} strokeWidth="7" />
+              <path d="M238 220H352M238 250H329" stroke={outline ? ink : accent} strokeWidth="7" />
+              <path d="M236 304H364" stroke={outline ? ink : accent} strokeWidth="9" />
+              <path d="M253 344H320" stroke={outline ? ink : accent} strokeWidth="7" />
+              <path d="M342 336L361 355L399 311" stroke={accent} strokeWidth="14" />
+              <path d="M270 412H330M218 435H382" strokeWidth="7" opacity=".68" />
             </>
           )}
           <path d="M235 515H365M240 72H360" />

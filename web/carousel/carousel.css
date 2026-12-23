@@ -63,6 +63,16 @@
   min-width: 200px;
   font-weight: 700;
 }
+.carousel-studio .carousel-restore-prompt {
+  margin: 2px 0 10px;
+  padding: 4px 0;
+  color: #b9c9b7;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .carousel-status {
   min-height: 1.5em;
   margin: 10px 0;
