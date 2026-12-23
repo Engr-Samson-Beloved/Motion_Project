@@ -24,7 +24,7 @@ const { zipFiles } = require("../web/carousel/export.ts");
   for (const count of [3, 5])
     for (const mode of ["text", "story"])
       for (const style of ["editorial", "bold", "minimal"])
-        for (const format of ["portrait", "square"]) {
+      for (const format of ["portrait", "square", "wide"]) {
           const plan = exampleCarousel(count, mode, style, format);
           assert.equal(plan.cards.length, count);
           const parsed = parseCarousel(
@@ -346,7 +346,7 @@ const { zipFiles } = require("../web/carousel/export.ts");
     Buffer.from(await zip.arrayBuffer()),
   );
   console.log(
-    `Carousel: 24 count/mode/style/format combinations, ${visualFamilies} subject/approach renders, five-stage bread/flower/device/pottery/bicycle, split-headline fitting, single and alternative-storyboard JSON normalization, distinct text/story styles, serum progression, fact-check panel, safe layout and ZIP fixture passed.`,
+    `Carousel: 36 count/mode/style/format combinations, ${visualFamilies} subject/approach renders, five-stage bread/flower/device/pottery/bicycle, split-headline fitting, single and alternative-storyboard JSON normalization, distinct text/story layouts and styles, serum progression, fact-check panel, safe layout and ZIP fixture passed.`,
   );
 })().catch((e) => {
   console.error(e);
@@ -397,7 +397,8 @@ for (let index = 0; index < fivePotteryStory.cards.length; index++) {
       media: [],
     }),
   );
-  assert.match(markup, /scale\(0\.8\)/);
+  assert.match(markup, /scale\(0\.\d+\)/);
+  assert.match(markup, new RegExp(`data-carousel-layout="${layout.layout}"`));
   if (index === 3)
     assert.doesNotMatch(markup, /M68 172V421M68 172H255V421/);
 }
@@ -503,6 +504,9 @@ const {
   imageSizes,
   inferCarouselMode,
   inferBrandPalette,
+  inferCarouselStyle,
+  creativeDirectionStyle,
+  carouselCardBackground,
   inferIllustrationScene,
   inferSubject,
   subjectMatchesBrief,
@@ -824,6 +828,61 @@ assert.deepEqual(
   [inferredPalette.ground, inferredPalette.ink, inferredPalette.accent],
   ["#f4ecdc", "#173b32", "#b87546"],
 );
+assert.equal(inferCarouselStyle("A florist introduces a spring bouquet.", "picture"), "collage");
+assert.equal(inferCarouselStyle("A bicycle guide for first-time commuters.", "story"), "blueprint");
+assert.equal(inferCarouselStyle("A quiet evening lamp campaign.", "picture"), "minimal");
+assert.equal(inferCarouselStyle("A pottery bowl story.", "story"), "studio");
+const directionStyles = ["product", "symbolic", "environmental"].map((approach) =>
+  creativeDirectionStyle("editorial", approach, "A nutrition educator shares a balanced plate."),
+);
+assert.deepEqual(directionStyles, ["editorial", "collage", "minimal"]);
+assert.equal(
+  creativeDirectionStyle("blueprint", "environmental", "Use a blueprint style with technical line art."),
+  "blueprint",
+);
+const subjectPalettes = ["A coffee roaster.", "A florist.", "A planning app.", "A nutrition educator."]
+  .map((brief) => inferBrandPalette(brief, { ...NEUTRAL, id: "carousel-ember", name: "", ground: "#f4ecdc", ink: "#382e26", accent: "#b68449" }))
+  .map(({ ground, accent }) => `${ground}:${accent}`);
+assert.equal(new Set(subjectPalettes).size, subjectPalettes.length);
+assert.equal(
+  inferBrandPalette("A florist.", { ...NEUTRAL, id: "custom-brand", name: "My Brand", ground: "#123456" }).ground,
+  "#123456",
+);
+assert.ok(
+  new Set([0, 1, 2, 3, 4].map((index) => carouselCardBackground(inferredPalette, "editorial", index))).size > 1,
+);
+const carouselPromptSamples = require("../web/lib/carousel-samples.ts").carouselPromptSamples;
+assert.equal(carouselPromptSamples.length, 5);
+assert.deepEqual(
+  carouselPromptSamples.map(({ cards, mode }) => `${cards}:${mode}`),
+  ["5:picture", "5:text", "5:story", "5:story", "3:information"],
+);
+assert.equal(new Set(carouselPromptSamples.map((sample) => sample.style)).size, 4);
+assert.ok(carouselPromptSamples.every((sample) => sample.prompt.length > 80));
+const repeatedLayoutPlan = {
+  ...exampleCarousel(5, "story", "editorial", "portrait"),
+  cards: exampleCarousel(5, "story", "editorial", "portrait").cards.map((card) => ({
+    ...card,
+    layout: "hero",
+  })),
+};
+const variedLayoutPlan = enrichPlan(repeatedLayoutPlan, "A planning app for small teams.", "story", []);
+assert.equal(new Set(variedLayoutPlan.cards.map((card) => card.layout)).size, 5);
+const variedLayoutMarkup = variedLayoutPlan.cards.map((_, index) =>
+  renderToStaticMarkup(
+    React.createElement(CarouselCard, {
+      plan: variedLayoutPlan,
+      brand: inferredPalette,
+      index,
+      media: [],
+    }),
+  ),
+);
+assert.deepEqual(
+  variedLayoutMarkup.map((markup) => markup.match(/data-carousel-layout="([^"]+)"/)?.[1]),
+  variedLayoutPlan.cards.map((card) => card.layout),
+);
+assert.equal(new Set(variedLayoutMarkup).size, 5);
 assert.ok(
   p.cards.every((c) => !c.assetId),
   "Inspiration must never become final product imagery.",

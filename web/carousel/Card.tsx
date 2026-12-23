@@ -4,7 +4,7 @@ import {
   pictureLayout,
 } from "./PictureCard";
 import type { CarouselMedia } from "../lib/carousel-design";
-import { imageSizes } from "../lib/carousel-design";
+import { carouselCardBackground, imageSizes } from "../lib/carousel-design";
 import type { FC } from "react";
 import type { BrandProfile } from "../lib/brand";
 import type { CarouselPlan, CarouselIcon } from "../lib/carousel";
@@ -88,7 +88,8 @@ export function cardLayout(plan: CarouselPlan, index: number) {
   const c = plan.cards[index],
     height = imageSizes[plan.format][1],
     serif = plan.style === "editorial" || plan.style === "studio",
-    hasCreativeDirections = plan.creativeDirections?.length === 3;
+    hasCreativeDirections = plan.creativeDirections?.length === 3,
+    layout = c.layout || (["hero", "split", "poster", "caption", "quote"] as const)[index % 5];
   let size = hasCreativeDirections
     ? plan.style === "bold"
       ? 100
@@ -96,19 +97,124 @@ export function cardLayout(plan: CarouselPlan, index: number) {
     : plan.style === "bold"
       ? 116
       : 106;
-  const textWidth = hasCreativeDirections ? 520 : 850;
+  let headlineX = 90,
+    headlineTop = plan.mode === "story" ? 340 : 230 + (index % 2) * 70,
+    textWidth = hasCreativeDirections ? 520 : 600,
+    headlineAnchor: "start" | "middle" = "start",
+    artX = 580,
+    artY = Math.max(260, height - 690),
+    artScale = 0.8;
+  if (layout === "split") {
+    headlineTop = 330;
+    textWidth = 440;
+    artX = 590;
+    artY = Math.max(310, height * 0.34);
+    artScale = 0.69;
+  } else if (layout === "poster") {
+    headlineX = 540;
+    headlineAnchor = "middle";
+    headlineTop = 190;
+    textWidth = 900;
+    artX = 270;
+    artY = Math.max(600, height - 590);
+    artScale = 0.58;
+  } else if (layout === "caption") {
+    headlineTop = height - 610;
+    textWidth = 850;
+    artX = 285;
+    artY = 250;
+    artScale = 0.69;
+  } else if (layout === "quote") {
+    headlineX = 540;
+    headlineAnchor = "middle";
+    headlineTop = 300;
+    textWidth = 760;
+    artX = 650;
+    artY = Math.max(670, height - 650);
+    artScale = 0.5;
+  } else if (layout === "list") {
+    headlineTop = 205;
+    textWidth = 500;
+    artX = 640;
+    artY = Math.max(430, height * 0.37);
+    artScale = 0.56;
+  } else if (layout === "diagram") {
+    headlineTop = 190;
+    textWidth = 890;
+    artX = 290;
+    artY = Math.max(610, height - 610);
+    artScale = 0.55;
+  }
+  const compactCanvas = height <= 900;
+  if (compactCanvas) {
+    size = hasCreativeDirections ? 58 : 68;
+    headlineX = 90;
+    headlineAnchor = "start";
+    textWidth = hasCreativeDirections ? 500 : 560;
+    headlineTop = plan.mode === "story" ? 140 : 110 + (index % 2) * 24;
+    artX = 650;
+    artY = 175;
+    artScale = 0.45;
+    if (layout === "split") {
+      headlineTop = 175;
+      textWidth = 450;
+      artY = 200;
+      artScale = 0.43;
+    } else if (layout === "poster") {
+      headlineX = 540;
+      headlineAnchor = "middle";
+      headlineTop = 72;
+      textWidth = 920;
+      artX = 320;
+      artY = 410;
+      artScale = 0.38;
+    } else if (layout === "caption") {
+      headlineTop = height - 335;
+      textWidth = 900;
+      artX = 330;
+      artY = 52;
+      artScale = 0.43;
+    } else if (layout === "quote") {
+      headlineX = 540;
+      headlineAnchor = "middle";
+      headlineTop = 70;
+      textWidth = 800;
+      artX = 780;
+      artY = 430;
+      artScale = 0.36;
+    } else if (layout === "list") {
+      headlineTop = 100;
+      textWidth = 500;
+      artX = 700;
+      artY = 370;
+      artScale = 0.38;
+    } else if (layout === "diagram") {
+      headlineTop = 70;
+      textWidth = 900;
+      artX = 350;
+      artY = 405;
+      artScale = 0.37;
+    } else {
+      headlineTop = plan.mode === "story" ? 160 : 110 + (index % 2) * 24;
+      textWidth = 510;
+      artX = 650;
+      artY = 200;
+      artScale = 0.43;
+    }
+  }
+  const descriptionFontSize = compactCanvas ? 22 : 31;
+  const descriptionTopGap = compactCanvas ? 48 : 76;
+  const descriptionSpacing = compactCanvas ? 28 : 44;
   let lines = wrapCardText(c.headline, textWidth, size, serif);
   const descriptions = wrapCardText(
     plan.mode === "story" || plan.mode === "text" ? c.description : "",
-    hasCreativeDirections ? 450 : 780,
-    31,
+    layout === "split" || layout === "list" ? 455 : hasCreativeDirections ? 520 : 780,
+    descriptionFontSize,
   );
-  const top = plan.mode === "story" ? 390 : 250 + (index % 2) * 90;
-  const available =
-    height -
-    top -
-    240 -
-    (descriptions.length ? 76 + Math.min(descriptions.length, 4) * 44 : 0);
+  const descriptionReserve = descriptions.length
+    ? descriptionTopGap + Math.min(descriptions.length, 4) * descriptionSpacing
+    : 0;
+  const available = height - headlineTop - (compactCanvas ? 48 : 190) - descriptionReserve;
   while (hasCreativeDirections && size > 64 && lines.length > 2) {
     size -= 2;
     lines = wrapCardText(c.headline, textWidth, size, serif);
@@ -125,6 +231,16 @@ export function cardLayout(plan: CarouselPlan, index: number) {
     size,
     lines,
     descriptions,
+    layout,
+    headlineX,
+    headlineTop,
+    headlineAnchor,
+    descriptionFontSize,
+    descriptionTopGap,
+    descriptionSpacing,
+    artX,
+    artY,
+    artScale,
     overflow:
       !c.headline.trim() ||
       lines.length * size * 1.08 > available ||
@@ -174,19 +290,19 @@ export const CarouselCard: FC<{
   const collage = plan.style === "collage";
   const blueprint = plan.style === "blueprint";
   const studio = plan.style === "studio";
-  const background = (bold || collage) && index % 2 === 1 ? brand.accent : brand.ground,
+  const background = carouselCardBackground(brand, plan.style, index),
     ink = contrast(background),
     accent = contrast(brand.accent) === ink ? brand.accent : ink;
-  const artY = Math.max(260, l.height - 690);
-  const artScale = collage ? 0.82 : blueprint ? 0.72 : 0.8;
+  const artScale = (l.artScale ?? 0.8) * (collage ? 1.08 : blueprint ? 0.96 : 1);
   const decorationId = `story-${plan.style}-${index}`;
-  const x = 90,
-    headlineTop = plan.mode === "story" ? 390 : 250 + (index % 2) * 90,
+  const x = l.headlineX ?? 90,
+    headlineTop = l.headlineTop ?? 340,
     headlineY = headlineTop + l.size;
   return (
     <svg
       data-carousel-card="true"
       data-carousel-style={plan.style}
+      data-carousel-layout={l.layout}
       xmlns="http://www.w3.org/2000/svg"
       viewBox={`0 0 1080 ${l.height}`}
       role="img"
@@ -212,6 +328,23 @@ export const CarouselCard: FC<{
         </defs>
       )}
       <rect width="1080" height={l.height} fill={background} />
+      {l.layout === "split" && (
+        <path
+          d={`M555 190V${l.height - 190}`}
+          stroke={ink}
+          strokeWidth="2"
+          strokeDasharray="5 14"
+          opacity=".18"
+        />
+      )}
+      {l.layout === "diagram" && (
+        <g fill="none" stroke={brand.accent} opacity=".5">
+          <circle cx="120" cy="155" r="5" />
+          <circle cx="540" cy="155" r="5" />
+          <circle cx="960" cy="155" r="5" />
+          <path d="M132 155H528M552 155H948" strokeWidth="2" />
+        </g>
+      )}
       {blueprint && (
         <rect
           width="1080"
@@ -219,7 +352,7 @@ export const CarouselCard: FC<{
           fill={`url(#${decorationId}-grid)`}
         />
       )}
-      {!minimal && (
+      {!minimal && l.layout === "hero" && (
         <>
           <circle
             cx={index % 2 ? 1080 : 1010}
@@ -238,6 +371,28 @@ export const CarouselCard: FC<{
             opacity=".25"
           />
         </>
+      )}
+      {l.layout === "poster" && (
+        <g fill="none" stroke={ink} opacity=".16">
+          <circle cx="540" cy={l.height - 405} r="285" strokeWidth="2" />
+          <circle cx="540" cy={l.height - 405} r="238" strokeWidth="1" />
+          <path d={`M540 ${l.height - 705}V${l.height - 105}M240 ${l.height - 405}H840`} />
+        </g>
+      )}
+      {l.layout === "caption" && (
+        <path
+          d={`M0 ${Math.max(80, l.height - 675)}L1080 ${Math.max(40, l.height - 735)}V${Math.max(100, l.height - 650)}L0 ${Math.max(150, l.height - 590)}Z`}
+          fill={brand.accent}
+          opacity=".11"
+        />
+      )}
+      {l.layout === "list" && (
+        <g stroke={accent} fill="none" opacity=".45">
+          <path d={`M90 ${l.height - 610}V${l.height - 255}`} strokeWidth="3" />
+          {[0, 1, 2].map((item) => (
+            <circle key={item} cx="90" cy={l.height - 580 + item * 130} r="9" strokeWidth="3" />
+          ))}
+        </g>
       )}
       {studio && hasIllustration && (
         <ellipse
@@ -293,7 +448,7 @@ export const CarouselCard: FC<{
       <path d="M90 125H990" stroke={ink} opacity=".2" />
       {hasIllustration && (
         <g
-          transform={`translate(580 ${artY}) scale(${artScale})`}
+          transform={`translate(${l.artX ?? 580} ${l.artY ?? Math.max(260, l.height - 690)}) scale(${artScale})`}
           opacity={blueprint ? ".8" : ".95"}
         >
           <CarouselDirectionArtwork
@@ -311,7 +466,7 @@ export const CarouselCard: FC<{
       )}
       {plan.mode === "story" && c.icon !== "none" && (
         <g
-          transform={`translate(${index % 2 ? 800 : 90},190) scale(1.5)`}
+          transform={`translate(${l.layout === "split" ? 865 : l.layout === "poster" ? 470 : 90},${l.layout === "caption" ? l.height - 720 : 180}) scale(1.25)`}
           fill="none"
           stroke={accent}
           strokeWidth="3"
@@ -323,7 +478,8 @@ export const CarouselCard: FC<{
       )}
       {c.eyebrow && (
         <text
-          x={x}
+          x={l.layout === "poster" || l.layout === "quote" ? 540 : x}
+          textAnchor={l.headlineAnchor}
           y={headlineTop - 30}
           fontFamily="Arial, sans-serif"
           fontSize="22"
@@ -335,6 +491,7 @@ export const CarouselCard: FC<{
       )}
       <text
         fill={ink}
+        textAnchor={l.headlineAnchor}
         fontFamily={
           plan.fontFamily ||
           (serif
@@ -353,13 +510,27 @@ export const CarouselCard: FC<{
           </tspan>
         ))}
       </text>
+      {l.layout === "quote" && (
+        <text
+          x="540"
+          y={headlineTop - 44}
+          textAnchor="middle"
+          fill={accent}
+          fontFamily="Georgia, serif"
+          fontSize="116"
+          opacity=".45"
+        >
+          “
+        </text>
+      )}
       {l.descriptions.slice(0, 4).map((line, i) => (
         <text
           key={i}
-          x={x}
-          y={headlineY + (l.lines.length - 1) * l.size * 1.08 + 76 + i * 44}
+          x={l.headlineAnchor === "middle" ? 540 : x}
+          textAnchor={l.headlineAnchor}
+          y={headlineY + (l.lines.length - 1) * l.size * 1.08 + (l.descriptionTopGap ?? 76) + i * (l.descriptionSpacing ?? 44)}
           fontFamily="Arial, sans-serif"
-          fontSize="31"
+          fontSize={l.descriptionFontSize ?? 31}
           fill={ink}
           opacity=".78"
         >

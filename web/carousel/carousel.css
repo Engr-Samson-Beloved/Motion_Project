@@ -63,6 +63,70 @@
   min-width: 200px;
   font-weight: 700;
 }
+.carousel-prompt-samples {
+  margin: 16px 0 10px;
+  padding: 14px 16px;
+  background: #121914;
+  border: 1px solid #344238;
+  border-radius: 12px;
+}
+.carousel-prompt-samples > summary {
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: #d8e4d3;
+  font-size: 14px;
+  font-weight: 650;
+}
+.carousel-prompt-samples > p {
+  margin: 8px 0 14px;
+  color: #9eafa1;
+  font-size: 13px;
+}
+.carousel-prompt-samples > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+.carousel-studio .carousel-prompt-samples > div > button {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 15px;
+  text-align: left;
+  background: #1a251e;
+  border-color: #39493c;
+}
+.carousel-prompt-samples button small {
+  color: #a8c58e;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.carousel-prompt-samples button strong {
+  margin-top: 8px;
+  color: #edf3e9;
+  font-size: 15px;
+}
+.carousel-prompt-samples button span {
+  margin-top: 8px;
+  color: #b7c4b8;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.carousel-prompt-samples button b {
+  margin-top: auto;
+  padding-top: 14px;
+  color: #d8e9c0;
+  font-size: 12px;
+}
+.carousel-prompt-samples button:hover:not(:disabled) {
+  border-color: #c9dfb0;
+  background: #223025;
+}
 .carousel-studio .carousel-restore-prompt {
   margin: 2px 0 10px;
   padding: 4px 0;
@@ -282,6 +346,9 @@
 }
 @media (max-width: 760px) {
   .carousel-topic-suggestions > div {
+    grid-template-columns: 1fr;
+  }
+  .carousel-prompt-samples > div {
     grid-template-columns: 1fr;
   }
   .carousel-settings {

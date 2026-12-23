@@ -3,6 +3,7 @@ import type { BrandProfile } from "../lib/brand";
 import type { CarouselPlan } from "../lib/carousel";
 import {
   imageSizes,
+  carouselCardBackground,
   inferIllustrationScene,
   type CarouselMedia,
 } from "../lib/carousel-design";
@@ -1769,14 +1770,7 @@ export function PictureCard({
     (direction) => direction.id === plan.selectedDirectionId,
   );
   const visualApproach = selectedDirection?.visualApproach || "product";
-  const background =
-      plan.style === "blueprint"
-        ? "#dfe9ef"
-        : plan.style === "collage"
-          ? index % 2
-            ? brand.accent
-            : brand.ground
-          : brand.ground,
+  const background = carouselCardBackground(brand, plan.style, index),
     ink = contrastRatio(brand.ink, background) >= 4.5
       ? brand.ink
       : inkOn(background);
@@ -1793,6 +1787,8 @@ export function PictureCard({
       xmlns="http://www.w3.org/2000/svg"
       viewBox={`0 0 ${l.width} ${l.height}`}
       data-carousel-card="true"
+      data-carousel-style={plan.style}
+      data-carousel-layout={c.layout || "hero"}
       aria-label={`Card ${index + 1}: ${c.headline}`}
       role="img"
       style={{ display: "block", width: "100%", height: "auto" }}

@@ -11,6 +11,8 @@ import {
   carouselPromptRefinementSystem,
   rememberCarouselPrompt,
   normalizeCarouselPromptRefinement,
+  inferCarouselStyle,
+  creativeDirectionStyle,
   type CarouselMedia,
 } from "../lib/carousel-design";
 import { useEffect, useRef, useState } from "react";
@@ -42,6 +44,7 @@ import {
   slugify,
 } from "../lib/storage";
 import { CarouselCard, cardLayout } from "./Card";
+import { carouselPromptSamples } from "../lib/carousel-samples";
 import { FactCheckNotice } from "./FactCheckNotice";
 import { cardPng, zipFiles } from "./export";
 import "./carousel.css";
@@ -114,6 +117,8 @@ export function CarouselStudio({
     ),
     [style, setStyle] = useState<CarouselStyle>("studio"),
     [format, setFormat] = useState<CarouselPlan["format"]>("portrait");
+  const [styleWasChosen, setStyleWasChosen] = useState(false);
+  const [paletteWasChosen, setPaletteWasChosen] = useState(false);
   const [brief, setBrief] = useState(() => {
     const draftId = params.get("draft");
     const savedDraftBrief = draftId?.startsWith("carousel:")
@@ -209,6 +214,8 @@ export function CarouselStudio({
         setInspirationSummary(found.inspirationSummary || "");
         setMode(found.plan.mode);
         setStyle(found.plan.style);
+        setStyleWasChosen(true);
+        setPaletteWasChosen(true);
         setFormat(found.plan.format);
         setNotice("Saved carousel restored on this device.");
       }
@@ -639,8 +646,25 @@ export function CarouselStudio({
     setError("");
     try {
       const { generateComposition } = await import("../lib/providers");
-      const effectiveMode = revision ? mode : inferCarouselMode(brief);
-      const effectiveBrand = revision ? brand : inferBrandPalette(brief, brand);
+      const effectiveMode =
+        revision || styleWasChosen ? mode : inferCarouselMode(brief);
+      const effectiveStyle = revision
+        ? style
+        : styleWasChosen
+          ? style
+          : inferCarouselStyle(brief, effectiveMode);
+      const paletteSeed = {
+        ...brand,
+        ground: emberBrand.ground,
+        ink: emberBrand.ink,
+        muted: emberBrand.muted,
+        accent: emberBrand.accent,
+        line: emberBrand.line,
+      };
+      const effectiveBrand =
+        revision || paletteWasChosen
+          ? brand
+          : inferBrandPalette(brief, paletteSeed);
       const generationSystem = `${enrichedCarouselSystem}\n${creativeDirectionsSystem}`;
       const imageReferences = await Promise.all(
         media
@@ -648,10 +672,10 @@ export function CarouselStudio({
           .slice(0, 5)
           .map((m) => prepareImageReference({ ...m, size: 0 })),
       );
-      const context = `\nShared visual style: ${styleBlock(style, effectiveBrand)}\nInspiration analysis: ${inspirationSummary || "none supplied"}\nAssets: ${JSON.stringify(media.map(({ id, name, kind, note }) => ({ id, name, kind, note })))}. Use different layouts for different cards. Format: ${format}.`;
+      const context = `\nShared visual style: ${styleBlock(effectiveStyle, effectiveBrand)}\nInspiration analysis: ${inspirationSummary || "none supplied"}\nAssets: ${JSON.stringify(media.map(({ id, name, kind, note }) => ({ id, name, kind, note })))}. Give adjacent cards different layouts; use an asymmetric editorial composition somewhere in the set. Format: ${format}.`;
       const prompt = revision
-        ? `${carouselPrompt(brief, count, effectiveMode, style, effectiveBrand)}\nRevise only card ${selected + 1} as requested: ${edit}. Return the full JSON, preserving every other card verbatim. Current storyboard: ${JSON.stringify(plan)}`
-        : carouselPrompt(brief, count, effectiveMode, style, effectiveBrand);
+        ? `${carouselPrompt(brief, count, effectiveMode, effectiveStyle, effectiveBrand)}\nRevise only card ${selected + 1} as requested: ${edit}. Return the full JSON, preserving every other card verbatim. Current storyboard: ${JSON.stringify(plan)}`
+        : carouselPrompt(brief, count, effectiveMode, effectiveStyle, effectiveBrand);
       const identity = JSON.stringify({
         version: 3,
         system: generationSystem,
@@ -689,7 +713,7 @@ export function CarouselStudio({
       if (!cached) await saveGenerationCheckpoint(key, response);
       let next: CarouselPlan;
       try {
-        next = parseCarousel(response, count, effectiveMode, style, format);
+        next = parseCarousel(response, count, effectiveMode, effectiveStyle, format);
       } catch {
         const repaired =
           (await loadGenerationCheckpoint(key + "-repair")) ??
@@ -697,7 +721,7 @@ export function CarouselStudio({
             `Repair this JSON to exactly ${count} cards in the required schema. Preserve supplied facts; do not invent claims. Brief: ${brief}\nCandidate: ${response}`,
           ));
         await saveGenerationCheckpoint(key + "-repair", repaired);
-        next = parseCarousel(repaired, count, effectiveMode, style, format);
+        next = parseCarousel(repaired, count, effectiveMode, effectiveStyle, format);
       }
       if (controller.signal.aborted) return;
       if (revision && plan) {
@@ -713,6 +737,7 @@ export function CarouselStudio({
             : "");
         setBrand(effectiveBrand);
         setMode(effectiveMode);
+        setStyle(effectiveStyle);
       }
       change(next);
       setSelected(revision ? selected : 0);
@@ -821,6 +846,7 @@ export function CarouselStudio({
               onChange={(e) => {
                 setBrief(e.target.value);
                 setTopics([]);
+                setStyleWasChosen(false);
               }}
               placeholder="For example: a neighbourhood bakery introducing its sourdough, or tips for choosing a first camera. One sentence is enough."
               rows={4}
@@ -854,6 +880,34 @@ export function CarouselStudio({
               <button onClick={() => abort.current?.abort()}>Stop</button>
             )}
           </div>
+          <details className="carousel-prompt-samples">
+            <summary>Try a sample prompt</summary>
+            <p>These starters are based on carousel examples already made in the studio. Loading one is free; it only fills the editor.</p>
+            <div>
+              {carouselPromptSamples.map((sample) => (
+                <button
+                  type="button"
+                  key={sample.id}
+                  disabled={busy || imageBusy}
+                  onClick={() => {
+                    setPromptHistory((previous) => rememberCarouselPrompt(previous, brief));
+                    setBrief(sample.prompt);
+                    setCount(sample.cards);
+                    setMode(sample.mode);
+                    setStyle(sample.style);
+                    setStyleWasChosen(true);
+                    setTopics([]);
+                    setNotice("Sample prompt loaded. No AI request was made.");
+                  }}
+                >
+                  <small>{sample.label}</small>
+                  <strong>{sample.title}</strong>
+                  <span>{sample.prompt}</span>
+                  <b>Use this prompt</b>
+                </button>
+              ))}
+            </div>
+          </details>
           {promptHistory.length > 0 && (
             <button
               type="button"
@@ -984,9 +1038,12 @@ export function CarouselStudio({
                 value={brand.id}
                 disabled={busy || imageBusy}
                 onChange={(e) =>
-                  setBrand(
-                    brands.find((b) => b.id === e.target.value) || emberBrand,
-                  )
+                  {
+                    setBrand(
+                      brands.find((b) => b.id === e.target.value) || emberBrand,
+                    );
+                    setPaletteWasChosen(true);
+                  }
                 }
               >
                 <option value="carousel-ember">Warm editorial palette</option>
@@ -1015,7 +1072,10 @@ export function CarouselStudio({
                 disabled={busy || imageBusy}
                 type="color"
                 value={brand.ground}
-                onChange={(e) => setBrand({ ...brand, ground: e.target.value })}
+                onChange={(e) => {
+                  setBrand({ ...brand, ground: e.target.value });
+                  setPaletteWasChosen(true);
+                }}
               />
             </label>
             <label>
@@ -1024,7 +1084,10 @@ export function CarouselStudio({
                 disabled={busy || imageBusy}
                 type="color"
                 value={brand.accent}
-                onChange={(e) => setBrand({ ...brand, accent: e.target.value })}
+                onChange={(e) => {
+                  setBrand({ ...brand, accent: e.target.value });
+                  setPaletteWasChosen(true);
+                }}
               />
             </label>
           </div>
@@ -1155,10 +1218,18 @@ export function CarouselStudio({
             <div className="design-looks">
               {display.creativeDirections?.length === 3
                 ? display.creativeDirections.map((direction) => {
-                    const concept = selectCarouselDirection(
-                      display,
-                      direction.id,
+                    const baseStyle = styleWasChosen
+                      ? style
+                      : inferCarouselStyle(brief, display.mode);
+                    const directionStyle = creativeDirectionStyle(
+                      baseStyle,
+                      direction.visualApproach,
+                      brief,
                     );
+                    const concept = {
+                      ...selectCarouselDirection(display, direction.id),
+                      style: directionStyle,
+                    };
                     return (
                       <button
                         key={direction.id}
@@ -1168,10 +1239,13 @@ export function CarouselStudio({
                           display.selectedDirectionId === direction.id
                         }
                         onClick={() => {
-                          if (plan)
-                            change(
-                              selectCarouselDirection(plan, direction.id),
-                            );
+                          if (plan) {
+                            change({
+                              ...selectCarouselDirection(plan, direction.id),
+                              style: directionStyle,
+                            });
+                            setStyle(directionStyle);
+                          }
                         }}
                       >
                         <div className="design-look-preview">
@@ -1198,14 +1272,21 @@ export function CarouselStudio({
                             ? "Product-led"
                             : direction.visualApproach === "symbolic"
                               ? "Symbol-led"
-                              : "Setting-led"}
+                              : "Setting-led"}{" · "}{directionStyle}
                         </small>
                         <strong>{direction.name}</strong>
                         <span>{direction.concept}</span>
                       </button>
                     );
                   })
-                : (["studio", "collage", "blueprint"] as const).map(
+                : ([
+                    "studio",
+                    "collage",
+                    "blueprint",
+                    "editorial",
+                    "bold",
+                    "minimal",
+                  ] as const).map(
                     (look) => (
                       <button
                         key={look}
@@ -1214,6 +1295,7 @@ export function CarouselStudio({
                         aria-pressed={style === look}
                         onClick={() => {
                           setStyle(look);
+                          setStyleWasChosen(true);
                           if (plan) change({ ...plan, style: look });
                         }}
                       >
@@ -1237,18 +1319,24 @@ export function CarouselStudio({
                           })}
                         </div>
                         <strong>
-                          {look === "studio"
-                            ? "Tactile studio"
-                            : look === "collage"
-                              ? "Cut-paper collage"
-                              : "Graphic linework"}
+                          {{
+                            studio: "Tactile studio",
+                            collage: "Cut-paper collage",
+                            blueprint: "Precision grid",
+                            editorial: "Magazine story",
+                            bold: "Expressive campaign",
+                            minimal: "Quiet minimal",
+                          }[look]}
                         </strong>
                         <span>
-                          {look === "studio"
-                            ? "Sculpted product art, soft light and editorial type."
-                            : look === "collage"
-                              ? "Bold colour, layered shapes and expressive scale."
-                              : "Precise illustration, spacious grids and sharp type."}
+                          {{
+                            studio: "Sculpted product art, soft light and open space.",
+                            collage: "Cut-paper layers, playful scale and texture.",
+                            blueprint: "Precise lines, strong geometry and a quiet grid.",
+                            editorial: "Asymmetric composition and refined type hierarchy.",
+                            bold: "High contrast, assertive scale and graphic energy.",
+                            minimal: "Restrained colour, deliberate spacing and calm focus.",
+                          }[look]}
                         </span>
                       </button>
                     ),
@@ -1256,30 +1344,6 @@ export function CarouselStudio({
             </div>
           </section>
           )}
-          {!plan && <div className="carousel-actions">
-            <button
-              type="button"
-              disabled={busy || imageBusy}
-              onClick={() => {
-                setBrief(
-                  "Hearth & Crumb is a fictional neighbourhood bakery. Create a picture-led story around the crackling crust and soft centre of a fresh sourdough loaf, then end with a warm invitation to visit. Use cobalt blue, cream and toasted gold. Do not add prices, opening hours, awards or a website.",
-                );
-                change(
-                  enrichPlan(
-                    exampleCarousel(count, mode, style, format),
-                    "bread",
-                    mode,
-                    media,
-                  ),
-                );
-                setBrand(hearthBrand);
-                setSelected(0);
-                setTopics([]);
-              }}
-            >
-              Load bakery example · no AI call
-            </button>
-          </div>}
         </section>
         {plan && (
         <section

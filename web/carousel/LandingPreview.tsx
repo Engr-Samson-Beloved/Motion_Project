@@ -116,14 +116,49 @@ const LANDING_SAMPLES: LandingSample[] = [
     headlines: ["Find your softer light.", "Shape the room with warmth.", "Set the scene for slow evenings."],
     descriptions: ["A sculptural table lamp for an evening corner.", "Warm light draws the eye to one quiet place.", "Choose a light that fits your room."],
   }),
+  createSample({
+    id: "first-ride",
+    title: "A first ride into the city",
+    prompt: "A bicycle workshop welcomes first-time commuters through a clear, connected story. Show the bicycle, a useful detail, the first ride and a calm arrival. Use slate, copper and cream with precise technical illustration.",
+    brand: makeBrand("landing-first-ride", "Northline Cycles", "#e7ecee", "#263943", "#687b81", "#bf7047", "#c9d4d7"),
+    style: "blueprint",
+    subject: "bicycle",
+    visualApproach: "product",
+    motif: "One turning wheel carries a bicycle from workshop to street.",
+    scenes: [
+      "A complete bicycle waits in the light at a workshop doorway.",
+      "A close view of the drivetrain catches one copper detail.",
+      "A commuter bicycle rests beside a city bike rack.",
+    ],
+    headlines: ["Start with the bike.", "Follow the turning parts.", "Find your way across town."],
+    descriptions: ["A clear place to begin your first commute.", "Small details make a useful visual story.", "A bicycle waits at the other end of the ride."],
+  }),
+  createSample({
+    id: "loop-planning",
+    title: "From scattered notes to a plan",
+    prompt: "Show a planning app through three moments: one loose idea, notes grouped into a shared project, then a calm overview with a clear next action. Use deep ink and fresh green with diagram-like line art. Avoid promising results.",
+    brand: makeBrand("landing-loop", "Loop Planning", "#16242d", "#f2f0e8", "#bdc9ca", "#a5c77b", "#344a51"),
+    style: "blueprint",
+    subject: "device",
+    visualApproach: "symbolic",
+    motif: "One bright node gathers scattered thoughts into a shared path.",
+    scenes: [
+      "A single bright node floats between several scattered notes.",
+      "Three thought nodes connect into a clear diagram on a dark screen.",
+      "A planning device shows a calm, organized project overview.",
+    ],
+    headlines: ["Begin with one idea.", "Bring the pieces together.", "See what comes next."],
+    descriptions: ["A small thought is enough to start.", "Notes find a place inside one shared project.", "A clearer view of the work ahead."],
+  }),
 ];
 
 const CarouselPreviewCard: FC<{
   sample: LandingSample;
   index: number;
   onStart: (idea: string) => void;
-}> = ({ sample, index, onStart }) => (
-  <a
+}> = ({ sample, index, onStart }) => {
+  const slide = index % sample.plan.cards.length;
+  return <a
     className="sample-card carousel-landing-card"
     href="#landing-idea"
     aria-label={`Start here: ${sample.title}`}
@@ -134,7 +169,7 @@ const CarouselPreviewCard: FC<{
     }}
   >
     <div className="sample-visual carousel-sample-visual" aria-hidden="true">
-      <div className="carousel-sample-track" style={{ transform: `translateX(-${index * 33.333333}%)` }}>
+      <div className="carousel-sample-track" style={{ transform: `translateX(-${slide * 33.333333}%)` }}>
         {sample.plan.cards.map((_, cardIndex) => (
           <div className="carousel-sample-slide" key={sample.plan.cards[cardIndex].id}>
             <CarouselCard plan={sample.plan} brand={sample.brand} index={cardIndex} />
@@ -143,14 +178,14 @@ const CarouselPreviewCard: FC<{
       </div>
     </div>
     <div className="carousel-sample-details">
-      <span>Connected story · {String(index + 1).padStart(2, "0")} / 03</span>
+      <span>Connected story · {String(slide + 1).padStart(2, "0")} / 03</span>
     </div>
     <div className="sample-info">
       <h3>{sample.title}</h3>
       <span className="sample-start">Start here <span aria-hidden="true">↗</span></span>
     </div>
-  </a>
-);
+  </a>;
+};
 
 export const CarouselLandingPreview: FC<{
   onStart: (idea: string, carousel: { cards: 3; mode: "story" }) => void;
@@ -184,9 +219,9 @@ export const CarouselLandingPreview: FC<{
 
   useEffect(() => {
     if (!visible || !foreground || reducedMotion) return;
-    const timer = window.setInterval(() => setIndex((current) => (current + 1) % 3), 2800);
+    const timer = window.setInterval(() => setIndex((current) => (current + 1) % samples.length), 2800);
     return () => window.clearInterval(timer);
-  }, [foreground, reducedMotion, visible]);
+  }, [foreground, reducedMotion, samples.length, visible]);
 
   return (
     <section id="templates" className="sample-browse carousel-browse" aria-label="Carousel examples" ref={sectionRef}>
