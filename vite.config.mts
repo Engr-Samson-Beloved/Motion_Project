@@ -2,6 +2,7 @@ import { defineConfig, loadEnv, type Connect, type Plugin } from "vite";
 import { handleAi } from "./api/ai.ts";
 import {handleBrandImage} from "./api/brand-image.ts";
 import { handlePhoto } from "./api/photo.ts";
+import { handleReference } from "./api/reference.ts";
 
 /**
  * Lets the sandbox load its own code.
@@ -40,11 +41,13 @@ const hostedAiDevProxy = (key: string | undefined, geminiKey: string | undefined
   name: "hosted-ai-dev-proxy",
   configureServer(server) {
     server.middlewares.use("/api/ai", (req, res) => { void handleAi(req, res, key, geminiKey, freeModelKey, includedProvider, freeModelTimeoutMs); });
+    server.middlewares.use("/api/reference", (req, res) => { void handleReference(req, res); });
     server.middlewares.use("/api/brand-image", (req,res)=>{void handleBrandImage(req,res,geminiKey,imageModel);});
     server.middlewares.use("/api/photo", (req, res) => { void handlePhoto(req, res, geminiKey); });
   },
   configurePreviewServer(server) {
     server.middlewares.use("/api/ai", (req, res) => { void handleAi(req, res, key, geminiKey, freeModelKey, includedProvider, freeModelTimeoutMs); });
+    server.middlewares.use("/api/reference", (req, res) => { void handleReference(req, res); });
     server.middlewares.use("/api/brand-image", (req,res)=>{void handleBrandImage(req,res,geminiKey,imageModel);});
     server.middlewares.use("/api/photo", (req, res) => { void handlePhoto(req, res, geminiKey); });
   },

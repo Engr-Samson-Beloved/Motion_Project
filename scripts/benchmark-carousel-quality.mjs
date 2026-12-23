@@ -21,6 +21,7 @@ const { CarouselCard, cardLayout } = require("../web/carousel/Card.tsx");
 const { pictureLayout } = require("../web/carousel/PictureCard.tsx");
 const { carouselPrompt, parseCarousel } = require("../web/lib/carousel.ts");
 const { NEUTRAL } = require("../web/lib/brand.ts");
+import { measureSceneDiversity } from "./carousel-quality-metrics.mjs";
 
 const cases = [
   {
@@ -84,26 +85,43 @@ const readEvents = async (body) => {
   let buffer = "";
   let output = "";
   let usage = null;
+  let finishReason = null;
+  let doneMarkerReceived = false;
+  let error = "";
+  const consume = (line) => {
+    if (!line.startsWith("data: ")) return;
+    const data = line.slice(6).trim();
+    if (!data) return;
+    if (data === "[DONE]") {
+      doneMarkerReceived = true;
+      return;
+    }
+    try {
+      const event = JSON.parse(data);
+      if (event.error) error = String(event.error.message || "Provider stream returned an error.");
+      output += event.choices?.[0]?.delta?.content || "";
+      if (event.choices?.[0]?.finish_reason)
+        finishReason = event.choices[0].finish_reason;
+      if (event.usage) usage = event.usage;
+    } catch {
+      // Ignore malformed provider-specific events while keeping the stream readable.
+    }
+  };
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
     buffer += decoder.decode(value, { stream: true });
     const lines = buffer.split("\n");
     buffer = lines.pop() || "";
-    for (const line of lines) {
-      if (!line.startsWith("data: ")) continue;
-      const data = line.slice(6).trim();
-      if (!data || data === "[DONE]") continue;
-      try {
-        const event = JSON.parse(data);
-        output += event.choices?.[0]?.delta?.content || "";
-        if (event.usage) usage = event.usage;
-      } catch {
-        // Ignore incomplete or provider-specific SSE events.
-      }
-    }
+    for (const line of lines) consume(line);
   }
-  return { output, usage };
+  if (buffer.trim()) consume(buffer);
+  return {
+    output,
+    usage,
+    error,
+    complete: doneMarkerReceived && finishReason === "stop" && !error,
+  };
 };
 const uniqueSceneCount = (direction) => {
   const scenes = direction.scenes.map((scene) =>
@@ -186,8 +204,10 @@ for (const item of selectedCases) {
       const result = await readEvents(response.body);
       report.usage = result.usage;
       report.usageReceiptReceived = Boolean(result.usage);
-      report.completedOutputReceived = Boolean(result.output.trim());
+      report.completedOutputReceived = result.complete && Boolean(result.output.trim());
       report.providerProcessingStatus = report.completedOutputReceived ? "completed" : "unknown";
+      if (result.error) throw new Error(result.error);
+      if (!result.complete) throw new Error("The provider stream closed without a complete stop marker.");
       if (!result.output.trim()) throw new Error("No complete response body was returned.");
       const plan = enrichPlan(parseCarousel(result.output, item.count, item.mode, style, "portrait"), item.brief, item.mode, []);
       const planPath = `${outputDirectory}/${item.id}.json`;
@@ -218,6 +238,9 @@ for (const item of selectedCases) {
           approach: direction.visualApproach,
           style: directionStyle,
           uniqueSceneDescriptions: uniqueSceneCount(direction),
+          sceneDiversity: measureSceneDiversity(
+            direction.scenes.map((scene) => scene.visualDescription),
+          ),
           distinctLayouts: new Set(layouts).size,
           distinctBackgrounds: new Set(backgrounds).size,
           overflowCards,

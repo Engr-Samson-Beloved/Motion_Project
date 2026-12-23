@@ -21,6 +21,24 @@ const {
 } = require("../web/carousel/Card.tsx");
 const { zipFiles } = require("../web/carousel/export.ts");
 (async () => {
+  const { measureSceneDiversity } = await import("./carousel-quality-metrics.mjs");
+  assert.equal(
+    measureSceneDiversity([
+      "A bowl rests on a blue table beside green leaves.",
+      "A bowl rests on a blue table beside fresh leaves.",
+    ]).possibleNearDuplicatePairs.length,
+    1,
+    "The quality signal should flag near-duplicate scenes despite small wording changes.",
+  );
+  assert.equal(
+    measureSceneDiversity([
+      "A bicycle leans beside a brick wall.",
+      "Hands lift a tulip toward a sunlit window.",
+      "Pages fold into a map on a wooden desk.",
+    ]).possibleNearDuplicatePairs.length,
+    0,
+    "Distinct scene subjects and settings should not be flagged as duplicates.",
+  );
   for (const count of [3, 5])
     for (const mode of ["text", "story"])
       for (const style of ["editorial", "bold", "minimal"])

@@ -266,24 +266,24 @@ export const carouselCardBackground = (
   const surfaceFamilies: Record<typeof approach, string[]> = {
     product: [
       ground,
-      mixHex(ground, accent, 0.36),
-      mixHex(ground, accent, 0.64),
-      mixHex(ground, ink, 0.24),
+      ink,
+      accent,
+      mixHex(ground, accent, 0.34),
       mixHex(ink, ground, 0.48),
     ],
     symbolic: [
       accent,
-      mixHex(ground, accent, 0.62),
-      mixHex(ink, accent, 0.38),
-      mixHex(ground, accent, 0.22),
-      mixHex(ground, ink, 0.42),
+      ground,
+      ink,
+      mixHex(ink, accent, 0.5),
+      mixHex(ground, accent, 0.58),
     ],
     environmental: [
       ink,
-      mixHex(ground, ink, 0.62),
-      mixHex(ground, accent, 0.46),
-      mixHex(ground, ink, 0.24),
-      mixHex(ink, accent, 0.38),
+      mixHex(ground, ink, 0.42),
+      ground,
+      accent,
+      mixHex(ink, accent, 0.46),
     ],
   };
   const surfaceCandidates = surfaceFamilies[approach];
@@ -293,6 +293,16 @@ export const carouselCardBackground = (
       unique.push(candidate);
     return unique;
   }, []);
+  // If a custom brand uses nearly identical role colours, keep the set from
+  // collapsing to one repeated ground by mixing more distant role pairs.
+  for (const amount of [0.2, 0.38, 0.58, 0.78]) {
+    for (const [first, second] of [[ground, ink], [ground, accent], [ink, accent]]) {
+      const candidate = mixHex(first, second, amount);
+      if (!surfaces.some((value) => value.toLowerCase() === candidate.toLowerCase()))
+        surfaces.push(candidate);
+    }
+    if (surfaces.length >= 5) break;
+  }
   const rhythms: Record<CarouselStyle, number[][]> = {
     editorial: [
       [0, 1, 2, 3, 4],
@@ -325,10 +335,15 @@ export const carouselCardBackground = (
       [2, 0, 3, 1, 4],
     ],
   };
-  const approachOffset = { product: 0, symbolic: 1, environmental: 2 }[approach];
-  const rhythmIndex =
-    (stableDesignHash(`${seed}|${style}`) + approachOffset) % 3;
-  const rhythm = rhythms[style][rhythmIndex];
+  const rhythmIndex = stableDesignHash(`${seed}|${style}`) % 3;
+  const rhythm = [...rhythms[style][rhythmIndex]];
+  // Each approach owns a different lead surface: product starts on the brand
+  // ground, symbolic starts on its accent, and environmental starts on ink.
+  // Keep that first-card distinction even when the style selects another
+  // rhythm, while preserving all five surfaces later in the sequence.
+  const leadSurfaceIndex = { product: 0, symbolic: 0, environmental: 0 }[approach];
+  const leadPosition = rhythm.indexOf(leadSurfaceIndex);
+  if (leadPosition > 0) [rhythm[0], rhythm[leadPosition]] = [rhythm[leadPosition], rhythm[0]];
   return surfaces[rhythm[index % rhythm.length]] || ground;
 };
 export const carouselDirectionLayout = (

@@ -116,11 +116,11 @@ const MAX_TOKENS = 32000;
 const httpError = async (response: Response, provider: string) => {
   let detail = "";
   try {
-    const body: unknown = await response.json();
+    const body: unknown = await response.clone().json();
     const asRecord = body as { error?: { message?: string }; message?: string };
     detail = asRecord?.error?.message ?? asRecord?.message ?? "";
   } catch {
-    detail = await response.text().catch(() => "");
+    detail = await response.clone().text().catch(() => "");
   }
   const hint =
     response.status === 401 || response.status === 403
@@ -230,18 +230,20 @@ const readOpenAiStream = async (body: ReadableStream<Uint8Array>, onToken?: (chu
   let buffer = "";
   let text = "";
   let finishReason: string | null = null;
+  let streamModel = model;
 
   const consume = (line: string) => {
     const trimmed = line.trim();
     if (!trimmed.startsWith("data:")) return;
     const payload = trimmed.slice(5).trim();
     if (!payload || payload === "[DONE]") return;
-    let parsed: { error?: { message?: string }; choices?: { delta?: { content?: string }; finish_reason?: string | null }[]; usage?: {prompt_tokens?:number;completion_tokens?:number;total_tokens?:number;provider?:ProviderId;model?:string;inputTokens?:number|null;outputTokens?:number|null;thinkingTokens?:number|null;totalTokens?:number|null} };
+    let parsed: { model?: string; error?: { message?: string }; choices?: { delta?: { content?: string }; finish_reason?: string | null }[]; usage?: {prompt_tokens?:number;completion_tokens?:number;total_tokens?:number;provider?:ProviderId;model?:string;inputTokens?:number|null;outputTokens?:number|null;thinkingTokens?:number|null;totalTokens?:number|null} };
     try { parsed = JSON.parse(payload) as typeof parsed; } catch { return; }
     if (parsed.error) throw new Error(parsed.error.message || "The model returned an error.");
+    if (parsed.model) streamModel = parsed.model;
     if (parsed.usage) {
       const usage=parsed.usage;
-      onUsage?.({provider:usage.provider||provider,model:usage.model||model,inputTokens:usage.inputTokens??usage.prompt_tokens??null,outputTokens:usage.outputTokens??usage.completion_tokens??null,thinkingTokens:usage.thinkingTokens??null,totalTokens:usage.totalTokens??usage.total_tokens??null});
+      onUsage?.({provider:usage.provider||provider,model:usage.model||streamModel,inputTokens:usage.inputTokens??usage.prompt_tokens??null,outputTokens:usage.outputTokens??usage.completion_tokens??null,thinkingTokens:usage.thinkingTokens??null,totalTokens:usage.totalTokens??usage.total_tokens??null});
     }
     const choice = parsed.choices?.[0];
     if (choice?.finish_reason) finishReason = choice.finish_reason;
@@ -264,7 +266,7 @@ const readOpenAiStream = async (body: ReadableStream<Uint8Array>, onToken?: (chu
   if (finishReason && finishReason !== "stop") {
     throw new Error(finishReason === "length" ? "The model reached its output limit. Try a shorter video or simpler prompt." : `The model stopped early (${finishReason}). Try again.`);
   }
-  if (!text.trim()) throw new Error("The model returned no text. Try another model or prompt.");
+  if (!text.trim()) throw new Error("The model finished without returning any usable text. Your prompt is still here. No automatic second request was made, so you can retry when you’re ready.");
   return text;
 };
 

@@ -163,7 +163,10 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
         totalTokens: usage.totalTokenCount ?? null,
       }));
       const output = result.candidates?.[0]?.content?.parts?.filter(part=>!part.thought).map((part) => part.text || "").join("") || "";
-      if (!output.trim()) return reply(res, 502, "Gemini returned no design. Try a shorter request.");
+      if (!output.trim()) {
+        console.warn("ai_failure", JSON.stringify({ provider: "gemini", model, status: 200, reason: "empty_response", usageReported: Boolean(usage) }));
+        return reply(res, 502, `Gemini returned no answer. No automatic second request was made. ${usage ? "Provider usage was reported for this attempt." : "The provider did not report token usage, so billing for this attempt is unknown."} Your prompt and completed stages remain saved.`);
+      }
       res.statusCode = 200;
       res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
       res.setHeader("Cache-Control", "no-cache, no-transform");
@@ -195,7 +198,7 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
       const structured = task === "planning" || task === "concept" || task === "asset-review" || task === "visual-review";
       let model = primary;
       let upstream: Response | undefined;
-      let result: { error?: { message?: string }; choices?: { message?: { content?: string }; finish_reason?: string }[]; usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number; completion_tokens_details?: { reasoning_tokens?: number } } } | undefined;
+      let result: { error?: { message?: string } } | undefined;
       let transportError = "";
       for (const candidate of [primary, ...fallbacks]) {
         model = candidate;
@@ -207,7 +210,7 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
             body: JSON.stringify({
               model,
               max_tokens: maxTokens,
-              stream: false,
+              stream: true,
               ...(structured ? { response_format: { type: "json_object" } } : {}),
               messages: [
                 { role: "system", content: body.system },
@@ -215,8 +218,14 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
               ],
             }),
           });
-          result = await upstream.json() as typeof result;
-          if (upstream.ok || !isCapacityResponse(upstream.status)) break;
+          if (upstream.ok && upstream.body) break;
+          const detail = await upstream.text().catch(() => "");
+          try {
+            result = JSON.parse(detail) as typeof result;
+          } catch {
+            result = undefined;
+          }
+          if (!isCapacityResponse(upstream.status)) break;
         } catch (error) {
           transportError = error instanceof Error ? error.message : "The included AI could not be reached.";
           upstream = undefined;
@@ -227,23 +236,83 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
           return reply(res,502,"The AI connection ended before returning a complete result. The provider may still have processed it; retrying will start this unfinished stage again. Completed earlier stages remain saved.");
         }
       }
-      if (!upstream || !result || !upstream.ok) {
+      if (!upstream || !upstream.ok || !upstream.body) {
+        if (upstream?.ok && !upstream.body)
+          return reply(res, 502, "FreeModel returned no design. Try a shorter request.");
         if(effort==="good" && geminiKey && !geminiAttempted && !controller.signal.aborted && isCapacityResponse(upstream?.status)){
           res.setHeader("X-AI-Fallback","gemini");
           return await runGemini(true);
         }
-        return reply(res, upstream?.status || 503, result?.error?.message || transportError || "Included AI is temporarily unavailable. Try again in a moment.");
+        const status = upstream?.status || 503;
+        console.warn("ai_failure", JSON.stringify({ provider: "freemodel", model, status, reason: result?.error?.message ? "provider_error" : transportError ? "transport_error" : "unavailable" }));
+        const detail = result?.error?.message || transportError;
+        const guidance = status === 502
+          ? " The provider did not return a complete answer. No extra retry was sent because usage for the failed attempt is unknown; your prompt and completed stages remain saved."
+          : status === 429 || status === 503
+            ? " The provider is busy or unavailable. Your prompt and completed stages remain saved."
+            : " Your prompt and completed stages remain saved.";
+        return reply(res, status, `${detail || "Included AI is temporarily unavailable."}${guidance}`);
       }
-      const output = result.choices?.[0]?.message?.content || "";
-      if (!output.trim()) return reply(res, 502, "FreeModel returned no design. Try a shorter request.");
-      const usage = result.usage;
-      if (usage) console.info("ai_usage", JSON.stringify({ provider: "freemodel", model, inputTokens: usage.prompt_tokens ?? null, outputTokens: usage.completion_tokens ?? null, thinkingTokens: usage.completion_tokens_details?.reasoning_tokens ?? null, totalTokens: usage.total_tokens ?? null }));
       res.statusCode = 200;
       res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
       res.setHeader("Cache-Control", "no-cache, no-transform");
-      res.write(`data: ${JSON.stringify({ choices: [{ delta: { content: output }, finish_reason: "stop" }] })}\n\n`);
-      if (usage) res.write(`data: ${JSON.stringify({ usage: { provider: "hosted", model, inputTokens: usage.prompt_tokens ?? null, outputTokens: usage.completion_tokens ?? null, thinkingTokens: usage.completion_tokens_details?.reasoning_tokens ?? null, totalTokens: usage.total_tokens ?? null } })}\n\n`);
-      res.end("data: [DONE]\n\n");
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      const reader = upstream.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let returnedText = false;
+      let finishReason = "";
+      let usage: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number; completion_tokens_details?: { reasoning_tokens?: number } } | undefined;
+      const inspectLine = (line: string) => {
+        const trimmed = line.trim();
+        if (!trimmed.startsWith("data:")) return;
+        const data = trimmed.slice(5).trim();
+        if (!data || data === "[DONE]") return;
+        try {
+          const event = JSON.parse(data) as { usage?: typeof usage; choices?: { delta?: { content?: string }; finish_reason?: string | null }[] };
+          if (event.usage) usage = event.usage;
+          if (event.choices?.[0]?.delta?.content?.trim()) returnedText = true;
+          if (event.choices?.[0]?.finish_reason) finishReason = event.choices[0].finish_reason || "";
+        } catch {
+          // Preserve provider-specific SSE events without parsing them.
+        }
+      };
+      try {
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done || controller.signal.aborted) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+          for (const line of lines) inspectLine(line);
+          res.write(Buffer.from(value));
+        }
+        if (buffer.trim()) inspectLine(buffer);
+        if (usage)
+          console.info("ai_usage", JSON.stringify({
+            provider: "freemodel",
+            model,
+            inputTokens: usage.prompt_tokens ?? null,
+            outputTokens: usage.completion_tokens ?? null,
+            thinkingTokens: usage.completion_tokens_details?.reasoning_tokens ?? null,
+            totalTokens: usage.total_tokens ?? null,
+          }));
+        if (!returnedText) {
+          const failure = "empty_stream";
+          console.warn("ai_failure", JSON.stringify({ provider: "freemodel", model, status: 200, reason: failure, finishReason: finishReason || null, usageReported: Boolean(usage) }));
+          const usageNote = usage
+            ? "Provider-reported usage was received for this attempt."
+            : "The provider did not report token usage, so billing for this attempt is unknown.";
+          res.write(`data: ${JSON.stringify({ error: { message: `FreeModel's ${model} stream closed without an answer${finishReason ? ` (finish reason: ${finishReason})` : ""}. No automatic second request was made. ${usageNote} Your prompt and completed stages remain saved.` } })}\n\n`);
+        }
+      } catch (error) {
+        if (!controller.signal.aborted && !res.writableEnded) {
+          const message = error instanceof Error ? error.message : "The AI stream ended unexpectedly.";
+          res.write(`data: ${JSON.stringify({ error: { message } })}\n\n`);
+          res.write("data: [DONE]\n\n");
+        }
+      }
+      if (!res.writableEnded) res.end();
       return;
     }
     const upstream = await fetch(UPSTREAM, {
