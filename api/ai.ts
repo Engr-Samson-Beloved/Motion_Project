@@ -11,6 +11,8 @@ const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash";
 const DEFAULT_FREEMODEL_MODEL = "deepseek-v4.1-flash-1017";
 const WINDOW_MS = 60_000;
 const REQUESTS_PER_WINDOW = 8;
+const isCapacityResponse = (status: number | undefined) =>
+  status === 429 || status === 503;
 
 type Json = Record<string, unknown>;
 type GeminiUsage = {
@@ -126,17 +128,18 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
         }),
       });
       result = await upstream.json() as typeof result;
-      if(upstream.ok || ![429,500,502,503,504].includes(upstream.status))break;
+      if(upstream.ok || !isCapacityResponse(upstream.status))break;
       }catch(error){
         if(controller.signal.aborted)return;
-        if(!fallback && freeModelKey)return false;
-        if(attempt===1)throw error;
+        if(error instanceof Error&&error.name==="TimeoutError")
+          return reply(res,504,"The AI request timed out before returning a complete result. The provider may still have processed it; retrying will start this unfinished stage again. Completed earlier stages remain saved.");
+        return reply(res,502,"The AI connection ended before returning a complete result. The provider may still have processed it; retrying will start this unfinished stage again. Completed earlier stages remain saved.");
       }
       if(controller.signal.aborted)return;
       // A separate configured provider is preferable to retrying a busy model.
       if(!fallback && freeModelKey)return false;
       }
-      if(!upstream?.ok && !fallback && freeModelKey && [429,500,502,503,504].includes(upstream?.status))return false;
+      if(!upstream?.ok && !fallback && freeModelKey && isCapacityResponse(upstream?.status))return false;
       if (!upstream.ok) return reply(res, upstream.status, result.error?.message || "Gemini could not create the video.");
       const usage = result.usageMetadata;
       // Provider-reported counts are authoritative. Keep prompts, assets and keys
@@ -201,17 +204,19 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
             }),
           });
           result = await upstream.json() as typeof result;
-          if (upstream.ok || ![429, 500, 502, 503, 504].includes(upstream.status)) break;
+          if (upstream.ok || !isCapacityResponse(upstream.status)) break;
         } catch (error) {
           transportError = error instanceof Error ? error.message : "The included AI could not be reached.";
           upstream = undefined;
           result = undefined;
           if(controller.signal.aborted)return;
-          if(effort === "good" && geminiKey && !geminiAttempted)break;
+          if(error instanceof Error&&error.name==="TimeoutError")
+            return reply(res,504,"The AI request timed out before returning a complete result. The provider may still have processed it; retrying will start this unfinished stage again. Completed earlier stages remain saved.");
+          return reply(res,502,"The AI connection ended before returning a complete result. The provider may still have processed it; retrying will start this unfinished stage again. Completed earlier stages remain saved.");
         }
       }
       if (!upstream || !result || !upstream.ok) {
-        if(effort==="good" && geminiKey && !geminiAttempted && !controller.signal.aborted && (!upstream || [429,500,502,503,504].includes(upstream.status))){
+        if(effort==="good" && geminiKey && !geminiAttempted && !controller.signal.aborted && isCapacityResponse(upstream?.status)){
           res.setHeader("X-AI-Fallback","gemini");
           return await runGemini(true);
         }

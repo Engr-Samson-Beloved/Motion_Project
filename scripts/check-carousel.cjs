@@ -282,6 +282,7 @@ const { zipFiles } = require("../web/carousel/export.ts");
     "flower",
     "apparel",
     "parcel",
+    "bicycle",
     "abstract",
   ];
   const visualApproaches = ["product", "symbolic", "environmental"];
@@ -304,7 +305,7 @@ const { zipFiles } = require("../web/carousel/export.ts");
         assert.doesNotMatch(markup, /NaN|undefined|Infinity/);
         visualFamilies++;
       }
-  for (const subject of ["flower", "apparel"]) {
+  for (const subject of ["flower", "apparel", "bicycle"]) {
     const stages = [0, 1, 2].map((sceneIndex) =>
       renderToStaticMarkup(
         React.createElement(CarouselDirectionArtwork, {
@@ -345,7 +346,7 @@ const { zipFiles } = require("../web/carousel/export.ts");
     Buffer.from(await zip.arrayBuffer()),
   );
   console.log(
-    `Carousel: 24 count/mode/style/format combinations, ${visualFamilies} subject/approach renders, five-stage bread/flower/device/pottery, split-headline fitting, single and alternative-storyboard JSON normalization, distinct text/story styles, serum progression, fact-check panel, safe layout and ZIP fixture passed.`,
+    `Carousel: 24 count/mode/style/format combinations, ${visualFamilies} subject/approach renders, five-stage bread/flower/device/pottery/bicycle, split-headline fitting, single and alternative-storyboard JSON normalization, distinct text/story styles, serum progression, fact-check panel, safe layout and ZIP fixture passed.`,
   );
 })().catch((e) => {
   console.error(e);
@@ -507,6 +508,7 @@ const {
   subjectMatchesBrief,
   carouselPromptRefinementSystem,
   rememberCarouselPrompt,
+  normalizeCarouselPromptRefinement,
 } = require("../web/lib/carousel-design.ts");
 const { NEUTRAL } = require("../web/lib/brand.ts");
 const { inkOn, contrastRatio } = require("../web/carousel/PictureCard.tsx");
@@ -531,9 +533,30 @@ for (const [mode, count, required] of [
   assert.ok(system.includes(required));
   assert.ok(system.includes("must not reuse one illustration"));
   assert.ok(system.includes("do not ask questions"));
-  assert.ok(system.includes("at most 180 words"));
+  assert.ok(system.includes("at most 150 words"));
 }
 assert.ok(carouselPromptRefinementSystem(1, "picture").includes("standalone brand picture"));
+const jsonRefinementResponse = JSON.stringify({
+  idea: "A bicycle workshop welcomes first-time commuters.",
+  purpose: "Keep the story useful and welcoming.",
+  story_arc: "Arrival, learning, then the first ride.",
+  scene_beats: [
+    "1. A rider arrives at the workshop doorway with a bicycle.",
+    "2. A mechanic points to the chain and tire.",
+    "3. Hands check a brake lever in close-up.",
+  ],
+  visual_direction: "Warm workshop palette, soft morning light and changing crops.",
+  ending: "A calm first ride begins.",
+});
+const normalizedRefinement = normalizeCarouselPromptRefinement(jsonRefinementResponse);
+assert.ok(normalizedRefinement.startsWith("Idea: A bicycle workshop"));
+assert.ok(normalizedRefinement.includes("Card-by-card scenes:\n• 1. A rider arrives"));
+assert.ok(normalizedRefinement.includes("Visual direction: Warm workshop palette"));
+assert.ok(!normalizedRefinement.trim().startsWith("{"));
+assert.equal(
+  normalizeCarouselPromptRefinement("A plain text prompt stays readable."),
+  "A plain text prompt stays readable.",
+);
 assert.equal(carouselModeLabel("picture"), "Picture-led story");
 assert.equal(carouselModeLabel("story"), "Connected story");
 assert.equal(carouselModeLabel("information"), "Information-led");
@@ -584,6 +607,7 @@ const commonBriefs = [
   ["A sculptural table lamp warms a reading corner.", "lamp"],
   ["A neighborhood bistro shares a dinner menu.", "dish"],
   ["A nutrition brand explains whole foods and a balanced plate.", "dish"],
+  ["A bicycle repair workshop welcomes first-time commuters.", "bicycle"],
 ];
 for (const [brief, expected] of commonBriefs) {
   assert.equal(inferSubject(brief), expected);
@@ -607,6 +631,39 @@ assert.deepEqual(
   oneFoodPhoto.cards.map((card) => card.assetId),
   ["single-food-photo", undefined, undefined, undefined, undefined],
 );
+const bicycleSubjectFix = enrichPlan(
+  {
+    ...exampleCarousel(5, "story", "studio", "portrait"),
+    subject: "abstract",
+  },
+  "A bicycle repair workshop welcomes first-time commuters.",
+  "story",
+  [],
+);
+assert.equal(bicycleSubjectFix.subject, "bicycle");
+for (const approach of ["product", "symbolic", "environmental"]) {
+  const bicycleArtwork = [0, 1, 2, 3, 4].map((sceneIndex) =>
+    renderToStaticMarkup(
+      React.createElement(CarouselDirectionArtwork, {
+        subject: "bicycle",
+        scene: [
+          "A bicycle waits at the workshop doorway.",
+          "A mechanic inspects the bicycle drivetrain.",
+          "A hand tightens a bolt on the bicycle handlebars.",
+          "A commuter rides a bicycle along a quiet street.",
+          "A bicycle rests beside an office rack.",
+        ][sceneIndex],
+        sceneIndex,
+        approach,
+        motif: "One turning wheel carries the story from workshop to street.",
+        accent: "#b87546",
+        paper: "#f4ecdc",
+        ink: "#173b32",
+      }),
+    ),
+  );
+  assert.equal(new Set(bicycleArtwork).size, 5, `${approach} bicycle scenes must each have distinct artwork.`);
+}
 const foodScenes = [
   "Whole greens and roots sit together on a ceramic plate.",
   "Ingredients gather into a balanced meal.",

@@ -228,6 +228,129 @@ function FlowerHead({
     </g>
   );
 }
+function BicycleWheel({
+  cx,
+  cy,
+  radius,
+  accent,
+  paper,
+  ink,
+  outline,
+}: {
+  cx: number;
+  cy: number;
+  radius: number;
+  accent: string;
+  paper: string;
+  ink: string;
+  outline: boolean;
+}) {
+  return (
+    <g fill="none" strokeLinecap="round">
+      {Array.from({ length: 8 }, (_, index) => {
+        const angle = (Math.PI * 2 * index) / 8;
+        return (
+          <line
+            key={index}
+            x1={cx + Math.cos(angle) * radius * 0.1}
+            y1={cy + Math.sin(angle) * radius * 0.1}
+            x2={cx + Math.cos(angle) * radius * 0.92}
+            y2={cy + Math.sin(angle) * radius * 0.92}
+            stroke={ink}
+            strokeWidth="3"
+            opacity=".52"
+          />
+        );
+      })}
+      <circle cx={cx} cy={cy} r={radius} fill={outline ? "none" : paper} stroke={ink} strokeWidth="8" />
+      <circle cx={cx} cy={cy} r={radius * 0.86} stroke={accent} strokeWidth="4" />
+      <circle cx={cx} cy={cy} r="11" fill={accent} stroke={ink} strokeWidth="4" />
+    </g>
+  );
+}
+function BicycleProduct({
+  sceneIndex,
+  accent,
+  paper,
+  ink,
+  outline,
+}: {
+  sceneIndex: number;
+  accent: string;
+  paper: string;
+  ink: string;
+  outline: boolean;
+}) {
+  const stage = ((sceneIndex % 5) + 5) % 5;
+  if (stage === 0)
+    return (
+      <g fill="none" stroke={ink} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M82 468V188Q82 95 174 95H426Q518 95 518 188V468" stroke={accent} strokeWidth="12" />
+        <path d="M68 468H532" strokeWidth="9" opacity=".45" />
+        <BicycleWheel cx={145} cy={390} radius={69} accent={accent} paper={paper} ink={ink} outline={outline} />
+        <BicycleWheel cx={455} cy={390} radius={69} accent={accent} paper={paper} ink={ink} outline={outline} />
+        <path d="M145 390L250 270L315 390H145ZM250 270H370L315 390M370 270L455 390" strokeWidth="12" />
+        <path d="M250 270L238 218M213 218H276M370 270L390 222M365 222H422" stroke={accent} strokeWidth="10" />
+        <circle cx="315" cy="390" r="32" fill={outline ? "none" : accent} strokeWidth="7" />
+        <path d="M315 390L356 417M315 390L282 360" strokeWidth="9" />
+        <path d="M127 305Q146 284 165 305" stroke={accent} strokeWidth="8" />
+      </g>
+    );
+  if (stage === 1)
+    return (
+      <g fill="none" stroke={ink} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M96 224H504M96 456H504" stroke={accent} strokeWidth="10" opacity=".65" />
+        <circle cx="190" cy="348" r="104" stroke={ink} strokeWidth="9" />
+        <circle cx="190" cy="348" r="74" stroke={accent} strokeWidth="7" />
+        <circle cx="190" cy="348" r="38" fill={outline ? "none" : accent} strokeWidth="7" />
+        <circle cx="424" cy="348" r="46" fill={outline ? "none" : paper} stroke={ink} strokeWidth="8" />
+        <path d="M190 244Q314 222 424 302M190 452Q314 474 424 394" stroke={accent} strokeWidth="7" />
+        <path d="M190 348L270 268M190 348L293 348M190 348L264 426M424 348L424 302M424 348L424 394" stroke={ink} strokeWidth="5" />
+        <path d="M293 348H354" stroke={accent} strokeWidth="11" />
+        <path d="M96 224L124 201M96 456L124 479" strokeWidth="8" />
+      </g>
+    );
+  if (stage === 2)
+    return (
+      <g fill="none" stroke={ink} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M70 206Q185 264 296 205T530 206M70 342Q185 400 296 341T530 342" stroke={accent} strokeWidth="15" />
+        <path d="M300 204V342M265 342H335" strokeWidth="13" />
+        <circle cx="300" cy="342" r="39" fill={outline ? "none" : paper} stroke={ink} strokeWidth="8" />
+        <circle cx="300" cy="342" r="12" fill={accent} strokeWidth="5" />
+        <path d="M389 102L461 174L435 200L363 128ZM389 102L407 82L481 156L461 174" fill={outline ? "none" : paper} stroke={ink} strokeWidth="9" />
+        <path d="M96 480Q116 420 171 397L217 430Q191 482 145 502Z" fill={outline ? "none" : accent} stroke={ink} strokeWidth="8" />
+        <path d="M142 447L179 468M160 425L196 446" stroke={paper} strokeWidth="6" />
+        <circle cx="300" cy="342" r="83" stroke={accent} strokeWidth="5" strokeDasharray="5 13" />
+      </g>
+    );
+  if (stage === 3)
+    return (
+      <g fill="none" stroke={ink} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M70 492H530M96 464H504" stroke={accent} strokeWidth="8" opacity=".62" />
+        <path d="M92 196H198M72 244H156M416 190H522" stroke={accent} strokeWidth="7" opacity=".7" />
+        <BicycleWheel cx={145} cy={401} radius={66} accent={accent} paper={paper} ink={ink} outline={outline} />
+        <BicycleWheel cx={455} cy={401} radius={66} accent={accent} paper={paper} ink={ink} outline={outline} />
+        <path d="M145 401L250 286L315 401H145ZM250 286H372L315 401M372 286L455 401" strokeWidth="11" />
+        <circle cx="315" cy="401" r="27" fill={outline ? "none" : accent} strokeWidth="7" />
+        <path d="M315 401L352 429M315 401L283 373M250 286L237 242M212 242H267M372 286L389 238M365 238H422" strokeWidth="8" />
+        <circle cx="288" cy="146" r="31" fill={outline ? "none" : paper} stroke={ink} strokeWidth="8" />
+        <path d="M281 180Q251 214 250 266L306 292L342 238L390 250M250 266L216 324M306 292L329 346M282 202L345 226" stroke={accent} strokeWidth="16" />
+        <path d="M424 95Q486 116 512 160M390 110Q442 130 461 167" stroke={accent} strokeWidth="7" opacity=".65" />
+      </g>
+    );
+  return (
+    <g fill="none" stroke={ink} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M88 470H512M122 452V526M478 452V526" strokeWidth="10" />
+      <path d="M138 414V300Q138 238 200 238H220M138 300Q138 260 178 260H220M462 414V300Q462 238 400 238H380M462 300Q462 260 422 260H380" stroke={accent} strokeWidth="10" />
+      <BicycleWheel cx={145} cy={389} radius={69} accent={accent} paper={paper} ink={ink} outline={outline} />
+      <BicycleWheel cx={455} cy={389} radius={69} accent={accent} paper={paper} ink={ink} outline={outline} />
+      <path d="M145 389L250 270L315 389H145ZM250 270H370L315 389M370 270L455 389" strokeWidth="12" />
+      <circle cx="315" cy="389" r="31" fill={outline ? "none" : accent} strokeWidth="7" />
+      <path d="M250 270L238 218M211 218H275M370 270L390 222M365 222H421" strokeWidth="9" />
+      <path d="M102 176H498" stroke={accent} strokeWidth="6" strokeDasharray="3 15" opacity=".7" />
+    </g>
+  );
+}
 function FlowerProduct({
   sceneIndex,
   accent,
@@ -493,6 +616,56 @@ function SymbolicObject({
         ? sceneIdea
         : motif.toLowerCase();
   const fill = outline ? "none" : accent;
+  if (subject === "bicycle")
+    return (
+      <g fill="none" stroke={ink} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round">
+        {sceneIndex === 0 ? (
+          <>
+            <path d="M80 454H220M380 454H520" stroke={accent} strokeWidth="8" />
+            <circle cx="300" cy="300" r="132" stroke={accent} strokeWidth="15" />
+            <circle cx="300" cy="300" r="94" stroke={ink} strokeWidth="6" />
+            <path d="M300 168V432M168 300H432M207 207L393 393M207 393L393 207" strokeWidth="5" opacity=".7" />
+            <circle cx="300" cy="300" r="19" fill={fill} stroke={ink} strokeWidth="6" />
+            <path d="M92 344Q154 290 208 298M392 300Q454 310 508 362" stroke={accent} strokeWidth="7" strokeDasharray="4 14" />
+          </>
+        ) : sceneIndex === 1 ? (
+          <>
+            <circle cx="208" cy="302" r="102" stroke={accent} strokeWidth="17" />
+            <circle cx="208" cy="302" r="60" stroke={ink} strokeWidth="7" />
+            <circle cx="424" cy="302" r="43" stroke={ink} strokeWidth="12" />
+            <path d="M208 200Q326 194 424 259M208 404Q326 412 424 345" stroke={accent} strokeWidth="8" />
+            <path d="M95 454H505" strokeWidth="6" opacity=".38" />
+            <circle cx="208" cy="302" r="16" fill={fill} strokeWidth="5" />
+            <circle cx="424" cy="302" r="13" fill={fill} strokeWidth="5" />
+          </>
+        ) : sceneIndex === 2 ? (
+          <>
+            <path d="M92 362Q176 250 260 362T428 362T512 362" stroke={accent} strokeWidth="24" />
+            <path d="M92 362Q176 250 260 362T428 362T512 362" stroke={ink} strokeWidth="5" strokeDasharray="7 17" />
+            <path d="M220 134L300 214L380 134M220 134L188 166M380 134L412 166" stroke={ink} strokeWidth="9" />
+            <circle cx="300" cy="214" r="50" fill={fill} stroke={accent} strokeWidth="9" />
+            <path d="M300 214V290" stroke={ink} strokeWidth="10" />
+            <circle cx="300" cy="290" r="17" fill={accent} stroke="none" />
+          </>
+        ) : sceneIndex === 3 ? (
+          <>
+            <circle cx="300" cy="306" r="174" stroke={accent} strokeWidth="14" />
+            <circle cx="300" cy="306" r="26" fill={fill} stroke={ink} strokeWidth="7" />
+            <path d="M300 132V480M126 306H474M177 183L423 429M177 429L423 183" strokeWidth="6" opacity=".64" />
+            <path d="M78 430Q166 344 252 416T422 414T526 396" stroke={accent} strokeWidth="9" />
+            <path d="M80 462H520" strokeWidth="6" opacity=".4" />
+          </>
+        ) : (
+          <>
+            <circle cx="300" cy="294" r="176" stroke={accent} strokeWidth="15" />
+            <circle cx="300" cy="294" r="134" stroke={ink} strokeWidth="5" />
+            <path d="M300 118V470M124 294H476M176 170L424 418M176 418L424 170" strokeWidth="5" opacity=".5" />
+            <path d="M144 456Q300 402 456 456M188 492Q300 458 412 492" stroke={accent} strokeWidth="9" />
+            <circle cx="300" cy="294" r="18" fill={fill} strokeWidth="5" />
+          </>
+        )}
+      </g>
+    );
   if (subject === "lamp")
     return (
       <g fill="none" stroke={ink} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
@@ -740,6 +913,53 @@ function EnvironmentalBackdrop({
   paper: string;
   ink: string;
 }) {
+  if (subject === "bicycle")
+    return (
+      <g>
+        <rect x="28" y="28" width="544" height="544" rx="26" fill={paper} />
+        {sceneIndex === 0 ? (
+          <>
+            <path d="M86 424V162Q86 88 160 88H440Q514 88 514 162V424" fill={accent} fillOpacity=".1" stroke={ink} strokeWidth="8" />
+            <path d="M72 442H528" stroke={ink} strokeWidth="9" />
+            <path d="M116 384H484M142 408H458" stroke={accent} strokeWidth="6" opacity=".52" />
+            <circle cx="492" cy="128" r="24" fill={accent} opacity=".45" />
+          </>
+        ) : sceneIndex === 1 ? (
+          <>
+            <rect x="62" y="68" width="476" height="326" rx="10" fill={accent} fillOpacity=".08" stroke={ink} strokeWidth="7" />
+            <path d="M90 128H510M90 222H510M90 316H510" stroke={ink} strokeWidth="5" opacity=".25" />
+            <path d="M132 84V378M468 84V378" stroke={accent} strokeWidth="6" opacity=".35" />
+            <path d="M70 444H530M102 444V516M498 444V516" stroke={ink} strokeWidth="9" />
+            <circle cx="150" cy="180" r="28" fill={paper} stroke={accent} strokeWidth="7" />
+            <path d="M146 180H154M150 176V184" stroke={ink} strokeWidth="5" />
+          </>
+        ) : sceneIndex === 2 ? (
+          <>
+            <path d="M60 396H540V474H60Z" fill={accent} fillOpacity=".12" stroke={ink} strokeWidth="8" />
+            <path d="M92 112H508V340H92Z" fill="none" stroke={ink} strokeWidth="7" opacity=".44" />
+            <path d="M92 226H508M300 112V340" stroke={ink} strokeWidth="5" opacity=".25" />
+            <path d="M114 396V474M486 396V474" stroke={ink} strokeWidth="9" />
+            <path d="M120 360H242M358 360H480" stroke={accent} strokeWidth="12" />
+          </>
+        ) : sceneIndex === 3 ? (
+          <>
+            <path d="M40 392Q150 330 262 386T500 376T600 382V572H40Z" fill={accent} fillOpacity=".12" />
+            <path d="M52 424H548" stroke={ink} strokeWidth="8" />
+            <path d="M82 464H518M124 500H476" stroke={accent} strokeWidth="6" strokeDasharray="12 20" />
+            <path d="M94 352V214M76 276H112M470 350V172M450 236H490" stroke={ink} strokeWidth="9" />
+            <circle cx="94" cy="194" r="34" fill={accent} opacity=".22" />
+            <circle cx="470" cy="150" r="42" fill={accent} opacity=".24" />
+          </>
+        ) : (
+          <>
+            <path d="M70 434H530M100 434V526M500 434V526" stroke={ink} strokeWidth="10" />
+            <path d="M136 406V268Q136 220 184 220H208M136 294Q136 250 176 250H208M464 406V268Q464 220 416 220H392M464 294Q464 250 424 250H392" fill="none" stroke={accent} strokeWidth="10" />
+            <path d="M74 172H526" stroke={ink} strokeWidth="7" opacity=".3" />
+            <path d="M94 346H204M396 346H506" stroke={accent} strokeWidth="5" opacity=".42" />
+          </>
+        )}
+      </g>
+    );
   if (subject === "flower")
     return (
       <g>
@@ -1020,6 +1240,16 @@ function GraphicObject({
         subject={subject}
         scene={scene}
         motif={motif}
+        sceneIndex={sceneIndex}
+        accent={accent}
+        paper={paper}
+        ink={ink}
+        outline={outline}
+      />
+    );
+  else if (subject === "bicycle")
+    shape = (
+      <BicycleProduct
         sceneIndex={sceneIndex}
         accent={accent}
         paper={paper}
@@ -1684,7 +1914,7 @@ export function PictureCard({
                 outline={plan.style === "blueprint"}
               />
             </svg>
-          ) : visualApproach !== "product" || /window|curtain|outside|garden|open air|desk|notebook|paper|pen|ink|worktable|cup|tea|teapot|saucer|steam/i.test(sceneDescription) || plan.subject === "tea" || plan.subject === "pottery" || plan.subject === "dish" || plan.subject === "lamp" || plan.subject === "flower" || plan.subject === "apparel" ? (
+          ) : visualApproach !== "product" || /window|curtain|outside|garden|open air|desk|notebook|paper|pen|ink|worktable|cup|tea|teapot|saucer|steam/i.test(sceneDescription) || plan.subject === "tea" || plan.subject === "pottery" || plan.subject === "dish" || plan.subject === "lamp" || plan.subject === "flower" || plan.subject === "apparel" || plan.subject === "bicycle" ? (
             <svg width={art.w} height={art.h} viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice">
               <GraphicObject
                 subject={plan.subject}

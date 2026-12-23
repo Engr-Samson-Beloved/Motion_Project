@@ -78,6 +78,7 @@ export type CarouselPlan = {
     | "flower"
     | "apparel"
     | "parcel"
+    | "bicycle"
     | "abstract";
   motif: string;
   fontFamily?: string;
@@ -280,6 +281,7 @@ export function parseCarousel(
       "flower",
       "apparel",
       "parcel",
+      "bicycle",
       "abstract",
     ].includes(value.subject)
       ? (value.subject as CarouselPlan["subject"])

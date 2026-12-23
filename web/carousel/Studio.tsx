@@ -10,6 +10,7 @@ import {
   inferBrandPalette,
   carouselPromptRefinementSystem,
   rememberCarouselPrompt,
+  normalizeCarouselPromptRefinement,
   type CarouselMedia,
 } from "../lib/carousel-design";
 import { useEffect, useRef, useState } from "react";
@@ -439,7 +440,7 @@ export function CarouselStudio({
         }));
       if (controller.signal.aborted) return;
       if (!cached) await saveGenerationCheckpoint(key, output);
-      const refined = output.trim();
+      const refined = normalizeCarouselPromptRefinement(output);
       if (!refined)
         throw new Error("The refinement came back empty. Your original prompt is safe.");
       if (refined !== original) {
