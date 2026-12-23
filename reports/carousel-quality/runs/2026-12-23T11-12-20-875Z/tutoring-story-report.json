@@ -1,0 +1,19 @@
+{
+  "id": "tutoring-story",
+  "date": "2026-12-23T11:12:20.884Z",
+  "provider": "freemodel",
+  "model": "deepseek-v4.1-flash-1017",
+  "effort": "good",
+  "brief": "Create a 3-card story for a neighbourhood tutoring service: a student feels stuck, asks a better question, and finds a next step. No guaranteed results.",
+  "requestedCardCount": 3,
+  "requestedMode": "story",
+  "requestedStyle": "blueprint",
+  "usage": null,
+  "automaticRetryAttempted": false,
+  "httpStatus": 502,
+  "elapsedMs": 48213,
+  "completedOutputReceived": false,
+  "usageReceiptReceived": false,
+  "providerProcessingStatus": "failed",
+  "error": "The AI connection ended before returning a complete result. The provider may still have processed it; retrying will start this unfinished stage again. Completed earlier stages remain saved."
+}
