@@ -346,7 +346,7 @@ const { zipFiles } = require("../web/carousel/export.ts");
     Buffer.from(await zip.arrayBuffer()),
   );
   console.log(
-    `Carousel: 36 count/mode/style/format combinations, ${visualFamilies} subject/approach renders, five-stage bread/flower/device/pottery/bicycle, split-headline fitting, single and alternative-storyboard JSON normalization, distinct text/story layouts and styles, serum progression, fact-check panel, safe layout and ZIP fixture passed.`,
+    `Carousel: 36 count/mode/style/format combinations, ${visualFamilies} subject/approach renders, five-stage bread/flower/device/pottery/bicycle, three sample boards across three directions with no text overflow, split-headline fitting, single and alternative-storyboard JSON normalization, distinct text/story layouts and styles, serum progression, fact-check panel, safe layout and ZIP fixture passed.`,
   );
 })().catch((e) => {
   console.error(e);
@@ -886,6 +886,27 @@ assert.deepEqual(
 );
 assert.equal(new Set(carouselPromptSamples.map((sample) => sample.style)).size, 4);
 assert.ok(carouselPromptSamples.every((sample) => sample.prompt.length > 80));
+const carouselExamples = require("../web/lib/carousel-examples.ts").carouselExamples;
+assert.equal(carouselExamples.length, 3);
+for (const example of carouselExamples) {
+  assert.equal(example.plan.cards.length, 5, `${example.title} should have five cards.`);
+  assert.equal(example.plan.creativeDirections.length, 3);
+  const layoutSequences = example.plan.creativeDirections.map((direction) => {
+    assert.equal(direction.scenes.length, 5);
+    const plan = { ...example.plan, selectedDirectionId: direction.id };
+    const layouts = plan.cards.map((_, index) => {
+      const layout = cardLayout(plan, index);
+      assert.equal(layout.overflow, false, `${example.title} ${direction.name} card ${index + 1} must fit.`);
+      const markup = renderToStaticMarkup(
+        React.createElement(CarouselCard, { plan, brand: example.brand, index, media: [] }),
+      );
+      assert.match(markup, /data-carousel-card="true"/);
+      return markup.match(/data-carousel-layout="([^"]+)"/)?.[1];
+    });
+    return layouts.join("/");
+  });
+  assert.equal(new Set(layoutSequences).size, 3, `${example.title} directions should use different layouts.`);
+}
 const repeatedLayoutPlan = {
   ...exampleCarousel(5, "story", "editorial", "portrait"),
   cards: exampleCarousel(5, "story", "editorial", "portrait").cards.map((card) => ({
