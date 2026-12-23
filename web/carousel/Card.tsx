@@ -4,7 +4,11 @@ import {
   pictureLayout,
 } from "./PictureCard";
 import type { CarouselMedia } from "../lib/carousel-design";
-import { carouselCardBackground, imageSizes } from "../lib/carousel-design";
+import {
+  carouselCardBackground,
+  carouselDirectionLayout,
+  imageSizes,
+} from "../lib/carousel-design";
 import type { FC } from "react";
 import type { BrandProfile } from "../lib/brand";
 import type { CarouselPlan, CarouselIcon } from "../lib/carousel";
@@ -88,8 +92,7 @@ export function cardLayout(plan: CarouselPlan, index: number) {
   const c = plan.cards[index],
     height = imageSizes[plan.format][1],
     serif = plan.style === "editorial" || plan.style === "studio",
-    hasCreativeDirections = plan.creativeDirections?.length === 3,
-    layout = c.layout || (["hero", "split", "poster", "caption", "quote"] as const)[index % 5];
+    hasCreativeDirections = plan.creativeDirections?.length === 3;
   let size = hasCreativeDirections
     ? plan.style === "bold"
       ? 100
@@ -97,6 +100,9 @@ export function cardLayout(plan: CarouselPlan, index: number) {
     : plan.style === "bold"
       ? 116
       : 106;
+  const requestedLayout =
+    c.layout || (["hero", "split", "poster", "caption", "quote"] as const)[index % 5];
+  const layout = carouselDirectionLayout(plan, index, requestedLayout);
   let headlineX = 90,
     headlineTop = plan.mode === "story" ? 340 : 230 + (index % 2) * 70,
     textWidth = hasCreativeDirections ? 520 : 600,
@@ -290,7 +296,7 @@ export const CarouselCard: FC<{
   const collage = plan.style === "collage";
   const blueprint = plan.style === "blueprint";
   const studio = plan.style === "studio";
-  const background = carouselCardBackground(brand, plan.style, index),
+  const background = carouselCardBackground(brand, plan.style, index, approach),
     ink = contrast(background),
     accent = contrast(brand.accent) === ink ? brand.accent : ink;
   const artScale = (l.artScale ?? 0.8) * (collage ? 1.08 : blueprint ? 0.96 : 1);
@@ -458,7 +464,7 @@ export const CarouselCard: FC<{
             approach={approach}
             motif={motif}
             accent={brand.accent}
-            paper={collage && background === brand.accent ? brand.ground : background}
+            paper={background === brand.accent ? brand.ground : background}
             ink={ink}
             outline={blueprint}
           />

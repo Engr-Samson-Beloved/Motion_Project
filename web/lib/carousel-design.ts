@@ -228,17 +228,57 @@ export const carouselCardBackground = (
   brand: BrandProfile,
   style: CarouselStyle,
   index: number,
+  approach: "product" | "symbolic" | "environmental" = "product",
 ): string => {
+  // Each creative direction gets its own rhythm of colour. The tones still
+  // come from the customer's palette, but symbolic and environmental options
+  // should be visibly different before the user has to zoom into the art.
+  if (approach === "symbolic")
+    return [
+      brand.ground,
+      brand.accent,
+      mixHex(brand.ground, brand.ink, 0.12),
+      brand.ground,
+      mixHex(brand.accent, brand.ink, 0.08),
+    ][index % 5];
+  if (approach === "environmental")
+    return [
+      mixHex(brand.ground, brand.ink, 0.1),
+      brand.ground,
+      mixHex(brand.ground, brand.accent, 0.28),
+      mixHex(brand.ground, brand.ink, 0.16),
+      brand.ground,
+    ][index % 5];
   if (style === "bold" || style === "collage")
-    return index % 2 ? brand.accent : brand.ground;
+    return [brand.ground, brand.accent, mixHex(brand.ground, brand.ink, 0.08), brand.ground, brand.accent][index % 5];
   if (style === "blueprint")
-    return [brand.ground, mixHex(brand.ground, brand.accent, 0.1), mixHex(brand.ground, brand.ink, 0.08), brand.ground, mixHex(brand.ground, brand.accent, 0.16)][index % 5];
-  if (style === "minimal") return index % 3 === 1 ? brand.ink : brand.ground;
+    return [brand.ground, mixHex(brand.ground, brand.accent, 0.18), mixHex(brand.ground, brand.ink, 0.18), brand.ink, mixHex(brand.ground, brand.accent, 0.28)][index % 5];
+  if (style === "minimal") return [brand.ground, brand.ink, mixHex(brand.ground, brand.accent, 0.2), brand.ground, brand.ink][index % 5];
   if (style === "studio")
-    return [brand.ground, mixHex(brand.ground, brand.accent, 0.16), brand.ground, mixHex(brand.ground, brand.ink, 0.06), brand.ground][index % 5];
+    return [brand.ground, mixHex(brand.ground, brand.accent, 0.22), mixHex(brand.ground, brand.ink, 0.11), brand.ground, mixHex(brand.ground, brand.accent, 0.32)][index % 5];
   if (style === "editorial")
-    return [brand.ground, mixHex(brand.ground, brand.ink, 0.045), mixHex(brand.ground, brand.accent, 0.14), mixHex(brand.ground, brand.ink, 0.08), brand.ground][index % 5];
-  return [brand.ground, mixHex(brand.ground, brand.accent, 0.12), brand.ground, mixHex(brand.ground, brand.accent, 0.2), brand.ground][index % 5];
+    return [brand.ground, mixHex(brand.ground, brand.ink, 0.12), mixHex(brand.ground, brand.accent, 0.24), brand.ink, brand.ground][index % 5];
+  return [brand.ground, mixHex(brand.ground, brand.accent, 0.2), mixHex(brand.ground, brand.ink, 0.12), brand.accent, brand.ground][index % 5];
+};
+export const carouselDirectionLayout = (
+  plan: CarouselPlan,
+  index: number,
+  fallback: NonNullable<CarouselPlan["cards"][number]["layout"]>,
+): NonNullable<CarouselPlan["cards"][number]["layout"]> => {
+  const approach = plan.creativeDirections?.find(
+    (direction) => direction.id === plan.selectedDirectionId,
+  )?.visualApproach;
+  if (!approach || approach === "product") return fallback;
+  const pictureMode = plan.mode === "picture" || plan.mode === "information";
+  const sequence =
+    approach === "symbolic"
+      ? pictureMode
+        ? (["poster", "split", "caption", "poster", "split"] as const)
+        : (["quote", "diagram", "list", "poster", "quote"] as const)
+      : pictureMode
+        ? (["caption", "hero", "split", "caption", "hero"] as const)
+        : (["caption", "split", "hero", "caption", "split"] as const);
+  return sequence[index % sequence.length];
 };
 export const inferSubject = (
   brief: string,

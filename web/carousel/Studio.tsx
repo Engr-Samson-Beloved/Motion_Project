@@ -45,6 +45,7 @@ import {
 } from "../lib/storage";
 import { CarouselCard, cardLayout } from "./Card";
 import { carouselPromptSamples } from "../lib/carousel-samples";
+import { carouselExamples, type CarouselExample } from "../lib/carousel-examples";
 import { FactCheckNotice } from "./FactCheckNotice";
 import { cardPng, zipFiles } from "./export";
 import "./carousel.css";
@@ -286,6 +287,38 @@ export function CarouselStudio({
     if (plan) history.current.push(plan);
     setPlan(next);
     setError("");
+  };
+  const loadPromptSample = (sample: (typeof carouselPromptSamples)[number]) => {
+    setPromptHistory((previous) => rememberCarouselPrompt(previous, brief));
+    setBrief(sample.prompt);
+    setPlan(null);
+    setCount(sample.cards);
+    setMode(sample.mode);
+    setStyle(sample.style);
+    setBrand({ ...emberBrand, name: "" });
+    setStyleWasChosen(true);
+    setPaletteWasChosen(false);
+    setMedia([]);
+    setSelected(0);
+    setTopics([]);
+    setNotice("Sample prompt loaded. No AI request was made.");
+  };
+  const openCarouselExample = (sample: CarouselExample) => {
+    setPromptHistory((previous) => rememberCarouselPrompt(previous, brief));
+    setBrief(sample.prompt);
+    change(sample.plan);
+    setBrand(sample.brand);
+    setCount(sample.plan.cards.length as 1 | 3 | 5);
+    setMode(sample.plan.mode);
+    setStyle(sample.plan.style);
+    setStyleWasChosen(true);
+    setPaletteWasChosen(true);
+    setMedia([]);
+    setSelected(0);
+    setTopics([]);
+    setEdit("");
+    setNotice(`${sample.title} is ready to edit. No AI request was made.`);
+    window.setTimeout(() => cards.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
   };
   const display =
       plan ||
@@ -880,6 +913,37 @@ export function CarouselStudio({
               <button onClick={() => abort.current?.abort()}>Stop</button>
             )}
           </div>
+          <section className="carousel-example-library" aria-labelledby="carousel-example-heading">
+            <h2 id="carousel-example-heading">Explore example boards</h2>
+            <p>Open an editable sample with its story, artwork and three visual directions. Opening one is free; use its prompt when you want the AI to build a fresh version for your brand.</p>
+            <div className="carousel-example-grid">
+              {carouselExamples.map((example) => {
+                const previewIndices = [0, 2, 4];
+                return (
+                  <article className="carousel-example-card" key={example.id}>
+                    <div className="carousel-example-preview" aria-label={`${example.title} preview`}>
+                      {previewIndices.map((index) => (
+                        <div className="carousel-example-frame" key={index}>
+                          <CarouselCard
+                            plan={example.plan}
+                            brand={example.brand}
+                            index={index}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                    <small>{example.label}</small>
+                    <h3>{example.title}</h3>
+                    <p>{example.prompt}</p>
+                    <div className="carousel-example-actions">
+                      <button type="button" disabled={busy || imageBusy} onClick={() => openCarouselExample(example)}>Open editable example</button>
+                      <button type="button" disabled={busy || imageBusy} onClick={() => loadPromptSample({ id: example.id, title: example.title, label: example.label, prompt: example.prompt, cards: 5, mode: example.plan.mode, style: example.plan.style })}>Use its prompt</button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
           <details className="carousel-prompt-samples">
             <summary>Try a sample prompt</summary>
             <p>These starters are based on carousel examples already made in the studio. Loading one is free; it only fills the editor.</p>
@@ -889,16 +953,7 @@ export function CarouselStudio({
                   type="button"
                   key={sample.id}
                   disabled={busy || imageBusy}
-                  onClick={() => {
-                    setPromptHistory((previous) => rememberCarouselPrompt(previous, brief));
-                    setBrief(sample.prompt);
-                    setCount(sample.cards);
-                    setMode(sample.mode);
-                    setStyle(sample.style);
-                    setStyleWasChosen(true);
-                    setTopics([]);
-                    setNotice("Sample prompt loaded. No AI request was made.");
-                  }}
+                  onClick={() => loadPromptSample(sample)}
                 >
                   <small>{sample.label}</small>
                   <strong>{sample.title}</strong>

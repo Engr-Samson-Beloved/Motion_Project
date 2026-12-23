@@ -507,6 +507,7 @@ const {
   inferCarouselStyle,
   creativeDirectionStyle,
   carouselCardBackground,
+  carouselDirectionLayout,
   inferIllustrationScene,
   inferSubject,
   subjectMatchesBrief,
@@ -839,6 +840,32 @@ assert.deepEqual(directionStyles, ["editorial", "collage", "minimal"]);
 assert.equal(
   creativeDirectionStyle("blueprint", "environmental", "Use a blueprint style with technical line art."),
   "blueprint",
+);
+const directionLayoutSequences = ["product", "symbolic", "environmental"].map((approach) => {
+  const plan = {
+    ...exampleCarousel(5, "picture", "editorial", "portrait"),
+    creativeDirections: [{ id: approach, visualApproach: approach }],
+    selectedDirectionId: approach,
+  };
+  return [0, 1, 2].map((index) =>
+    carouselDirectionLayout(plan, index, "hero"),
+  );
+});
+assert.deepEqual(directionLayoutSequences, [
+  ["hero", "hero", "hero"],
+  ["poster", "split", "caption"],
+  ["caption", "hero", "split"],
+]);
+assert.equal(
+  new Set(
+    ["product", "symbolic", "environmental"].map((approach) =>
+      [0, 1, 2, 3, 4]
+        .map((index) => carouselCardBackground(inferredPalette, "editorial", index, approach))
+        .join("/"),
+    ),
+  ).size,
+  3,
+  "Each visual approach must have its own background rhythm.",
 );
 const subjectPalettes = ["A coffee roaster.", "A florist.", "A planning app.", "A nutrition educator."]
   .map((brief) => inferBrandPalette(brief, { ...NEUTRAL, id: "carousel-ember", name: "", ground: "#f4ecdc", ink: "#382e26", accent: "#b68449" }))
@@ -1377,6 +1404,37 @@ assert.equal(pictureLayout(devicePicturePlan, 1).size, 72);
 assert.ok(devicePictureRenders[0].includes("M230 195H425M230 270H425"));
 assert.ok(devicePictureRenders[1].includes("M238 280H430"));
 assert.ok(devicePictureRenders[2].includes("M262 270L283 291L321 245"));
+const floristDirectionPlan = {
+  ...exampleCarousel(5, "picture", "collage", "portrait"),
+  subject: "flower",
+  cards: exampleCarousel(5, "picture", "collage", "portrait").cards.map((card) => ({
+    ...card,
+    visualDescription: "A simple flower stem on paper.",
+  })),
+  creativeDirections: ["product", "symbolic", "environmental"].map((visualApproach) => ({
+    id: visualApproach,
+    name: visualApproach,
+    concept: "A different visual story.",
+    motif: "paper curves",
+    visualApproach,
+    scenes: Array.from({ length: 5 }, (_, index) => ({
+      visualDescription: index === 1 ? "Two paper curves meet in open space." : "A paper oval floats beside a small circle.",
+      imagePrompt: "Paper shapes on a calm background.",
+    })),
+  })),
+  selectedDirectionId: "symbolic",
+};
+const selectedSymbolicPicture = renderToStaticMarkup(
+  React.createElement(PictureCard, {
+    plan: floristDirectionPlan,
+    brand: { ...directionTestBrand, ground: "#f4ecdc", ink: "#382e26", accent: "#b87546" },
+    index: 1,
+    media: [],
+  }),
+);
+assert.match(selectedSymbolicPicture, /data-carousel-layout="split"/);
+assert.match(selectedSymbolicPicture, /ellipse cx="125"|path d="M125 385/);
+assert.ok(selectedSymbolicPicture.includes('fill="#b87546"'));
 const unsupportedSerumClaims = factualWarnings(
   { ...p, subject: "bottle", cards: [{ ...p.cards[0], headline: "Restorative stillness", description: "A cooling serum meets skin." }] },
   "A new skincare serum helps people build an evening ritual.",

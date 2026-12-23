@@ -4,6 +4,7 @@ import type { CarouselPlan } from "../lib/carousel";
 import {
   imageSizes,
   carouselCardBackground,
+  carouselDirectionLayout,
   inferIllustrationScene,
   type CarouselMedia,
 } from "../lib/carousel-design";
@@ -35,10 +36,13 @@ export function pictureLayout(plan: CarouselPlan, index: number) {
     [width, height] = imageSizes[plan.format],
     wide = width > height,
     information = plan.mode === "information";
-  const variant = wide
+  const requestedVariant = wide
     ? "split"
     : c.layout ||
       (["hero", "split", "poster", "caption", "hero"] as const)[index % 5];
+  const variant = wide
+    ? "split"
+    : carouselDirectionLayout(plan, index, requestedVariant);
   let box = { x: 72, y: 144, w: width - 144, h: height * 0.26 },
     art = { x: 32, y: height * 0.34, w: width - 64, h: height * 0.58 };
   if (variant === "split") {
@@ -112,6 +116,7 @@ export function pictureLayout(plan: CarouselPlan, index: number) {
     height,
     box,
     art,
+    variant,
     size,
     lines,
     body,
@@ -743,6 +748,40 @@ function SymbolicObject({
         )}
       </g>
     );
+  if (subject === "flower" && /paper|shape|curve|arc|oval|silhouette/.test(sceneIdea))
+    return (
+        <g fill="none" stroke={ink} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
+          {sceneIndex === 0 ? (
+            <>
+              <ellipse cx="250" cy="312" rx="66" ry="122" transform="rotate(-28 250 312)" fill={fill} fillOpacity={outline ? 0 : ".72"} stroke={accent} />
+              <circle cx="390" cy="390" r="24" fill={accent} stroke="none" />
+            </>
+          ) : sceneIndex === 1 ? (
+            <>
+              <path d="M125 385Q220 155 300 330Q380 505 475 275" stroke={accent} strokeWidth="42" />
+              <path d="M160 430Q265 235 340 375Q405 495 455 355" stroke={ink} strokeWidth="8" />
+              <circle cx="300" cy="330" r="18" fill={paper} stroke="none" />
+            </>
+          ) : sceneIndex === 2 ? (
+            <>
+              <path d="M300 390Q180 330 190 190Q315 225 300 390Z" fill={fill} fillOpacity={outline ? 0 : ".45"} stroke={accent} />
+              <path d="M300 390Q420 330 410 190Q285 225 300 390Z" fill={fill} fillOpacity={outline ? 0 : ".72"} stroke={ink} />
+              <circle cx="300" cy="390" r="31" fill={accent} stroke="none" />
+            </>
+          ) : sceneIndex === 3 ? (
+            <>
+              <path d="M115 355Q205 150 300 355Q395 150 485 355Q405 510 300 420Q195 510 115 355Z" fill={fill} fillOpacity={outline ? 0 : ".55"} stroke={accent} />
+              <path d="M185 370Q245 245 300 370Q355 245 415 370" stroke={ink} strokeWidth="12" />
+            </>
+          ) : (
+            <>
+              <path d="M155 360A145 145 0 0 1 445 360" stroke={accent} strokeWidth="34" />
+              <path d="M207 360A93 93 0 0 1 393 360" stroke={ink} strokeWidth="12" />
+              <circle cx="300" cy="360" r="24" fill={accent} stroke="none" />
+            </>
+          )}
+        </g>
+      );
   if (subject === "flower")
     return (
       <g fill="none" stroke={ink} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round">
@@ -1758,7 +1797,12 @@ export function PictureCard({
   const id = useId().replace(/:/g, ""),
     c = plan.cards[index],
     l = pictureLayout(plan, index);
+  const selectedDirection = plan.creativeDirections?.find(
+    (direction) => direction.id === plan.selectedDirectionId,
+  );
+  const directionScene = selectedDirection?.scenes[index];
   const sceneDescription =
+    directionScene?.visualDescription?.trim() ||
     c.visualDescription?.trim() ||
     c.imagePrompt?.trim() ||
     `${c.headline}. ${c.description}`;
@@ -1766,11 +1810,8 @@ export function PictureCard({
   const serumProduct =
     plan.subject === "bottle" &&
     /serum|skincare|skin care|dropper|essence/i.test(productSceneDescription);
-  const selectedDirection = plan.creativeDirections?.find(
-    (direction) => direction.id === plan.selectedDirectionId,
-  );
   const visualApproach = selectedDirection?.visualApproach || "product";
-  const background = carouselCardBackground(brand, plan.style, index),
+  const background = carouselCardBackground(brand, plan.style, index, visualApproach),
     ink = contrastRatio(brand.ink, background) >= 4.5
       ? brand.ink
       : inkOn(background);
@@ -1788,7 +1829,7 @@ export function PictureCard({
       viewBox={`0 0 ${l.width} ${l.height}`}
       data-carousel-card="true"
       data-carousel-style={plan.style}
-      data-carousel-layout={c.layout || "hero"}
+      data-carousel-layout={l.variant}
       aria-label={`Card ${index + 1}: ${c.headline}`}
       role="img"
       style={{ display: "block", width: "100%", height: "auto" }}
