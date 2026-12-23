@@ -1263,6 +1263,11 @@ export function CarouselStudio({
               </table>
             </details>
           </div>
+          {display.cards.length > 1 && (
+            <p className="carousel-strip-help">
+              Swipe or scroll horizontally to browse all {display.cards.length} slides. Select a slide to edit it.
+            </p>
+          )}
           <div className="carousel-strip" ref={cards}>
             {display.cards.map((c, i) => (
               <button

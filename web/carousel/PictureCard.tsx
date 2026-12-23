@@ -114,38 +114,74 @@ export function pictureLayout(plan: CarouselPlan, index: number) {
       plan.brandName.length > 55,
   };
 }
-function Bread({ colour }: { colour: string }) {
+function BreadStoryObject({
+  sceneIndex,
+  accent,
+  paper,
+  ink,
+  outline,
+}: {
+  sceneIndex: number;
+  accent: string;
+  paper: string;
+  ink: string;
+  outline: boolean;
+}) {
+  const product = outline ? "none" : accent;
+  const crumb = outline ? "none" : paper;
+  if (sceneIndex === 1)
+    return (
+      <g stroke={ink} strokeWidth="8" strokeLinejoin="round">
+        <path d="M-24 390Q-4 125 300 92Q598 104 628 388V565H-24Z" fill={product} />
+        <path d="M-8 434Q20 256 300 232Q566 238 610 429V565H-8Z" fill={crumb} />
+        <path d="M35 374Q104 307 172 365M197 330Q265 266 332 324M355 323Q427 278 502 343" fill="none" stroke={outline ? ink : accent} strokeWidth="18" strokeLinecap="round" />
+        <path d="M92 454Q150 429 209 455M279 437Q334 413 395 438M441 462Q492 437 548 462" fill="none" stroke={ink} strokeWidth="5" opacity=".5" />
+        {[0, 1, 2, 3, 4, 5, 6].map((crumbIndex) => (
+          <circle key={crumbIndex} cx={88 + crumbIndex * 68} cy={500 + (crumbIndex % 2) * 24} r="5" fill={outline ? "none" : accent} stroke="none" />
+        ))}
+      </g>
+    );
+  if (sceneIndex === 2)
+    return (
+      <g stroke={ink} strokeWidth="8" strokeLinejoin="round">
+        <ellipse cx="300" cy="482" rx="245" ry="34" fill={outline ? "none" : accent} fillOpacity={outline ? 1 : ".18"} />
+        <path d="M62 382Q300 345 538 382L512 470Q300 523 88 470Z" fill={outline ? "none" : paper} />
+        <path d="M126 365V306Q126 251 194 226Q260 251 255 306V376Q188 402 126 365Z" fill={crumb} />
+        <path d="M261 365V294Q261 238 326 216Q392 238 390 300V374Q322 402 261 365Z" fill={outline ? "none" : accent} fillOpacity={outline ? 1 : ".82"} />
+        <path d="M401 366V309Q401 263 459 241Q517 263 513 318V374Q451 397 401 366Z" fill={crumb} />
+        <path d="M163 331Q184 289 218 279M299 329Q320 280 355 271M436 335Q455 302 482 287" fill="none" stroke={outline ? ink : accent} strokeWidth="9" strokeLinecap="round" />
+      </g>
+    );
+  if (sceneIndex === 3)
+    return (
+      <g>
+        <path d="M52 416Q300 370 548 416L524 508H76Z" fill={outline ? "none" : paper} stroke={ink} strokeWidth="8" />
+        <g transform="translate(10 65) scale(.72) rotate(-8 300 300)">
+          <path d="M65 350Q80 150 310 130Q530 145 545 350Q530 450 300 455Q65 450 65 350Z" fill={product} stroke={ink} strokeWidth="10" />
+          <path d="M145 325Q240 170 310 180M255 365Q335 210 400 220M365 385Q435 265 475 275" fill="none" stroke={outline ? ink : paper} strokeWidth="20" strokeLinecap="round" />
+        </g>
+        <path d="M411 256L515 196Q527 190 535 201L543 214Q548 224 536 232L432 292Z" fill={outline ? "none" : accent} stroke={ink} strokeWidth="7" strokeLinejoin="round" />
+        <path d="M112 314H344" stroke={ink} strokeWidth="6" strokeLinecap="round" opacity=".55" />
+      </g>
+    );
+  if (sceneIndex >= 4)
+    return (
+      <g>
+        <ellipse cx="300" cy="374" rx="244" ry="154" fill={outline ? "none" : paper} stroke={ink} strokeWidth="9" />
+        <ellipse cx="300" cy="374" rx="208" ry="122" fill={outline ? "none" : accent} fillOpacity={outline ? 1 : ".15"} stroke={ink} strokeWidth="4" />
+        <g transform="rotate(10 300 310)">
+          <path d="M82 324Q92 150 300 137Q505 150 518 324Q504 414 300 421Q95 414 82 324Z" fill={product} stroke={ink} strokeWidth="9" />
+          <path d="M171 304Q233 189 299 186M270 336Q335 210 394 212M366 357Q423 270 464 267" fill="none" stroke={outline ? ink : paper} strokeWidth="18" strokeLinecap="round" />
+        </g>
+        <circle cx="162" cy="464" r="7" fill={accent} />
+        <circle cx="420" cy="461" r="6" fill={accent} />
+      </g>
+    );
   return (
     <g>
-      <ellipse
-        cx="300"
-        cy="475"
-        rx="245"
-        ry="32"
-        fill="#152633"
-        opacity=".13"
-      />
-      <path
-        d="M65 350Q80 150 310 130Q530 145 545 350Q530 450 300 455Q65 450 65 350Z"
-        fill={colour}
-      />
-      <path
-        d="M145 325Q240 170 310 180M255 365Q335 210 400 220M365 385Q435 265 475 275"
-        fill="none"
-        stroke="#fff2d2"
-        strokeWidth="20"
-        strokeLinecap="round"
-      />
-      {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-        <circle
-          key={i}
-          cx={125 + i * 55}
-          cy={390 + (i % 3) * 13}
-          r="5"
-          fill="#76411e"
-          opacity=".4"
-        />
-      ))}
+      <ellipse cx="300" cy="475" rx="245" ry="32" fill={outline ? "none" : accent} opacity={outline ? 1 : ".13"} />
+      <path d="M65 350Q80 150 310 130Q530 145 545 350Q530 450 300 455Q65 450 65 350Z" fill={product} stroke={ink} strokeWidth="9" />
+      <path d="M145 325Q240 170 310 180M255 365Q335 210 400 220M365 385Q435 265 475 275" fill="none" stroke={outline ? ink : paper} strokeWidth="20" strokeLinecap="round" />
     </g>
   );
 }
@@ -704,6 +740,16 @@ function DeskProduct({
   ink: string;
   outline: boolean;
 }) {
+  if (subject === "bread")
+    return (
+      <BreadStoryObject
+        sceneIndex={sceneIndex}
+        accent={accent}
+        paper={paper}
+        ink={ink}
+        outline={outline}
+      />
+    );
   if (subject === "pottery")
     return (
       <g stroke={ink} strokeWidth="7" strokeLinejoin="round">
@@ -723,20 +769,31 @@ function DeskProduct({
             <path d="M176 239Q300 280 424 239M194 302Q300 338 406 302M210 385Q300 420 390 385" fill="none" stroke={accent} strokeWidth="9" />
             <path d="M218 263Q290 286 354 263" fill="none" stroke={accent} strokeWidth="5" opacity=".55" />
           </>
-        ) : (
+        ) : sceneIndex === 2 ? (
           <>
             <ellipse cx="300" cy="461" rx="188" ry="30" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".2"} />
             <path d="M128 296Q300 420 472 296L438 422Q300 502 162 422Z" fill={outline ? "none" : paper} />
             <ellipse cx="300" cy="296" rx="172" ry="50" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".18"} />
             <path d="M128 296Q300 372 472 296M159 362Q300 421 441 362M438 222V388" fill="none" stroke={accent} strokeWidth="10" />
           </>
+        ) : sceneIndex === 3 ? (
+          <>
+            <path d="M88 447H512" fill="none" stroke={ink} strokeWidth="12" opacity=".62" />
+            <ellipse cx="300" cy="438" rx="182" ry="24" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".14"} />
+            <path d="M198 210L174 398M225 220L200 403M407 210L430 398" fill="none" stroke={accent} strokeWidth="13" strokeLinecap="round" />
+            <path d="M155 402Q186 370 219 402V430H155ZM382 402Q418 368 452 402V430H382Z" fill={outline ? "none" : paper} />
+            <ellipse cx="300" cy="402" rx="58" ry="24" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".24"} />
+            <path d="M242 402Q300 430 358 402" fill="none" stroke={ink} strokeWidth="7" />
+          </>
+        ) : (
+          <>
+            <ellipse cx="300" cy="466" rx="188" ry="30" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".2"} />
+            <ellipse cx="300" cy="316" rx="176" ry="132" fill={outline ? "none" : paper} />
+            <ellipse cx="300" cy="300" rx="176" ry="114" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".2"} />
+            <ellipse cx="300" cy="300" rx="120" ry="74" fill={outline ? "none" : paper} />
+            <path d="M125 300Q300 369 475 300M170 259Q300 308 430 259" fill="none" stroke={ink} strokeWidth="7" opacity=".52" />
+          </>
         )}
-      </g>
-    );
-  if (subject === "bread")
-    return (
-      <g transform="translate(34 48) scale(.98)">
-        <Bread colour={outline ? "none" : accent} />
       </g>
     );
   if (subject === "coffee" || subject === "tea")
@@ -890,7 +947,15 @@ function GraphicObject({
       </>
     );
   else if (sceneKind === "cup" && subject === "bread")
-    shape = <Bread colour={outline ? "none" : accent} />;
+    shape = (
+      <BreadStoryObject
+        sceneIndex={sceneIndex}
+        accent={accent}
+        paper={paper}
+        ink={ink}
+        outline={outline}
+      />
+    );
   else if (sceneKind === "desk")
     shape = (
       <>
@@ -975,7 +1040,13 @@ function GraphicObject({
         <path d="M112 408Q157 380 194 414M488 408Q443 380 406 414" fill="none" stroke={outline ? ink : accent} strokeWidth="7" strokeLinecap="round" />
         {subject === "bread" ? (
           <g transform="translate(116 190) scale(.58)">
-            <Bread colour={outline ? "none" : accent} />
+            <BreadStoryObject
+              sceneIndex={sceneIndex}
+              accent={accent}
+              paper={paper}
+              ink={ink}
+              outline={outline}
+            />
           </g>
         ) : subject === "bottle" ? (
           <g>
@@ -1045,13 +1116,32 @@ function GraphicObject({
             <path d="M196 219Q300 253 404 219" fill="none" stroke={ink} strokeWidth="8" />
             <path d="M260 165Q300 144 340 165" fill="none" stroke={accent} strokeWidth="8" />
           </>
-        ) : (
+        ) : sceneIndex === 2 ? (
           <>
             <ellipse cx="300" cy="466" rx="206" ry="35" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".2"} />
             <path d="M118 284Q300 420 482 284L448 432Q300 510 152 432Z" fill={fill} />
             <ellipse cx="300" cy="284" rx="182" ry="53" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".2"} />
             <path d="M118 284Q300 365 482 284M151 352Q300 414 449 352M179 412Q300 459 421 412" fill="none" stroke={accent} strokeWidth="11" />
             <path d="M300 288Q321 282 338 292" fill="none" stroke={ink} strokeWidth="6" opacity=".24" />
+          </>
+        ) : sceneIndex === 3 ? (
+          <>
+            <path d="M0 444H600" fill="none" stroke={ink} strokeWidth="12" opacity=".68" />
+            <path d="M68 172V421M68 172H255V421M255 172V285" fill="none" stroke={ink} strokeWidth="8" opacity=".28" />
+            <path d="M72 176L245 350H72Z" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".1"} stroke="none" />
+            <ellipse cx="344" cy="425" rx="146" ry="27" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".18"} />
+            <path d="M214 296H474L449 414Q344 459 239 414Z" fill={fill} />
+            <ellipse cx="344" cy="296" rx="130" ry="38" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".2"} />
+            <path d="M214 296Q344 350 474 296M238 366Q344 405 450 366" fill="none" stroke={accent} strokeWidth="9" />
+          </>
+        ) : (
+          <>
+            <ellipse cx="300" cy="455" rx="214" ry="32" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".2"} />
+            <ellipse cx="300" cy="315" rx="202" ry="142" fill={fill} />
+            <ellipse cx="300" cy="295" rx="202" ry="124" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".22"} />
+            <ellipse cx="300" cy="295" rx="148" ry="88" fill={fill} />
+            <ellipse cx="300" cy="295" rx="106" ry="58" fill={outline ? "none" : accent} fillOpacity={outline ? 0 : ".22"} />
+            <path d="M108 294Q300 378 492 294M166 252Q300 312 434 252" fill="none" stroke={ink} strokeWidth="7" opacity=".5" />
           </>
         )}
       </>
@@ -1183,7 +1273,15 @@ function GraphicObject({
       </>
     );
   else if (subject === "bread")
-    return <Bread colour={outline ? "none" : accent} />;
+    shape = (
+      <BreadStoryObject
+        sceneIndex={sceneIndex}
+        accent={accent}
+        paper={paper}
+        ink={ink}
+        outline={outline}
+      />
+    );
   else
     shape = (
       <>
@@ -1224,6 +1322,7 @@ export function CarouselDirectionArtwork({
   accent,
   paper,
   ink,
+  outline = false,
 }: {
   subject: CarouselPlan["subject"];
   scene: string;
@@ -1233,6 +1332,7 @@ export function CarouselDirectionArtwork({
   accent: string;
   paper: string;
   ink: string;
+  outline?: boolean;
 }) {
   return (
     <svg width="600" height="600" viewBox="0 0 600 600" aria-hidden="true">
@@ -1245,6 +1345,7 @@ export function CarouselDirectionArtwork({
         accent={accent}
         paper={paper}
         ink={ink}
+        outline={outline}
       />
     </svg>
   );
@@ -1448,7 +1549,13 @@ export function PictureCard({
             </svg>
           ) : plan.subject === "bread" ? (
             <svg width={art.w} height={art.h} viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice">
-              <Bread colour={brand.accent} />
+              <BreadStoryObject
+                sceneIndex={index}
+                accent={brand.accent}
+                paper={background}
+                ink={ink}
+                outline={false}
+              />
             </svg>
           ) : (
             <g

@@ -196,4 +196,26 @@ The current component output was saved as editable SVG cards in `outputs/design-
 | Export and browser rendering | Not scored | React SVG output was inspected through Quick Look, not the app's browser PNG export. |
 | Scroll-stop impact | Not scored | Customer feedback in a real feed is still needed. |
 
-The development app is available at `http://127.0.0.1:5173/carousel`. Remaining work includes checking the current components in the actual browser export flow, visually reviewing the text/story path with a recent saved plan, and adding more live subject coverage without spending model calls on changes that can be verified from a saved plan.
+The development app is available at `http://127.0.0.1:5173/carousel`. At the time of this replay, browser export and the latest text/story layouts were still open checks; the dated final verification below supersedes that status.
+
+## Final five-card browser verification — 23 December 2026
+
+I ran the local customer-facing Brand Studio with the built-in fictional bakery brief through three five-card modes: picture-led, text-led and connected story. The same bakery subject develops across each set. In the picture-led export, the artwork advances from a hero loaf to crust detail, shared slices, a cut loaf with knife and a plated overhead close. The text and story exports preserve the same five-part arc. The three previews are visibly different in typography, layout and artwork treatment: Tactile studio, Cut-paper collage and Graphic linework.
+
+I downloaded and inspected each customer-facing ZIP. Each contains five full-size slide PNGs plus editable `storyboard.json`. The browser workspace and exported slides were visually reviewed; the runs reported no page exceptions or warning panel. These checks used the offline built-in example plan. They did not call the storyboard model; only the configured brand-image availability check appeared in the browser network log, so this verification spent no model tokens. This adds real browser export evidence for the current components, but it is not a fresh AI-generated result for an arbitrary customer prompt.
+
+The browser review also showed that the horizontally scrollable slide row exposed only part of a five-card set at the captured desktop width. The workspace now tells customers to swipe or scroll through all slides and select a slide to edit. The card size remains readable, and the complete set remains available in the scrollable row.
+
+| Category | Score | Evidence and remaining gap |
+| --- | ---: | --- |
+| Story connection | 8/10 | Opening, detail, shared moment and invitation read in sequence; a generic built-in sample cannot establish that every short prompt gets an equally strong arc. |
+| Subject progression | 8/10 | Five visibly different bread treatments appear in picture-led output, including a close detail and an overhead ending; the art remains procedural vector illustration. |
+| Composition | 8/10 | Large artwork, split and full-image layouts, and a restrained palette make a coherent set; it lacks photographic texture and audience-specific judgement. |
+| Typography | 8/10 | Clear headline hierarchy and readable two-line hooks on the checked sample; longer customer copy and more fonts still need broader browser coverage. |
+| Style distinction | 8/10 | All three options change type and illustration grammar as well as colour; customer taste has not yet confirmed which options feel meaningfully different. |
+| Copy and export trust | 9/10 | This sample displayed no fact warning; all three ZIPs contained five PNGs and storyboard JSON. This does not prove all generated claims are safe. |
+| Scroll-stop impact | Not scored | Requires customer feedback in a feed; preview quality cannot establish it. |
+
+The latest picture-led browser capture and slides are in `outputs/design-study/browser-picture-final-v2/`; the text-led and connected-story captures are in `outputs/design-study/browser-text-final/` and `outputs/design-study/browser-story-final/`. The core gates passed after the final edits: `npm run build`, `npm run check:carousel`, `npm run lint`, and `git diff --check`. The build still reports its existing large-chunk and Remotion `use client` notices; the carousel checker reports the existing JSX-transform advisory.
+
+The original unresolved browser-export check is now closed for these built-in examples. Still unproven: consistent quality from fresh AI generations across unrelated customer subjects, realistic image generation while the configured image quota is unavailable, and whether customers find the designs compelling enough to stop scrolling. No human approval or rejection has been recorded yet.

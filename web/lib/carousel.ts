@@ -343,7 +343,7 @@ export function exampleCarousel(
     ],
     ["Hear the crust crack.", "Golden outside. Soft at the centre.", "path"],
     ["Pass around the warm middle.", "One more slice, shared slowly.", "leaf"],
-    ["Leave room for a little more.", "Bread, butter and an easy moment.", "spark"],
+    ["Leave room for a little more.", "Bread, butter and a moment to share.", "spark"],
     ["Come by for something warm.", "Hearth & Crumb · A fictional bakery.", "arrow"],
   ];
   const selected =

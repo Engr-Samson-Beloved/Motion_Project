@@ -87,7 +87,7 @@ export function cardLayout(plan: CarouselPlan, index: number) {
   }
   const c = plan.cards[index],
     height = imageSizes[plan.format][1],
-    serif = plan.style === "editorial",
+    serif = plan.style === "editorial" || plan.style === "studio",
     hasCreativeDirections = plan.creativeDirections?.length === 3;
   let size = hasCreativeDirections
     ? plan.style === "bold"
@@ -96,7 +96,7 @@ export function cardLayout(plan: CarouselPlan, index: number) {
     : plan.style === "bold"
       ? 116
       : 106;
-  const textWidth = hasCreativeDirections ? 480 : 850;
+  const textWidth = hasCreativeDirections ? 520 : 850;
   let lines = wrapCardText(c.headline, textWidth, size, serif);
   const descriptions = wrapCardText(
     plan.mode === "story" ? c.description : "",
@@ -109,6 +109,10 @@ export function cardLayout(plan: CarouselPlan, index: number) {
     top -
     240 -
     (descriptions.length ? 76 + Math.min(descriptions.length, 4) * 44 : 0);
+  while (hasCreativeDirections && size > 64 && lines.length > 2) {
+    size -= 2;
+    lines = wrapCardText(c.headline, textWidth, size, serif);
+  }
   while (
     size > 48 &&
     (lines.length > 3 || lines.length * size * 1.08 > available)
@@ -152,27 +156,69 @@ export const CarouselCard: FC<{
   const c = plan.cards[index],
     l = cardLayout(plan, index),
     bold = plan.style === "bold",
+    serif = plan.style === "editorial" || plan.style === "studio",
     minimal = plan.style === "minimal";
   const direction = plan.creativeDirections?.find(
     (item) => item.id === plan.selectedDirectionId,
   );
   const directionScene = direction?.scenes[index];
-  const background = bold && index % 2 === 1 ? brand.accent : brand.ground,
+  const sceneDescription =
+    directionScene?.visualDescription ||
+    c.visualDescription ||
+    c.imagePrompt ||
+    c.description ||
+    c.headline;
+  const approach = direction?.visualApproach || "product";
+  const motif = direction?.motif || plan.motif;
+  const hasIllustration = Boolean(directionScene || plan.subject);
+  const collage = plan.style === "collage";
+  const blueprint = plan.style === "blueprint";
+  const studio = plan.style === "studio";
+  const background = (bold || collage) && index % 2 === 1 ? brand.accent : brand.ground,
     ink = contrast(background),
     accent = contrast(brand.accent) === ink ? brand.accent : ink;
+  const artY = Math.max(260, l.height - 690);
+  const artScale = collage ? 0.82 : blueprint ? 0.72 : 0.8;
+  const decorationId = `story-${plan.style}-${index}`;
   const x = 90,
     headlineTop = plan.mode === "story" ? 390 : 250 + (index % 2) * 90,
     headlineY = headlineTop + l.size;
   return (
     <svg
       data-carousel-card="true"
+      data-carousel-style={plan.style}
       xmlns="http://www.w3.org/2000/svg"
       viewBox={`0 0 1080 ${l.height}`}
       role="img"
       aria-label={`Card ${index + 1}: ${c.headline}`}
       style={{ display: "block", width: "100%", height: "auto" }}
     >
+      {blueprint && (
+        <defs>
+          <pattern
+            id={`${decorationId}-grid`}
+            width="44"
+            height="44"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M44 0H0V44"
+              fill="none"
+              stroke={ink}
+              strokeWidth="1"
+              opacity=".12"
+            />
+          </pattern>
+        </defs>
+      )}
       <rect width="1080" height={l.height} fill={background} />
+      {blueprint && (
+        <rect
+          width="1080"
+          height={l.height}
+          fill={`url(#${decorationId}-grid)`}
+        />
+      )}
       {!minimal && (
         <>
           <circle
@@ -192,6 +238,36 @@ export const CarouselCard: FC<{
             opacity=".25"
           />
         </>
+      )}
+      {studio && hasIllustration && (
+        <ellipse
+          cx="800"
+          cy={l.height - 480}
+          rx="255"
+          ry="215"
+          fill={brand.accent}
+          opacity=".1"
+        />
+      )}
+      {collage && (
+        <>
+          <path
+            d={`M620 ${l.height - 660}L1080 ${l.height - 710}V${l.height - 170}L690 ${l.height - 105}Z`}
+            fill={ink}
+            opacity=".12"
+          />
+          <path
+            d={`M${index % 2 ? 540 : 760} ${l.height - 590}L1060 ${l.height - 640}L1040 ${l.height - 260}L${index % 2 ? 600 : 720} ${l.height - 210}Z`}
+            fill={background === brand.accent ? brand.ground : brand.accent}
+            opacity=".52"
+          />
+        </>
+      )}
+      {blueprint && (
+        <g stroke={accent} fill="none" opacity=".55">
+          <path d={`M610 ${l.height - 660}H1010M610 ${l.height - 650}V${l.height - 270}M1010 ${l.height - 650}V${l.height - 270}`} />
+          <path d={`M600 ${l.height - 620}H620M600 ${l.height - 560}H620M1000 ${l.height - 620}H1020M1000 ${l.height - 560}H1020`} />
+        </g>
       )}
       <text
         x={x}
@@ -215,20 +291,21 @@ export const CarouselCard: FC<{
         {String(plan.cards.length).padStart(2, "0")}
       </text>
       <path d="M90 125H990" stroke={ink} opacity=".2" />
-      {direction && directionScene && (
+      {hasIllustration && (
         <g
-          transform={`translate(580 ${Math.max(260, l.height - 690)}) scale(.68)`}
-          opacity=".9"
+          transform={`translate(580 ${artY}) scale(${artScale})`}
+          opacity={blueprint ? ".8" : ".95"}
         >
           <CarouselDirectionArtwork
             subject={plan.subject}
-            scene={directionScene.visualDescription}
+            scene={sceneDescription}
             sceneIndex={index}
-            approach={direction.visualApproach}
-            motif={direction.motif || plan.motif}
+            approach={approach}
+            motif={motif}
             accent={brand.accent}
-            paper={background}
+            paper={collage && background === brand.accent ? brand.ground : background}
             ink={ink}
+            outline={blueprint}
           />
         </g>
       )}
@@ -260,11 +337,15 @@ export const CarouselCard: FC<{
         fill={ink}
         fontFamily={
           plan.fontFamily ||
-          (plan.style === "editorial" ? "Georgia, serif" : "Arial, sans-serif")
+          (serif
+            ? "Georgia, serif"
+            : blueprint
+              ? "Courier New, monospace"
+              : "Arial, sans-serif")
         }
         fontSize={l.size}
-        fontWeight={bold ? 800 : plan.style === "minimal" ? 500 : 400}
-        letterSpacing={bold ? -4 : -1}
+        fontWeight={bold || collage ? 800 : plan.style === "minimal" ? 500 : 400}
+        letterSpacing={blueprint ? 0 : bold || collage ? -4 : -1}
       >
         {l.lines.map((line, i) => (
           <tspan key={i} x={x} y={headlineY + i * l.size * 1.08}>

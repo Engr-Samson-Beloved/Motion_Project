@@ -198,7 +198,7 @@ const { zipFiles } = require("../web/carousel/export.ts");
       ink: "#173b32",
     }),
   );
-  assert.match(breadArtwork, /M65 350/);
+  assert.match(breadArtwork, /M62 382/);
   assert.doesNotMatch(breadArtwork, /M152 252H424/);
   const teaDeskArtwork = renderToStaticMarkup(
     React.createElement(CarouselDirectionArtwork, {
@@ -290,7 +290,7 @@ const { zipFiles } = require("../web/carousel/export.ts");
     Buffer.from(await zip.arrayBuffer()),
   );
   console.log(
-    `Carousel: 24 count/mode/style/format combinations, ${visualFamilies} subject/approach renders, picture/text device and serum scene progression, rendered fact-check panel, safe text layout, malformed output and ZIP fixture passed.`,
+    `Carousel: 24 count/mode/style/format combinations, ${visualFamilies} subject/approach renders, connected five-stage bread and pottery, distinct text/story styles, device and serum progression, fact-check panel, safe layout, malformed output and ZIP fixture passed.`,
   );
 })().catch((e) => {
   console.error(e);
@@ -299,10 +299,50 @@ const { zipFiles } = require("../web/carousel/export.ts");
 
 const { resizeCarousel } = require("../web/lib/carousel.ts");
 const five = exampleCarousel(5, "story", "editorial", "portrait");
+assert.doesNotMatch(five.cards[3].description, /\beasy\b/i);
 const directedFive = {
   ...five,
   creativeDirections: withFiveDirectionScenes(five.cards.length),
 };
+const fivePotteryTitles = [
+  "Formed from Clay",
+  "The Cobalt Glaze",
+  "The Finished Bowl",
+  "Tools Shape the Next Piece",
+  "A Bowl for the Table",
+];
+const fivePotteryStory = {
+  ...directedFive,
+  subject: "pottery",
+  title: "Cobalt Bowl Five Card Check",
+  selectedDirectionId: directedFive.creativeDirections[0].id,
+  cards: directedFive.cards.map((card, index) => ({
+    ...card,
+    eyebrow: ["New Release", "Material Detail", "Studio Collection", "Studio Collection", "Studio Collection"][index],
+    headline: fivePotteryTitles[index],
+    description: [
+      "A new studio bowl shaped in raw clay.",
+      "A close look at the blue glaze surface and texture.",
+      "Explore the completed cobalt-glazed bowl.",
+      "A worktable gathers the small details around the bowl.",
+      "Let one cobalt form hold the final frame.",
+    ][index],
+  })),
+};
+for (let index = 0; index < fivePotteryStory.cards.length; index++) {
+  const layout = cardLayout(fivePotteryStory, index);
+  assert.ok(layout.lines.length <= 2, `${fivePotteryTitles[index]} should scan in at most two headline lines.`);
+  assert.equal(layout.overflow, false);
+  const markup = renderToStaticMarkup(
+    React.createElement(CarouselCard, {
+      plan: fivePotteryStory,
+      brand: directionTestBrand,
+      index,
+      media: [],
+    }),
+  );
+  assert.match(markup, /scale\(0\.8\)/);
+}
 function withFiveDirectionScenes(count) {
   return ["one", "two", "three"].map((name, directionIndex) => ({
     id: `direction-${directionIndex + 1}`,
@@ -336,9 +376,48 @@ const narrowTextPlan = {
   creativeDirections: withFiveDirectionScenes(3),
 };
 const narrowTextLayout = cardLayout(narrowTextPlan, 0);
-assert.equal(narrowTextLayout.lines.length, 3);
+assert.equal(narrowTextLayout.lines.length, 2);
 assert.ok(narrowTextLayout.size < 92);
 assert.equal(narrowTextLayout.overflow, false);
+const stylePreviewPlan = {
+  ...exampleCarousel(5, "story", "studio", "portrait"),
+  subject: "bread",
+  cards: exampleCarousel(5, "story", "studio", "portrait").cards.map(
+    (card, index) => ({
+      ...card,
+      visualDescription: [
+        "A loaf opens on a warm bakery table.",
+        "A close look at the crackled crust.",
+        "The loaf is shared at the table.",
+        "Bread waits beside a butter knife.",
+        "A final slice rests on a plate.",
+      ][index],
+    }),
+  ),
+};
+const stylePreviewMarkups = ["studio", "collage", "blueprint"].map((style) =>
+  renderToStaticMarkup(
+    React.createElement(CarouselCard, {
+      plan: { ...stylePreviewPlan, style },
+      brand: {
+        ...directionTestBrand,
+        ground: "#244a83",
+        ink: "#f5ecd9",
+        accent: "#e6ad58",
+      },
+      index: 0,
+      media: [],
+    }),
+  ),
+);
+assert.equal(new Set(stylePreviewMarkups).size, 3);
+assert.match(stylePreviewMarkups[0], /data-carousel-style="studio"/);
+assert.match(stylePreviewMarkups[0], /Georgia, serif/);
+assert.match(stylePreviewMarkups[1], /data-carousel-style="collage"/);
+assert.match(stylePreviewMarkups[1], /font-weight="800"/);
+assert.match(stylePreviewMarkups[2], /data-carousel-style="blueprint"/);
+assert.match(stylePreviewMarkups[2], /story-blueprint-0-grid/);
+assert.match(stylePreviewMarkups[2], /Courier New, monospace/);
 
 const {
   enrichPlan,
@@ -782,6 +861,63 @@ const potteryGlazeDetail = renderToStaticMarkup(
 );
 assert.ok(potteryGlazeDetail.includes("M-70 274Q300 144 670 274"));
 assert.ok(!potteryGlazeDetail.includes("M164 205H436"));
+const fivePotteryScenes = [
+  "Fresh clay opens on the wheel.",
+  "Macro close-up of the cobalt glaze at the rim.",
+  "One finished cobalt bowl takes focus.",
+  "A bowl and glaze brushes rest on the worktable.",
+  "An overhead view settles on the finished bowl at the worktable.",
+].map((scene, sceneIndex) =>
+  renderToStaticMarkup(
+    React.createElement(CarouselDirectionArtwork, {
+      subject: "pottery",
+      scene,
+      sceneIndex,
+      approach: "product",
+      motif: "One bowl moves from raw clay to finished glaze.",
+      accent: "#3e6f9a",
+      paper: "#f4ecdc",
+      ink: "#382e26",
+    }),
+  ),
+);
+assert.equal(new Set(fivePotteryScenes).size, 5);
+const fiveBreadScenes = Array.from({ length: 5 }, (_, sceneIndex) =>
+  renderToStaticMarkup(
+    React.createElement(CarouselDirectionArtwork, {
+      subject: "bread",
+      scene: [
+        "A golden loaf anchors the opening.",
+        "A macro study of the crackled crust.",
+        "Three slices gather for sharing.",
+        "Bread rests with a butter knife on the table.",
+        "An overhead loaf holds the closing frame.",
+      ][sceneIndex],
+      sceneIndex,
+      approach: "product",
+      motif: "One loaf moves from the oven to the table.",
+      accent: "#b87546",
+      paper: "#f4ecdc",
+      ink: "#382e26",
+    }),
+  ),
+);
+assert.equal(new Set(fiveBreadScenes).size, 5);
+const breadPicturePlan = {
+  ...exampleCarousel(5, "picture", "studio", "portrait"),
+  subject: "bread",
+};
+const breadPictureRenders = breadPicturePlan.cards.map((_, index) =>
+  renderToStaticMarkup(
+    React.createElement(PictureCard, {
+      plan: breadPicturePlan,
+      brand: directionTestBrand,
+      index,
+      media: [],
+    }),
+  ),
+);
+assert.equal(new Set(breadPictureRenders).size, 5);
 const potteryOnWorktable = renderToStaticMarkup(
   React.createElement(CarouselDirectionArtwork, {
     subject: "pottery",
