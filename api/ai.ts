@@ -9,7 +9,7 @@ const MAX_OUTPUT_TOKENS = 12000;
 const DEFAULT_MODEL = "openrouter/free";
 const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash";
 const DEFAULT_FREEMODEL_MODEL = "deepseek-v4.1-flash-1017";
-const FREEMODEL_TIMEOUT_BY_EFFORT = { good: 60_000, better: 90_000, best: 120_000 } as const;
+const FREEMODEL_TIMEOUT_BY_EFFORT = { good: 90_000, better: 120_000, best: 150_000 } as const;
 const WINDOW_MS = 60_000;
 const REQUESTS_PER_WINDOW = 8;
 const isCapacityResponse = (status: number | undefined) =>

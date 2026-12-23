@@ -858,7 +858,7 @@ assert.equal(
 );
 assert.deepEqual(
   ["good", "better", "best"].map((effort) => freemodelTimeoutForEffort(effort)),
-  [60_000, 90_000, 120_000],
+  [90_000, 120_000, 150_000],
 );
 assert.equal(freemodelTimeoutForEffort("good", "45000"), 45_000);
 assert.equal(freemodelTimeoutForEffort("best", "999999"), 180_000);

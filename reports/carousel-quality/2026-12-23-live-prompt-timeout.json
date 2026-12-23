@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-23",
+  "kind": "live-generation-smoke-check",
+  "provider": "freemodel",
+  "model": "deepseek-v4.1-flash-1017",
+  "effort": "good",
+  "case": {
+    "id": "small-coffee-picture",
+    "mode": "picture",
+    "cardCount": 5,
+    "prompt": "I run a small coffee roaster. Make a 5-card picture-led carousel about the first coffee of a busy morning. No photos or brand assets. Keep claims grounded and end with an invitation to explore the blend."
+  },
+  "result": {
+    "httpStatus": 504,
+    "elapsedMs": 60037,
+    "completedOutputReceived": false,
+    "usageReceiptReceived": false,
+    "providerProcessingStatus": "unknown",
+    "automaticRetryAttempted": false
+  },
+  "evaluation": {
+    "schemaValidation": "not_run",
+    "renderInspection": "not_run",
+    "reason": "The provider timed out before returning a complete result."
+  },
+  "nextStep": "Re-run this case after provider availability is confirmed; do not count this as a successful design."
+}
