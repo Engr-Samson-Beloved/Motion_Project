@@ -189,15 +189,18 @@ function BreadStoryObject({
     );
   if (sceneIndex >= 4)
     return (
-      <g>
-        <ellipse cx="300" cy="374" rx="244" ry="154" fill={outline ? "none" : paper} stroke={ink} strokeWidth="9" />
-        <ellipse cx="300" cy="374" rx="208" ry="122" fill={outline ? "none" : accent} fillOpacity={outline ? 1 : ".15"} stroke={ink} strokeWidth="4" />
-        <g transform="rotate(10 300 310)">
-          <path d="M82 324Q92 150 300 137Q505 150 518 324Q504 414 300 421Q95 414 82 324Z" fill={product} stroke={ink} strokeWidth="9" />
-          <path d="M171 304Q233 189 299 186M270 336Q335 210 394 212M366 357Q423 270 464 267" fill="none" stroke={outline ? ink : paper} strokeWidth="18" strokeLinecap="round" />
-        </g>
-        <circle cx="162" cy="464" r="7" fill={accent} />
-        <circle cx="420" cy="461" r="6" fill={accent} />
+      <g stroke={ink} strokeWidth="8" strokeLinejoin="round">
+        <path d="M54 438Q300 355 546 438L520 514H80Z" fill={outline ? "none" : paper} />
+        <path d="M91 405Q300 476 509 405L486 499Q300 548 114 499Z" fill={outline ? "none" : accent} fillOpacity={outline ? 1 : ".18"} />
+        {[[-116, -14, -23], [0, 0, 8], [116, 14, 25]].map(([offsetX, offsetY, angle], sliceIndex) => (
+          <g key={sliceIndex} transform={`translate(${offsetX} ${offsetY}) rotate(${angle} 300 320)`}>
+            <path d="M221 318Q224 264 300 242Q376 264 379 318V390Q300 415 221 390Z" fill={product} />
+            <path d="M239 318Q242 278 300 261Q358 278 361 318V376Q300 396 239 376Z" fill={crumb} stroke={outline ? ink : accent} strokeWidth="5" />
+            <path d="M255 315Q278 282 300 278M300 334Q322 297 344 294" fill="none" stroke={outline ? ink : accent} strokeWidth="9" strokeLinecap="round" />
+          </g>
+        ))}
+        <path d="M93 405Q300 473 507 405" fill="none" strokeWidth="12" />
+        <path d="M82 470Q300 530 518 470" fill="none" stroke={outline ? ink : paper} strokeWidth="6" opacity=".65" />
       </g>
     );
   return (

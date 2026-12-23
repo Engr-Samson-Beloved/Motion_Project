@@ -524,6 +524,9 @@ export function enrichPlan(
     /\b(?:visit|come by|stop by|drop in|swing by)\b/i.test(brief);
   const suppliedAvailability =
     /\b(?:available now|now available|currently available|in stock|sold out|ready to ship|pre[- ]?orders?|limited stock|limited availability)\b/i.test(brief);
+  const normalizeCopy = (copy: string) =>
+    copy.toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const normalizedBrief = normalizeCopy(brief);
   const potteryMethodChecks = [
     { claim: /\b(?:before|after)\s+firing\b/i, supplied: /\bfiring\b/i },
     {
@@ -625,10 +628,21 @@ export function enrichPlan(
   const neutralizeUnverifiedVenue = (copy: string) =>
     suppliedPhysicalInvitation
       ? copy
-      : copy.replace(
-          /\b(?:visit|come by|stop by|drop in|swing by)\s+(?:our|the)\s+(?:shop|store|studio|showroom|location)\b/gi,
-          "Explore the collection",
-        );
+      : copy
+          .replace(
+            /\b(?:come by|stop by|drop in|swing by)\s+for\b/gi,
+            "Make room for",
+          )
+          .split(/(?<=[.!?])\s+/)
+          .filter((sentence) => {
+            const casualVisit = /\b(?:come by|stop by|drop in|swing by)\b/i.test(sentence);
+            const namedVenue =
+              /\bvisit\b/i.test(sentence) &&
+              /\b(?:our|the)\s+(?:shop|store|studio|showroom|location|cafe|café|bakery|workshop|salon|restaurant)\b/i.test(sentence);
+            return !casualVisit && !namedVenue;
+          })
+          .join(" ")
+          .trim();
   const neutralizeUnverifiedAvailability = (copy: string) => {
     if (suppliedAvailability) return copy;
     const availability =
@@ -643,9 +657,10 @@ export function enrichPlan(
       new RegExp(`[^.!?]*${availability.source}[^.!?]*[.!?]?`, "gi"),
       "",
     );
-    return sentenceSafe.replace(/\s{2,}/g, " ").trim() || "Explore the collection.";
+    return sentenceSafe.replace(/\s{2,}/g, " ").trim();
   };
   const usedAssetIds = new Set<string>();
+  const usedGeneratedDescriptions = new Set<string>();
   return {
     ...plan,
     subject: safeSubject,
@@ -690,6 +705,28 @@ export function enrichPlan(
         );
         const assetId = requestedAsset?.id || nextUnusedAsset?.id;
         if (assetId) usedAssetIds.add(assetId);
+        const safeDescription = neutralizeUnverifiedPotteryMethod(
+          neutralizeUnverifiedAvailability(neutralizeUnverifiedVenue(c.description)),
+          potteryStageCopy[stageIndex],
+        );
+        const normalizedDescription = normalizeCopy(safeDescription);
+        const repeatedGeneratedDescription =
+          !!normalizedDescription &&
+          !normalizedBrief.includes(normalizedDescription) &&
+          usedGeneratedDescriptions.has(normalizedDescription);
+        if (
+          normalizedDescription &&
+          !normalizedBrief.includes(normalizedDescription) &&
+          !repeatedGeneratedDescription
+        )
+          usedGeneratedDescriptions.add(normalizedDescription);
+        const safeHeadline = neutralizeUnverifiedPotteryMethod(
+          neutralizeUnverifiedAvailability(neutralizeUnverifiedVenue(c.headline)),
+          "The Form",
+        );
+        const sceneHeadline = (c.visualDescription || "")
+          .split(/[.!?]/, 1)[0]
+          .trim();
         return {
           ...c,
           visualDescription: neutralizeUnverifiedPotteryMethod(
@@ -702,14 +739,14 @@ export function enrichPlan(
               `${c.headline}. Show a ${plan.subject || inferSubject(brief)} as a large ${i % 2 ? "close-up" : "three-quarter view"} subject, no text; leave clear space ${i % 2 ? "on the left" : "at the top"}.`,
             potteryStagePrompts[stageIndex],
           ),
-          headline: neutralizeUnverifiedPotteryMethod(
-            neutralizeUnverifiedAvailability(neutralizeUnverifiedVenue(c.headline)),
-            "The Form",
-          ),
-          description: neutralizeUnverifiedPotteryMethod(
-            neutralizeUnverifiedAvailability(neutralizeUnverifiedVenue(c.description)),
-            potteryStageCopy[stageIndex],
-          ),
+          headline:
+            safeHeadline ||
+            (sceneHeadline
+              ? sceneHeadline.split(/\s+/).slice(0, 8).join(" ")
+              : safeSubject === "abstract"
+                ? "A moment to share."
+                : `A ${safeSubject} moment.`),
+          description: repeatedGeneratedDescription ? "" : safeDescription,
           layout: nextLayout(c.layout, i),
           assetId,
         };

@@ -1179,9 +1179,26 @@ const safeShopInvitation = enrichPlan(
 );
 assert.equal(
   safeShopInvitation.cards[0].description,
-  "Explore the collection to select your everyday bouquet.",
+  "",
 );
 assert.equal(factualWarnings(safeShopInvitation, floristBrief).length, 0);
+const shopInvitationWithSafeLead = enrichPlan(
+  {
+    ...ungroundedShopInvitation,
+    cards: [{
+      ...ungroundedShopInvitation.cards[0],
+      description: "A bouquet for a quiet morning. Visit our shop to select your everyday bouquet.",
+    }],
+  },
+  floristBrief,
+  "story",
+  [],
+);
+assert.equal(
+  shopInvitationWithSafeLead.cards[0].description,
+  "A bouquet for a quiet morning.",
+  "Removing an unsupported physical invitation should preserve safe copy in the same carousel.",
+);
 assert.equal(
   enrichPlan(
     ungroundedShopInvitation,
@@ -1191,6 +1208,37 @@ assert.equal(
   ).cards[0].description,
   "Visit our shop to select your everyday bouquet.",
 );
+const repeatedGeneratedCopy = enrichPlan(
+  {
+    ...p,
+    cards: [
+      { ...p.cards[0], description: "A bloom opens toward the morning light." },
+      { ...p.cards[1], description: "A bloom opens toward the morning light." },
+      { ...p.cards[2], description: "A stem settles into a clear glass vase." },
+    ],
+  },
+  floristBrief,
+  "picture",
+  [],
+);
+assert.equal(repeatedGeneratedCopy.cards[0].description, "A bloom opens toward the morning light.");
+assert.equal(repeatedGeneratedCopy.cards[1].description, "");
+assert.equal(repeatedGeneratedCopy.cards[2].description, "A stem settles into a clear glass vase.");
+const requestedRepeatedCopy = enrichPlan(
+  {
+    ...p,
+    cards: [
+      { ...p.cards[0], description: "Keep this refrain." },
+      { ...p.cards[1], description: "Keep this refrain." },
+      { ...p.cards[2], description: "A stem settles into a clear glass vase." },
+    ],
+  },
+  `${floristBrief} Use the exact refrain “Keep this refrain.” on every card.`,
+  "picture",
+  [],
+);
+assert.equal(requestedRepeatedCopy.cards[0].description, "Keep this refrain.");
+assert.equal(requestedRepeatedCopy.cards[1].description, "Keep this refrain.");
 const potteryAvailabilityBrief = "A small ceramics studio introduces a cobalt-glazed bowl.";
 const ungroundedPotteryAvailability = {
   ...p,
@@ -1217,6 +1265,19 @@ const safePotteryAvailability = enrichPlan(
 assert.equal(
   safePotteryAvailability.cards[0].description,
   "Explore the completed cobalt-glazed bowl.",
+);
+assert.equal(
+  enrichPlan(
+    {
+      ...ungroundedPotteryAvailability,
+      cards: [{ ...ungroundedPotteryAvailability.cards[0], description: "Available now." }],
+    },
+    potteryAvailabilityBrief,
+    "picture",
+    [],
+  ).cards[0].description,
+  "",
+  "Removing unsupported availability should not replace it with generic collection copy.",
 );
 assert.equal(factualWarnings(safePotteryAvailability, potteryAvailabilityBrief).length, 0);
 assert.equal(

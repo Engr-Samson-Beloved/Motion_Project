@@ -787,10 +787,15 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
         if (!controller.signal.aborted) {
           const message = thrown instanceof Error ? thrown.message : String(thrown);
           setError(message);
-          const customerMessage = /\b(?:429|502|503|timeout|network|temporarily unavailable|too many requests|could not be reached)\b/i.test(message)
-            ? "The included AI is busy or temporarily unavailable. Your idea is still here—please try again in a moment."
+          const usageUnknown = /may still have processed|usage[^.\n]*unknown|did not report token usage|provider processing status is unknown/i.test(message);
+          const customerMessage = usageUnknown
+            ? "The AI connection stopped before a complete answer arrived. Your prompt, any saved partial output and completed stages are still here. The provider did not confirm usage for this attempt, so check its usage page before retrying; I did not send a second request."
+            : /\b(?:429|503|temporarily unavailable|too many requests)\b/i.test(message)
+              ? "The included AI is busy or temporarily unavailable. Your idea is still here—please try again in a moment."
             : /without an answer|without returning any usable text|returned no text|no automatic second request/i.test(message)
-              ? "The model did not return an answer this time. No automatic retry was sent. If you try again, I’ll use any partial output saved on this device; your idea is still here."
+              ? "The model returned no usable text. Your idea is still here. Any streamed partial output is saved on this device and will be used if you continue; no automatic retry was sent."
+              : /\b(?:502|timeout|network|could not be reached)\b/i.test(message)
+                ? "The AI connection ended before a complete result arrived. Your prompt and completed stages are still here. No automatic retry was sent."
             : /JSON scene plan|scene plan|unknown visual kind|needs \d+ to \d+ scenes/i.test(message)
               ? "The AI returned a storyboard we could not safely use. Your idea is still here—please try again and I’ll build a fresh version."
               : "I couldn’t finish this video yet. Your idea is still here; please try again, and only shorten it if the message says it is too long.";
