@@ -84,33 +84,40 @@ export function pictureLayout(plan: CarouselPlan, index: number) {
   }
   const font =
     plan.fontFamily ||
-    (plan.style === "collage"
-      ? "Impact, sans-serif"
-      : plan.style === "blueprint"
-        ? "Courier New, monospace"
-        : "Georgia, serif");
+    ({
+      editorial: "Georgia, serif",
+      bold: "Arial Black, Impact, sans-serif",
+      minimal: "Arial, Helvetica, sans-serif",
+      studio: "Avenir Next, Arial, sans-serif",
+      collage: "Arial Black, Impact, sans-serif",
+      blueprint: "Courier New, monospace",
+    } satisfies Record<CarouselPlan["style"], string>)[plan.style];
   let size = information
     ? 62
     : wide || variant === "split"
       ? 72
-      : plan.style === "collage"
+      : plan.style === "bold" || plan.style === "collage"
         ? 96
-        : 86;
+        : plan.style === "minimal"
+          ? 78
+          : plan.style === "studio"
+            ? 82
+            : 86;
   const body = wrapCardText(c.description, box.w, information ? 30 : 29);
   const reserve = c.description
     ? body.length * (information ? 42 : 40) + 38
     : 0;
-  let lines = wrapCardText(c.headline, box.w, size, plan.style === "studio");
+  let lines = wrapCardText(c.headline, box.w, size, plan.style === "editorial");
   const maxHeadlineLines = variant === "split" ? 3 : 2;
   if (plan.creativeDirections?.length === 3) {
     while (size > 48 && lines.length > maxHeadlineLines) {
       size -= 2;
-      lines = wrapCardText(c.headline, box.w, size, plan.style === "studio");
+      lines = wrapCardText(c.headline, box.w, size, plan.style === "editorial");
     }
   }
   while (size > 48 && lines.length * size * 1.08 + reserve > box.h) {
     size -= 2;
-    lines = wrapCardText(c.headline, box.w, size, plan.style === "studio");
+    lines = wrapCardText(c.headline, box.w, size, plan.style === "editorial");
   }
   return {
     width,
@@ -1986,6 +1993,8 @@ export function PictureCard({
       data-carousel-card="true"
       data-carousel-style={plan.style}
       data-carousel-layout={l.variant}
+      data-carousel-approach={visualApproach}
+      data-carousel-surface={background}
       aria-label={`Card ${index + 1}: ${c.headline}`}
       role="img"
       style={{ display: "block", width: "100%", height: "auto" }}
@@ -2184,9 +2193,25 @@ export function PictureCard({
       <text
         fill={ink}
         fontFamily={l.font}
-        fontWeight={plan.style === "collage" ? 800 : 400}
+        fontWeight={
+          plan.style === "bold" || plan.style === "collage"
+            ? 800
+            : plan.style === "studio"
+              ? 600
+              : plan.style === "minimal"
+                ? 500
+                : 400
+        }
         fontSize={l.size}
-        letterSpacing={plan.style === "blueprint" ? -1 : -2}
+        letterSpacing={
+          plan.style === "blueprint"
+            ? 0
+            : plan.style === "minimal"
+              ? -0.5
+              : plan.style === "bold" || plan.style === "collage"
+                ? -3
+                : -2
+        }
       >
         {l.lines.map((line, i) => (
           <tspan key={i} x={l.box.x} y={l.box.y + l.size + i * l.size * 1.08}>

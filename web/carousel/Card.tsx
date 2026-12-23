@@ -92,7 +92,7 @@ export function cardLayout(plan: CarouselPlan, index: number) {
   }
   const c = plan.cards[index],
     height = imageSizes[plan.format][1],
-    serif = plan.style === "editorial" || plan.style === "studio",
+    serif = plan.style === "editorial",
     hasCreativeDirections = plan.creativeDirections?.length === 3;
   let size = hasCreativeDirections
     ? plan.style === "bold"
@@ -279,7 +279,7 @@ export const CarouselCard: FC<{
   const c = plan.cards[index],
     l = cardLayout(plan, index),
     bold = plan.style === "bold",
-    serif = plan.style === "editorial" || plan.style === "studio",
+    serif = plan.style === "editorial",
     minimal = plan.style === "minimal";
   const direction = plan.creativeDirections?.find(
     (item) => item.id === plan.selectedDirectionId,
@@ -321,6 +321,8 @@ export const CarouselCard: FC<{
       data-carousel-card="true"
       data-carousel-style={plan.style}
       data-carousel-layout={l.layout}
+      data-carousel-approach={approach}
+      data-carousel-surface={background}
       xmlns="http://www.w3.org/2000/svg"
       viewBox={`0 0 1080 ${l.height}`}
       role="img"
@@ -526,11 +528,23 @@ export const CarouselCard: FC<{
             ? "Georgia, serif"
             : blueprint
               ? "Courier New, monospace"
-              : "Arial, sans-serif")
+              : bold || collage
+                ? "Arial Black, Impact, sans-serif"
+                : "Arial, Helvetica, sans-serif")
         }
         fontSize={l.size}
-        fontWeight={bold || collage ? 800 : plan.style === "minimal" ? 500 : 400}
-        letterSpacing={blueprint ? 0 : bold || collage ? -4 : -1}
+        fontWeight={
+          bold || collage
+            ? 800
+            : plan.style === "studio"
+              ? 600
+              : plan.style === "minimal"
+                ? 500
+                : blueprint
+                  ? 600
+                  : 400
+        }
+        letterSpacing={blueprint ? 0 : bold || collage ? -4 : plan.style === "minimal" ? -0.5 : -1}
       >
         {l.lines.map((line, i) => (
           <tspan key={i} x={x} y={headlineY + i * l.size * 1.08}>

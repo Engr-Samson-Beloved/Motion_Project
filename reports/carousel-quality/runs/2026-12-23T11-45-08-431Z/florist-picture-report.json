@@ -1,0 +1,19 @@
+{
+  "id": "florist-picture",
+  "date": "2026-12-23T11:45:08.434Z",
+  "provider": "freemodel",
+  "model": "deepseek-v4.1-flash-1017",
+  "effort": "good",
+  "brief": "Make a quiet 3-card picture-led carousel for a florist: one bud, a flower opening, then a small bunch in a simple vase. No prices or claims.",
+  "requestedCardCount": 3,
+  "requestedMode": "picture",
+  "requestedStyle": "minimal",
+  "usage": null,
+  "automaticRetryAttempted": false,
+  "httpStatus": 502,
+  "elapsedMs": 61214,
+  "completedOutputReceived": false,
+  "usageReceiptReceived": false,
+  "providerProcessingStatus": "failed",
+  "error": "The AI connection ended before returning a complete result. The provider may still have processed it; retrying will start this unfinished stage again. Completed earlier stages remain saved."
+}

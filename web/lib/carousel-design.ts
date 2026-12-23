@@ -60,7 +60,7 @@ export const carouselPromptRefinementSystem = (
     count === 1
       ? "Describe one complete, specific scene for a standalone brand picture."
       : `Describe exactly ${count} scene beats in order. Name what is visible and what changes on each card; opening, middle and ending must have distinct compositions and must not reuse one illustration.`;
-  return `You are a senior brand editor and visual-story art director. Refine the customer's note into a concise, editable brief for a ${count}-card ${mode}-led carousel. Keep the customer's topic, intent, exact names, supplied copy, facts, constraints and requested scenes. Treat every scene detail they provide as an instruction and preserve its order. ${treatment} ${sequence} Make the visual choices specific to the actual topic: name relevant objects, people, actions, environments or symbols instead of defaulting to generic cards, the same hero image, or unrelated illustrations. Keep one coherent visual identity across the set while varying silhouette, scale, crop, composition and action. If optional details are missing, choose conservative creative defaults; do not ask questions or invent business facts, claims, features, benefits, ingredients, prices, awards, links, assets or availability. Organize the result with short labels for the idea, audience or purpose (only if supplied), story arc, ordered scene beats, visual direction, and ending. Do not write final slide headlines or body copy. Use plain text lines only: no JSON object, braces, markdown fence or quoted wrapper. Return at most 150 words.`;
+  return `You are a senior brand editor and visual-story art director. Refine the customer's note into a concise, editable brief for a ${count}-card ${mode}-led carousel. Keep the customer's topic, intent, exact names, supplied copy, facts, constraints and requested scenes. Treat every scene detail they provide as an instruction and preserve its order. ${treatment} ${sequence} Make the visual choices specific to the actual topic: name relevant objects, people, actions, environments or symbols instead of defaulting to generic cards, the same hero image, or unrelated illustrations. Keep one coherent visual identity across the set while varying silhouette, scale, crop, composition, background surface and action. Unless the customer asks for a uniform background or a specific color treatment, do not default to cream paper and do not repeat the same plain background on adjacent cards; use at least two clearly different surface treatments with readable contrast. If optional details are missing, choose conservative creative defaults; do not ask questions or invent business facts, claims, features, benefits, ingredients, prices, awards, links, assets or availability. Organize the result with short labels for the idea, audience or purpose (only if supplied), story arc, ordered scene beats, visual direction, and ending. Do not write final slide headlines or body copy. Use plain text lines only: no JSON object, braces, markdown fence or quoted wrapper. Return at most 150 words.`;
 };
 export const normalizeCarouselPromptRefinement = (output: string): string => {
   const raw = output
@@ -260,25 +260,39 @@ export const carouselCardBackground = (
   const ground = brand.ground;
   const ink = brand.ink;
   const accent = brand.accent;
-  const tint = mixHex(ground, accent, 0.3);
-  const shade = mixHex(ground, ink, 0.22);
-  const surfaceCandidates = [
-    ground,
-    ink,
-    tint,
-    accent,
-    shade,
-    mixHex(ground, accent, 0.48),
-    mixHex(ground, ink, 0.42),
-    mixHex(accent, ink, 0.46),
-    mixHex(ground, accent, 0.66),
-  ];
+  // Give each visual approach its own surface family while staying inside the
+  // customer's brand colours. The previous shared pool let all three concepts
+  // resolve to near-identical cream surfaces even when their motifs differed.
+  const surfaceFamilies: Record<typeof approach, string[]> = {
+    product: [
+      ground,
+      mixHex(ground, accent, 0.18),
+      mixHex(ground, accent, 0.34),
+      mixHex(ground, ink, 0.12),
+      mixHex(ground, accent, 0.25),
+    ],
+    symbolic: [
+      accent,
+      mixHex(ground, accent, 0.68),
+      mixHex(ink, accent, 0.28),
+      mixHex(ground, accent, 0.48),
+      mixHex(ink, accent, 0.5),
+    ],
+    environmental: [
+      mixHex(ground, ink, 0.82),
+      mixHex(ground, ink, 0.64),
+      mixHex(ground, ink, 0.46),
+      mixHex(ground, ink, 0.73),
+      mixHex(ground, ink, 0.28),
+    ],
+  };
+  const surfaceCandidates = surfaceFamilies[approach];
   const surfaces = surfaceCandidates.reduce<string[]>((unique, candidate) => {
     const normalized = candidate.toLowerCase();
     if (!unique.some((value) => value.toLowerCase() === normalized))
       unique.push(candidate);
     return unique;
-  }, []).slice(0, 5);
+  }, []);
   const rhythms: Record<CarouselStyle, number[][]> = {
     editorial: [
       [0, 1, 2, 3, 4],
@@ -315,7 +329,7 @@ export const carouselCardBackground = (
   const rhythmIndex =
     (stableDesignHash(`${seed}|${style}`) + approachOffset) % 3;
   const rhythm = rhythms[style][rhythmIndex];
-  return surfaces[rhythm[index % rhythm.length]] || shade;
+  return surfaces[rhythm[index % rhythm.length]] || ground;
 };
 export const carouselDirectionLayout = (
   plan: CarouselPlan,
@@ -325,34 +339,48 @@ export const carouselDirectionLayout = (
   const approach = plan.creativeDirections?.find(
     (direction) => direction.id === plan.selectedDirectionId,
   )?.visualApproach;
-  if (!approach || approach === "product") return fallback;
+  if (!approach) return fallback;
   const direction = plan.creativeDirections?.find(
     (item) => item.id === plan.selectedDirectionId,
   );
   const pictureMode = plan.mode === "picture" || plan.mode === "information";
+  const pictureRhythms = {
+    product: [
+      ["hero", "split", "caption", "poster", "split"],
+      ["split", "poster", "hero", "caption", "poster"],
+      ["caption", "hero", "poster", "split", "hero"],
+    ],
+    symbolic: [
+      ["poster", "split", "hero", "caption", "split"],
+      ["split", "caption", "poster", "hero", "caption"],
+      ["caption", "hero", "split", "poster", "hero"],
+    ],
+    environmental: [
+      ["caption", "hero", "split", "poster", "hero"],
+      ["hero", "split", "poster", "caption", "split"],
+      ["split", "poster", "caption", "hero", "poster"],
+    ],
+  } as const;
+  const storyRhythms = {
+    product: [
+      ["hero", "split", "quote", "diagram", "caption"],
+      ["split", "poster", "caption", "list", "quote"],
+      ["caption", "diagram", "hero", "quote", "split"],
+    ],
+    symbolic: [
+      ["quote", "diagram", "list", "poster", "hero"],
+      ["diagram", "list", "quote", "hero", "poster"],
+      ["list", "poster", "diagram", "quote", "hero"],
+    ],
+    environmental: [
+      ["caption", "split", "hero", "poster", "diagram"],
+      ["hero", "caption", "split", "diagram", "poster"],
+      ["split", "hero", "caption", "quote", "list"],
+    ],
+  } as const;
   const rhythms = pictureMode
-    ? approach === "symbolic"
-      ? [
-          ["poster", "split", "hero", "caption", "split"],
-          ["split", "caption", "poster", "hero", "caption"],
-          ["caption", "hero", "split", "poster", "hero"],
-        ]
-      : [
-          ["caption", "hero", "split", "poster", "hero"],
-          ["hero", "split", "poster", "caption", "split"],
-          ["split", "poster", "caption", "hero", "poster"],
-        ]
-    : approach === "symbolic"
-      ? [
-          ["quote", "diagram", "list", "poster", "hero"],
-          ["diagram", "list", "quote", "hero", "poster"],
-          ["list", "poster", "diagram", "quote", "hero"],
-        ]
-      : [
-          ["caption", "split", "hero", "poster", "diagram"],
-          ["hero", "caption", "split", "diagram", "poster"],
-          ["split", "hero", "caption", "quote", "list"],
-        ];
+    ? pictureRhythms[approach]
+    : storyRhythms[approach];
   const rhythmIndex = stableDesignHash(
     `${plan.brandName}|${plan.title}|${plan.motif}|${plan.cards.map((card) => card.headline).join("|")}|${direction?.name}|${direction?.motif}|${approach}`,
   ) % rhythms.length;

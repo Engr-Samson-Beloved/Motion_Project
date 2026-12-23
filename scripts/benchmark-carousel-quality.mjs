@@ -41,6 +41,12 @@ const cases = [
     mode: "story",
     brief: "Create a 3-card story for a neighbourhood tutoring service: a student feels stuck, asks a better question, and finds a next step. No guaranteed results.",
   },
+  {
+    id: "florist-picture",
+    count: 3,
+    mode: "picture",
+    brief: "Make a quiet 3-card picture-led carousel for a florist: one bud, a flower opening, then a small bunch in a simple vase. No prices or claims.",
+  },
 ];
 
 const option = (name, fallback) => {
@@ -50,7 +56,7 @@ const option = (name, fallback) => {
 const help = process.argv.includes("--help") || process.argv.includes("-h");
 if (help) {
   console.log(
-    "Usage: npm run bench:carousel -- [--case coffee-picture|ceramics-text|tutoring-story] [--all] [--url http://127.0.0.1:5173]",
+    "Usage: npm run bench:carousel -- [--case coffee-picture|ceramics-text|tutoring-story|florist-picture] [--all] [--url http://127.0.0.1:5173]",
   );
   console.log("Runs one synthetic prompt by default. It never retries a timed-out request.");
   process.exit(0);

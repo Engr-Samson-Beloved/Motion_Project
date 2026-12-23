@@ -346,7 +346,7 @@ const { zipFiles } = require("../web/carousel/export.ts");
     Buffer.from(await zip.arrayBuffer()),
   );
   console.log(
-    `Carousel: 36 count/mode/style/format combinations, ${visualFamilies} subject/approach renders, five-stage bread/flower/device/pottery/bicycle, three sample boards across three directions with no text overflow, effort-based provider deadlines, split-headline fitting, single and alternative-storyboard JSON normalization, distinct text/story layouts and styles, serum progression, fact-check panel, safe layout and ZIP fixture passed.`,
+    `Carousel: 36 count/mode/style/format combinations, ${visualFamilies} subject/approach renders, five-stage bread/flower/device/pottery/bicycle, three sample boards across three directions with no text overflow, distinct product/symbolic/environmental surfaces, varied opening/middle/ending layouts, differentiated type treatments, effort-based provider deadlines, split-headline fitting, single and alternative-storyboard JSON normalization, serum progression, fact-check panel, safe layout and ZIP fixture passed.`,
   );
 })().catch((e) => {
   console.error(e);
@@ -490,12 +490,27 @@ const stylePreviewMarkups = ["studio", "collage", "blueprint"].map((style) =>
 );
 assert.equal(new Set(stylePreviewMarkups).size, 3);
 assert.match(stylePreviewMarkups[0], /data-carousel-style="studio"/);
-assert.match(stylePreviewMarkups[0], /Georgia, serif/);
+assert.match(stylePreviewMarkups[0], /Arial, Helvetica, sans-serif/);
 assert.match(stylePreviewMarkups[1], /data-carousel-style="collage"/);
 assert.match(stylePreviewMarkups[1], /font-weight="800"/);
 assert.match(stylePreviewMarkups[2], /data-carousel-style="blueprint"/);
 assert.match(stylePreviewMarkups[2], /story-blueprint-0-grid/);
 assert.match(stylePreviewMarkups[2], /Courier New, monospace/);
+const pictureStyleMarkups = ["editorial", "bold", "minimal", "studio", "collage", "blueprint"].map((style) =>
+  renderToStaticMarkup(
+    React.createElement(CarouselCard, {
+      plan: { ...stylePreviewPlan, mode: "picture", style },
+      brand: { ...directionTestBrand, ground: "#efe2ce", ink: "#34251f", accent: "#ad6840" },
+      index: 0,
+      media: [],
+    }),
+  ),
+);
+assert.match(pictureStyleMarkups[0], /Georgia, serif/);
+assert.match(pictureStyleMarkups[1], /Arial Black, Impact, sans-serif/);
+assert.match(pictureStyleMarkups[2], /Arial, Helvetica, sans-serif/);
+assert.match(pictureStyleMarkups[3], /Avenir Next, Arial, sans-serif/);
+assert.match(pictureStyleMarkups[5], /Courier New, monospace/);
 
 const {
   enrichPlan,
@@ -538,6 +553,8 @@ for (const [mode, count, required] of [
   assert.ok(system.includes(`${count}-card ${mode}-led carousel`));
   assert.ok(system.includes(required));
   assert.ok(system.includes("must not reuse one illustration"));
+  assert.ok(system.includes("do not default to cream paper"));
+  assert.ok(system.includes("at least two clearly different surface treatments"));
   assert.ok(system.includes("do not ask questions"));
   assert.ok(system.includes("at most 150 words"));
 }
@@ -856,6 +873,39 @@ assert.equal(
   creativeDirectionStyle("blueprint", "environmental", "Use a blueprint style with technical line art."),
   "blueprint",
 );
+const conceptFixture = {
+  ...exampleCarousel(5, "picture", "editorial", "portrait"),
+  subject: "dish",
+  creativeDirections: ["product", "symbolic", "environmental"].map((approach) => ({
+    id: approach,
+    name: `${approach} direction`,
+    concept: `A distinct ${approach} composition.`,
+    motif: `${approach} motif progression`,
+    visualApproach: approach,
+    scenes: exampleCarousel(5, "picture", "editorial", "portrait").cards.map((_, index) => ({
+      visualDescription: `${approach} scene ${index + 1} with topic-relevant forms.`,
+      imagePrompt: `A distinct ${approach} scene, clear subject, considered light and crop.`,
+    })),
+  })),
+};
+const renderedConceptOpenings = ["product", "symbolic", "environmental"].map((approach) => {
+  const style = creativeDirectionStyle("editorial", approach, "A nutrition educator shares a balanced plate.");
+  const plan = { ...selectCarouselDirection(conceptFixture, approach), style };
+  const markup = renderToStaticMarkup(
+    React.createElement(PictureCard, { plan, brand: inferredPalette, index: 0, media: [] }),
+  );
+  return {
+    style: markup.match(/data-carousel-style="([^"]+)"/)?.[1],
+    layout: markup.match(/data-carousel-layout="([^"]+)"/)?.[1],
+    surface: markup.match(/data-carousel-surface="([^"]+)"/)?.[1],
+  };
+});
+for (const property of ["style", "layout", "surface"])
+  assert.equal(
+    new Set(renderedConceptOpenings.map((item) => item[property])).size,
+    3,
+    `Rendered concepts should have three distinct ${property} treatments.`,
+  );
 assert.deepEqual(
   ["good", "better", "best"].map((effort) => freemodelTimeoutForEffort(effort)),
   [90_000, 120_000, 150_000],
@@ -872,15 +922,15 @@ const directionLayoutSequences = ["product", "symbolic", "environmental"].map((a
     carouselDirectionLayout(plan, index, "hero"),
   );
 });
-assert.deepEqual(directionLayoutSequences[0], ["hero", "hero", "hero", "hero", "hero"]);
-assert.equal(new Set(directionLayoutSequences[1]).size, 4);
-assert.equal(new Set(directionLayoutSequences[2]).size, 4);
-assert.notDeepEqual(directionLayoutSequences[1], directionLayoutSequences[2]);
-for (const sequence of directionLayoutSequences.slice(1)) {
+for (const sequence of directionLayoutSequences) {
+  assert.equal(new Set(sequence).size, 4, "Five picture-led cards should use four layout forms.");
+  assert.equal(new Set([sequence[0], sequence[2], sequence[4]]).size, 3, "Opening, middle and ending previews need distinct layouts.");
   assert.notEqual(sequence[0], sequence.at(-1), "The opening and closing picture-led layouts should resolve differently.");
   assert.ok(sequence.every((layout, index) => !index || layout !== sequence[index - 1]), "Adjacent picture-led layouts should change.");
 }
-for (const approach of ["symbolic", "environmental"]) {
+assert.notDeepEqual(directionLayoutSequences[0], directionLayoutSequences[1]);
+assert.notDeepEqual(directionLayoutSequences[1], directionLayoutSequences[2]);
+for (const approach of ["product", "symbolic", "environmental"]) {
   const plan = {
     ...exampleCarousel(5, "story", "editorial", "portrait"),
     creativeDirections: [{ id: approach, visualApproach: approach }],
@@ -926,6 +976,12 @@ for (const style of ["editorial", "bold", "minimal", "studio", "collage", "bluep
       `${style} ${approach} should give a five-card set five distinct surfaces.`,
     );
   }
+for (const style of ["editorial", "bold", "minimal", "studio", "collage", "blueprint"]) {
+  const conceptSurfaces = ["product", "symbolic", "environmental"].map((approach) =>
+    carouselCardBackground(inferredPalette, style, 0, approach, sharedSurfaceSeed),
+  );
+  assert.equal(new Set(conceptSurfaces).size, 3, `${style} concepts should start on different surface families.`);
+}
 for (const subject of ["flower", "apparel", "lamp", "pottery"]) {
   const sceneRenders = [0, 1, 2, 3, 4].map((sceneIndex) =>
     renderToStaticMarkup(
