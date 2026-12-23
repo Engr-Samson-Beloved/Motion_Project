@@ -9,6 +9,7 @@ import {
   carouselDirectionLayout,
   imageSizes,
 } from "../lib/carousel-design";
+import { CarouselSurface } from "./CarouselSurface";
 import type { FC } from "react";
 import type { BrandProfile } from "../lib/brand";
 import type { CarouselPlan, CarouselIcon } from "../lib/carousel";
@@ -345,6 +346,16 @@ export const CarouselCard: FC<{
         </defs>
       )}
       <rect width="1080" height={l.height} fill={background} />
+      <CarouselSurface
+        style={plan.style}
+        width={1080}
+        height={l.height}
+        index={index}
+        background={background}
+        ink={ink}
+        accent={brand.accent}
+        seed={`${designSeed}|${approach}|${motif}`}
+      />
       {l.layout === "split" && (
         <path
           d={`M555 190V${l.height - 190}`}

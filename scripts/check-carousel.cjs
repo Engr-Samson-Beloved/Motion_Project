@@ -868,14 +868,27 @@ const directionLayoutSequences = ["product", "symbolic", "environmental"].map((a
     creativeDirections: [{ id: approach, visualApproach: approach }],
     selectedDirectionId: approach,
   };
-  return [0, 1, 2].map((index) =>
+  return [0, 1, 2, 3, 4].map((index) =>
     carouselDirectionLayout(plan, index, "hero"),
   );
 });
-assert.deepEqual(directionLayoutSequences[0], ["hero", "hero", "hero"]);
-assert.equal(new Set(directionLayoutSequences[1]).size, 3);
-assert.equal(new Set(directionLayoutSequences[2]).size, 3);
+assert.deepEqual(directionLayoutSequences[0], ["hero", "hero", "hero", "hero", "hero"]);
+assert.equal(new Set(directionLayoutSequences[1]).size, 4);
+assert.equal(new Set(directionLayoutSequences[2]).size, 4);
 assert.notDeepEqual(directionLayoutSequences[1], directionLayoutSequences[2]);
+for (const sequence of directionLayoutSequences.slice(1)) {
+  assert.notEqual(sequence[0], sequence.at(-1), "The opening and closing picture-led layouts should resolve differently.");
+  assert.ok(sequence.every((layout, index) => !index || layout !== sequence[index - 1]), "Adjacent picture-led layouts should change.");
+}
+for (const approach of ["symbolic", "environmental"]) {
+  const plan = {
+    ...exampleCarousel(5, "story", "editorial", "portrait"),
+    creativeDirections: [{ id: approach, visualApproach: approach }],
+    selectedDirectionId: approach,
+  };
+  const sequence = plan.cards.map((_, index) => carouselDirectionLayout(plan, index, "hero"));
+  assert.equal(new Set(sequence).size, 5, `${approach} story mode should use five different layouts.`);
+}
 const sharedSurfaceSeed = "A cobalt bowl|Earth, in a quiet curve.|A cobalt line grows into a vessel";
 const surfaceRhythms = ["product", "symbolic", "environmental"].map((approach) =>
   [0, 1, 2, 3, 4].map((index) =>
@@ -903,7 +916,38 @@ for (const style of ["editorial", "bold", "minimal", "studio", "collage", "bluep
       3,
       `${style} ${approach} should give the opening three cards distinct surfaces.`,
     );
+    assert.equal(
+      new Set(
+        [0, 1, 2, 3, 4].map((index) =>
+          carouselCardBackground(inferredPalette, style, index, approach, sharedSurfaceSeed),
+        ),
+      ).size,
+      5,
+      `${style} ${approach} should give a five-card set five distinct surfaces.`,
+    );
   }
+for (const subject of ["flower", "apparel", "lamp", "pottery"]) {
+  const sceneRenders = [0, 1, 2, 3, 4].map((sceneIndex) =>
+    renderToStaticMarkup(
+      React.createElement(CarouselDirectionArtwork, {
+        subject,
+        scene: `Stage ${sceneIndex + 1}: ${sceneIndex % 2 ? "window-side work table" : "quiet display setting"}.`,
+        sceneIndex,
+        approach: "environmental",
+        motif: "A distinct sequence of setting details",
+        accent: inferredPalette.accent,
+        paper: inferredPalette.ground,
+        ink: inferredPalette.ink,
+      }),
+    ),
+  );
+  assert.equal(new Set(sceneRenders).size, 5, `${subject} environmental settings should change across five cards.`);
+  assert.deepEqual(
+    sceneRenders.map((markup) => Number(markup.match(/data-environment-stage="(\d+)"/)?.[1])),
+    [0, 1, 2, 3, 4],
+    `${subject} environmental stages should be traceable in rendered SVG.`,
+  );
+}
 const subjectPalettes = ["A coffee roaster.", "A florist.", "A planning app.", "A nutrition educator."]
   .map((brief) => inferBrandPalette(brief, { ...NEUTRAL, id: "carousel-ember", name: "", ground: "#f4ecdc", ink: "#382e26", accent: "#b68449" }))
   .map(({ ground, accent }) => `${ground}:${accent}`);

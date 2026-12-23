@@ -262,42 +262,60 @@ export const carouselCardBackground = (
   const accent = brand.accent;
   const tint = mixHex(ground, accent, 0.3);
   const shade = mixHex(ground, ink, 0.22);
-  const rhythms: Record<CarouselStyle, string[][]> = {
+  const surfaceCandidates = [
+    ground,
+    ink,
+    tint,
+    accent,
+    shade,
+    mixHex(ground, accent, 0.48),
+    mixHex(ground, ink, 0.42),
+    mixHex(accent, ink, 0.46),
+    mixHex(ground, accent, 0.66),
+  ];
+  const surfaces = surfaceCandidates.reduce<string[]>((unique, candidate) => {
+    const normalized = candidate.toLowerCase();
+    if (!unique.some((value) => value.toLowerCase() === normalized))
+      unique.push(candidate);
+    return unique;
+  }, []).slice(0, 5);
+  const rhythms: Record<CarouselStyle, number[][]> = {
     editorial: [
-      [ground, ink, tint, ground, accent],
-      [tint, ground, ink, accent, ground],
-      [ground, accent, ink, tint, ground],
+      [0, 1, 2, 3, 4],
+      [2, 0, 1, 4, 3],
+      [0, 3, 1, 2, 4],
     ],
     bold: [
-      [ground, accent, ink, tint, ground],
-      [ink, ground, accent, ground, tint],
-      [tint, ink, ground, accent, ground],
+      [3, 1, 0, 2, 4],
+      [1, 3, 4, 0, 2],
+      [2, 1, 0, 3, 4],
     ],
     minimal: [
-      [ground, ink, tint, ground, ink],
-      [shade, ground, ink, tint, ground],
-      [ink, tint, ground, ink, shade],
+      [0, 4, 1, 2, 3],
+      [4, 0, 1, 3, 2],
+      [0, 2, 4, 1, 3],
     ],
     studio: [
-      [ground, tint, ink, ground, accent],
-      [tint, ground, accent, ink, ground],
-      [ink, ground, tint, accent, ground],
+      [2, 0, 1, 3, 4],
+      [0, 2, 3, 1, 4],
+      [1, 0, 2, 3, 4],
     ],
     collage: [
-      [ground, accent, shade, ink, ground],
-      [accent, ground, ink, tint, ground],
-      [tint, ink, ground, accent, shade],
+      [0, 3, 4, 1, 2],
+      [3, 0, 1, 2, 4],
+      [2, 1, 0, 3, 4],
     ],
     blueprint: [
-      [ground, tint, ink, ground, accent],
-      [ink, ground, tint, accent, ground],
-      [tint, ground, accent, ink, ground],
+      [1, 0, 2, 3, 4],
+      [0, 1, 2, 4, 3],
+      [2, 0, 3, 1, 4],
     ],
   };
   const approachOffset = { product: 0, symbolic: 1, environmental: 2 }[approach];
   const rhythmIndex =
     (stableDesignHash(`${seed}|${style}`) + approachOffset) % 3;
-  return rhythms[style][rhythmIndex][index % 5];
+  const rhythm = rhythms[style][rhythmIndex];
+  return surfaces[rhythm[index % rhythm.length]] || shade;
 };
 export const carouselDirectionLayout = (
   plan: CarouselPlan,
@@ -315,25 +333,25 @@ export const carouselDirectionLayout = (
   const rhythms = pictureMode
     ? approach === "symbolic"
       ? [
-          ["poster", "split", "caption", "poster", "split"],
-          ["split", "caption", "poster", "split", "caption"],
-          ["caption", "poster", "split", "caption", "poster"],
+          ["poster", "split", "hero", "caption", "split"],
+          ["split", "caption", "poster", "hero", "caption"],
+          ["caption", "hero", "split", "poster", "hero"],
         ]
       : [
-          ["caption", "hero", "split", "caption", "hero"],
-          ["hero", "split", "caption", "hero", "split"],
-          ["split", "caption", "hero", "split", "caption"],
+          ["caption", "hero", "split", "poster", "hero"],
+          ["hero", "split", "poster", "caption", "split"],
+          ["split", "poster", "caption", "hero", "poster"],
         ]
     : approach === "symbolic"
       ? [
-          ["quote", "diagram", "list", "poster", "quote"],
-          ["diagram", "list", "quote", "diagram", "list"],
-          ["list", "poster", "diagram", "list", "poster"],
+          ["quote", "diagram", "list", "poster", "hero"],
+          ["diagram", "list", "quote", "hero", "poster"],
+          ["list", "poster", "diagram", "quote", "hero"],
         ]
       : [
-          ["caption", "split", "hero", "caption", "split"],
-          ["hero", "caption", "split", "hero", "caption"],
-          ["split", "hero", "caption", "split", "hero"],
+          ["caption", "split", "hero", "poster", "diagram"],
+          ["hero", "caption", "split", "diagram", "poster"],
+          ["split", "hero", "caption", "quote", "list"],
         ];
   const rhythmIndex = stableDesignHash(
     `${plan.brandName}|${plan.title}|${plan.motif}|${plan.cards.map((card) => card.headline).join("|")}|${direction?.name}|${direction?.motif}|${approach}`,

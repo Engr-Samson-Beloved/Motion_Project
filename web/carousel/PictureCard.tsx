@@ -10,6 +10,7 @@ import {
 } from "../lib/carousel-design";
 import { Illustration } from "../lib/directed/Illustration";
 import { wrapCardText } from "./Card";
+import { CarouselSurface } from "./CarouselSurface";
 export const contrastRatio = (a: string, b: string) => {
   const lum = (h: string) => {
     const v = h
@@ -942,20 +943,23 @@ function SymbolicObject({
 }
 function EnvironmentalBackdrop({
   subject,
+  scene,
   sceneIndex,
   accent,
   paper,
   ink,
 }: {
   subject: CarouselPlan["subject"];
+  scene: string;
   sceneIndex: number;
   accent: string;
   paper: string;
   ink: string;
 }) {
+  const stage = ((sceneIndex % 5) + 5) % 5;
   if (subject === "bicycle")
     return (
-      <g>
+      <g data-environment-stage={stage}>
         <rect x="28" y="28" width="544" height="544" rx="26" fill={paper} />
         {sceneIndex === 0 ? (
           <>
@@ -1002,40 +1006,151 @@ function EnvironmentalBackdrop({
     );
   if (subject === "flower")
     return (
-      <g>
+      <g data-environment-stage={stage}>
         <rect x="28" y="28" width="544" height="544" rx="26" fill={paper} />
-        <path d="M72 72H350V340H72Z" fill={accent} opacity=".14" stroke={ink} strokeWidth="9" />
-        <path d="M210 72V340M72 206H350" stroke={ink} strokeWidth="7" opacity=".7" />
-        <path d="M85 288Q140 234 210 288T337 280V334H85Z" fill={accent} opacity=".22" />
-        <path d="M80 485H530M112 485V536M494 485V536" stroke={ink} strokeWidth="10" />
-        <path d="M390 84Q472 166 390 248M410 84Q492 166 410 248" fill="none" stroke={ink} strokeWidth="7" opacity=".2" />
+        {stage === 0 ? (
+          <>
+            <path d="M78 70H350V342H78Z" fill={accent} opacity=".1" stroke={ink} strokeWidth="9" />
+            <path d="M214 70V342M78 206H350" stroke={ink} strokeWidth="7" opacity=".55" />
+            <path d="M224 74L346 74L346 188Z" fill={accent} opacity=".17" />
+            <path d="M62 430H538M96 430V520M504 430V520" stroke={ink} strokeWidth="10" />
+          </>
+        ) : stage === 1 ? (
+          <>
+            <path d="M56 362H544V456H56Z" fill={accent} opacity=".1" stroke={ink} strokeWidth="8" />
+            <path d="M78 388H522M96 414H504" stroke={ink} strokeWidth="5" opacity=".22" />
+            <path d="M104 456V512M496 456V512" stroke={ink} strokeWidth="10" />
+            <path d="M78 160L190 86L242 154L124 234ZM350 126L458 72L516 140L396 216Z" fill={accent} opacity=".18" />
+            <path d="M392 320L506 228M472 222L520 270" stroke={ink} strokeWidth="8" strokeLinecap="round" />
+          </>
+        ) : stage === 2 ? (
+          <>
+            <path d="M28 346Q146 286 260 346T572 326V572H28Z" fill={accent} opacity=".13" />
+            <path d="M28 400Q144 350 260 404T572 386" fill="none" stroke={ink} strokeWidth="7" opacity=".35" />
+            <path d="M78 480H522" stroke={ink} strokeWidth="9" />
+            <path d="M90 422V300M72 350H108M492 422V286M474 340H510" stroke={ink} strokeWidth="8" />
+            <circle cx="90" cy="282" r="25" fill={accent} opacity=".35" />
+            <circle cx="492" cy="268" r="33" fill={accent} opacity=".28" />
+          </>
+        ) : stage === 3 ? (
+          <>
+            <path d="M64 88H536V334H64Z" fill={accent} opacity=".08" stroke={ink} strokeWidth="8" />
+            <path d="M64 174H536M64 254H536" stroke={ink} strokeWidth="7" opacity=".48" />
+            <path d="M98 334V412M502 334V412M68 412H532" stroke={ink} strokeWidth="9" />
+            <path d="M100 310Q146 244 192 310M260 308Q306 236 354 308M414 310Q456 252 500 310" fill="none" stroke={accent} strokeWidth="9" opacity=".55" />
+          </>
+        ) : (
+          <>
+            <path d="M58 414H542M88 414V526M512 414V526" stroke={ink} strokeWidth="10" />
+            <path d="M104 390V250Q104 226 128 226H166Q190 226 190 250V390Z" fill={accent} opacity=".12" stroke={ink} strokeWidth="7" />
+            <path d="M218 390V206Q218 182 242 182H280Q304 182 304 206V390Z" fill={paper} stroke={ink} strokeWidth="7" />
+            <path d="M330 390V270Q330 246 354 246H392Q416 246 416 270V390Z" fill={accent} opacity=".12" stroke={ink} strokeWidth="7" />
+            <path d="M136 236V170M260 192V118M372 256V188" stroke={ink} strokeWidth="7" />
+          </>
+        )}
+        {/window|sunlight|daylight|bright/i.test(scene) && (
+          <path d="M232 76L342 76L342 170Z" fill={accent} opacity=".13" />
+        )}
       </g>
     );
   if (subject === "apparel")
     return (
-      <g>
+      <g data-environment-stage={stage}>
         <rect x="28" y="28" width="544" height="544" rx="26" fill={paper} />
-        <path d="M74 76H526V330H74Z" fill={accent} opacity=".12" stroke={ink} strokeWidth="8" />
-        <path d="M300 76V330M74 203H526" stroke={ink} strokeWidth="6" opacity=".42" />
-        <path d="M92 480H508M126 480V538M474 480V538" stroke={ink} strokeWidth="10" />
-        <path d="M128 160H276M128 183H248M128 206H264" stroke={accent} strokeWidth="6" opacity=".7" />
-        <path d="M364 134V285M358 134L420 98L482 134M381 285L360 210L400 184L420 201L440 184L480 210L459 285Z" fill={paper} stroke={ink} strokeWidth="6" />
-        <path d={sceneIndex % 2 ? "M401 226H440M412 248H448" : "M390 222H450M402 246H438"} stroke={accent} strokeWidth="6" />
+        {stage === 0 ? (
+          <>
+            <path d="M76 96H524M116 96V376M484 96V376" stroke={ink} strokeWidth="9" />
+            <path d="M158 104L204 142L184 180M282 104L326 142L306 180M398 104L442 142L422 180" fill="none" stroke={accent} strokeWidth="6" />
+            <path d="M100 426H500" stroke={ink} strokeWidth="10" />
+            <path d="M138 188V360M126 188L160 168L194 188L184 256L174 336H144L134 256Z" fill={accent} opacity=".16" stroke={ink} strokeWidth="6" />
+            <path d="M326 188V360M314 188L348 168L382 188L372 256L362 336H332L322 256Z" fill={paper} stroke={ink} strokeWidth="6" />
+          </>
+        ) : stage === 1 ? (
+          <>
+            <path d="M62 368H538L510 430H90Z" fill={accent} opacity=".13" stroke={ink} strokeWidth="8" />
+            <path d="M100 430V520M500 430V520" stroke={ink} strokeWidth="10" />
+            <path d="M90 296Q186 198 286 292T510 264V356H90Z" fill={accent} opacity=".2" />
+            <path d="M100 284Q190 220 280 286T500 260" fill="none" stroke={ink} strokeWidth="7" />
+            <circle cx="456" cy="170" r="58" fill="none" stroke={ink} strokeWidth="8" />
+            <path d="M456 112V228M398 170H514" stroke={accent} strokeWidth="6" />
+          </>
+        ) : stage === 2 ? (
+          <>
+            <path d="M300 76Q478 82 484 250V380H116V250Q122 82 300 76Z" fill={accent} opacity=".08" stroke={ink} strokeWidth="9" />
+            <path d="M300 76V380M116 250H484" stroke={ink} strokeWidth="6" opacity=".35" />
+            <path d="M68 462H532M102 462V528M498 462V528" stroke={ink} strokeWidth="10" />
+            <path d="M170 192H430M170 222H430" stroke={accent} strokeWidth="5" opacity=".4" />
+          </>
+        ) : stage === 3 ? (
+          <>
+            <path d="M76 402V126Q76 78 124 78H476Q524 78 524 126V402" fill={accent} opacity=".08" stroke={ink} strokeWidth="9" />
+            <path d="M76 244H524M300 78V402" stroke={ink} strokeWidth="6" opacity=".35" />
+            <path d="M52 450H548" stroke={ink} strokeWidth="10" />
+            <path d="M140 286V382M128 286L164 264L200 286L188 332L178 374H150L140 332Z" fill={paper} stroke={ink} strokeWidth="6" />
+            <path d="M372 286V382M360 286L396 264L432 286L420 332L410 374H382L372 332Z" fill={accent} opacity=".18" stroke={ink} strokeWidth="6" />
+          </>
+        ) : (
+          <>
+            <path d="M72 132H528M72 246H528M72 360H528" stroke={ink} strokeWidth="11" />
+            <path d="M86 132V402M514 132V402" stroke={ink} strokeWidth="7" />
+            <path d="M108 112Q128 82 148 112V124H108ZM258 112Q278 82 298 112V124H258ZM408 112Q428 82 448 112V124H408Z" fill={accent} opacity=".46" />
+            <path d="M90 460H510M118 460V526M482 460V526" stroke={ink} strokeWidth="10" />
+          </>
+        )}
+        {/rack|wardrobe|hanging|garment/i.test(scene) && (
+          <path d="M94 104H506M124 104V380M476 104V380" stroke={accent} strokeWidth="5" opacity=".36" />
+        )}
       </g>
     );
   if (subject === "lamp")
     return (
-      <g>
+      <g data-environment-stage={stage}>
         <rect x="28" y="28" width="544" height="544" rx="26" fill={paper} />
-        <path d="M68 470H532M82 470V536M518 470V536" stroke={ink} strokeWidth="9" />
-        <path d={sceneIndex === 0 ? "M300 216L160 452H440Z" : sceneIndex === 1 ? "M300 214L200 452H400Z" : "M300 210L120 452H480Z"} fill={accent} opacity=".16" />
-        <path d="M85 90H515V350H85Z" fill="none" stroke={ink} strokeWidth="7" opacity=".42" />
-        <path d="M190 350H410" stroke={accent} strokeWidth="8" />
+        {stage === 0 ? (
+          <>
+            <path d="M74 94H526V382H74Z" fill={accent} opacity=".06" stroke={ink} strokeWidth="8" />
+            <path d="M300 94V382M74 236H526" stroke={ink} strokeWidth="6" opacity=".3" />
+            <path d="M300 210L176 388H424Z" fill={accent} opacity=".17" />
+            <path d="M68 468H532M100 468V532M500 468V532" stroke={ink} strokeWidth="10" />
+          </>
+        ) : stage === 1 ? (
+          <>
+            <path d="M60 400H540V470H60Z" fill={accent} opacity=".11" stroke={ink} strokeWidth="8" />
+            <path d="M88 470V532M512 470V532M86 148H514" stroke={ink} strokeWidth="9" />
+            <path d="M102 372H498" stroke={accent} strokeWidth="7" opacity=".45" />
+            <path d="M410 146Q448 108 486 146V236H410Z" fill={paper} stroke={ink} strokeWidth="7" />
+          </>
+        ) : stage === 2 ? (
+          <>
+            <path d="M70 468H530M110 468V532M490 468V532" stroke={ink} strokeWidth="10" />
+            <path d="M300 180L140 450H460Z" fill={accent} opacity=".12" />
+            <path d="M92 94H508V322H92Z" fill="none" stroke={ink} strokeWidth="8" opacity=".38" />
+            <path d="M118 122H482M118 150H420" stroke={accent} strokeWidth="5" opacity=".45" />
+          </>
+        ) : stage === 3 ? (
+          <>
+            <path d="M70 90H530" stroke={ink} strokeWidth="11" />
+            <path d="M300 90V180M238 180H362L340 236H260Z" fill={accent} opacity=".2" stroke={ink} strokeWidth="7" />
+            <path d="M300 236L158 454H442Z" fill={accent} opacity=".14" />
+            <path d="M58 468H542" stroke={ink} strokeWidth="10" />
+          </>
+        ) : (
+          <>
+            <path d="M62 434H538M98 434V526M502 434V526" stroke={ink} strokeWidth="10" />
+            <path d="M92 114H276V318H92Z" fill={accent} opacity=".08" stroke={ink} strokeWidth="8" />
+            <path d="M184 114V318M92 216H276" stroke={ink} strokeWidth="6" opacity=".34" />
+            <path d="M314 320V214Q314 180 350 180H422Q458 180 458 214V320" fill="none" stroke={ink} strokeWidth="9" />
+            <path d="M282 326H490" stroke={accent} strokeWidth="9" opacity=".42" />
+          </>
+        )}
+        {/evening|night|low light|warm light/i.test(scene) && (
+          <circle cx="476" cy="118" r="20" fill={accent} opacity=".42" />
+        )}
       </g>
     );
   if (subject === "dish")
     return (
-      <g>
+      <g data-environment-stage={stage}>
         <rect x="28" y="28" width="544" height="544" rx="26" fill={paper} />
         {sceneIndex === 0 ? (
           <g>
@@ -1089,11 +1204,45 @@ function EnvironmentalBackdrop({
     );
   if (subject === "pottery")
     return (
-      <g>
+      <g data-environment-stage={stage}>
         <rect x="28" y="28" width="544" height="544" rx="26" fill={paper} />
-        <path d="M60 72H330V332H60Z" fill={accent} opacity=".12" stroke={ink} strokeWidth="8" />
-        <path d="M194 72V332M60 202H330" stroke={ink} strokeWidth="7" opacity=".65" />
-        <path d="M70 282Q128 218 194 278T322 272V326H70Z" fill={accent} opacity=".2" />
+        {stage === 0 ? (
+          <>
+            <path d="M60 72H330V332H60Z" fill={accent} opacity=".1" stroke={ink} strokeWidth="8" />
+            <path d="M194 72V332M60 202H330" stroke={ink} strokeWidth="7" opacity=".58" />
+            <path d="M70 282Q128 218 194 278T322 272V326H70Z" fill={accent} opacity=".2" />
+            <circle cx="112" cy="118" r="22" fill={accent} opacity=".44" />
+          </>
+        ) : stage === 1 ? (
+          <>
+            <path d="M58 360H332V436H58Z" fill={accent} opacity=".11" stroke={ink} strokeWidth="8" />
+            <path d="M78 392H312M94 436V526M298 436V526" stroke={ink} strokeWidth="7" />
+            <circle cx="196" cy="270" r="96" fill={paper} stroke={ink} strokeWidth="8" />
+            <circle cx="196" cy="270" r="28" fill={accent} opacity=".42" />
+            <path d="M94 270H298" stroke={accent} strokeWidth="5" opacity=".45" />
+          </>
+        ) : stage === 2 ? (
+          <>
+            <path d="M66 338V210Q66 82 194 82Q322 82 322 210V338Z" fill={accent} opacity=".1" stroke={ink} strokeWidth="8" />
+            <path d="M194 82V338M76 228H312" stroke={ink} strokeWidth="6" opacity=".45" />
+            <path d="M88 338H300M104 292H284" stroke={accent} strokeWidth="8" opacity=".55" />
+          </>
+        ) : stage === 3 ? (
+          <>
+            <path d="M46 350Q142 288 236 344T354 336V516H46Z" fill={accent} opacity=".13" />
+            <path d="M56 424H342M82 470H318" stroke={ink} strokeWidth="7" opacity=".42" />
+            <path d="M72 284H330M92 226H310M112 168H290" stroke={ink} strokeWidth="5" opacity=".28" />
+            <circle cx="108" cy="310" r="18" fill={accent} />
+            <circle cx="274" cy="302" r="24" fill={paper} stroke={ink} strokeWidth="6" />
+          </>
+        ) : (
+          <>
+            <path d="M60 390H330M96 390V506M294 390V506" stroke={ink} strokeWidth="9" />
+            <path d="M96 238Q102 340 132 378Q196 408 260 378Q290 340 296 238Z" fill={accent} opacity=".1" stroke={ink} strokeWidth="8" />
+            <ellipse cx="196" cy="238" rx="100" ry="28" fill={paper} stroke={ink} strokeWidth="7" />
+            <path d="M112 314Q196 354 280 314" fill="none" stroke={accent} strokeWidth="7" />
+          </>
+        )}
         <path d="M358 118H542M358 232H542M358 348H542" stroke={ink} strokeWidth="12" />
         {[0, 1, 2].map((shelf) => {
           const y = 86 + shelf * 114;
@@ -1115,7 +1264,7 @@ function EnvironmentalBackdrop({
       </g>
     );
   return (
-    <g>
+    <g data-environment-stage={stage}>
       <rect x="28" y="28" width="544" height="544" rx="26" fill={accent} opacity=".12" />
       <circle cx={sceneIndex === 0 ? 442 : sceneIndex === 1 ? 354 : 178} cy="142" r="49" fill={paper} stroke={accent} strokeWidth="6" />
       <path d="M28 402Q140 322 248 398T462 384T572 390V572H28Z" fill={accent} opacity=".19" />
@@ -1736,6 +1885,7 @@ function GraphicObject({
       {approach === "environmental" && (
         <EnvironmentalBackdrop
           subject={subject}
+          scene={scene}
           sceneIndex={sceneIndex}
           accent={accent}
           paper={paper}
@@ -1870,6 +2020,16 @@ export function PictureCard({
         </clipPath>
       </defs>
       <rect width={l.width} height={l.height} fill={background} />
+      <CarouselSurface
+        style={plan.style}
+        width={l.width}
+        height={l.height}
+        index={index}
+        background={background}
+        ink={ink}
+        accent={brand.accent}
+        seed={`${designSeed}|${visualApproach}|${selectedDirection?.motif || plan.motif}`}
+      />
       {plan.style === "studio" && (
         <rect
           x={art.x}
