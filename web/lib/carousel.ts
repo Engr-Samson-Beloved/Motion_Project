@@ -222,10 +222,11 @@ export function parseCarousel(
   const directionRows = Array.isArray(value.creativeDirections)
     ? value.creativeDirections
     : [];
+  const approaches = ["product", "symbolic", "environmental"] as const;
+  const usedApproaches = new Set<(typeof approaches)[number]>();
   const parsedDirections = directionRows.map((rawDirection: unknown, i: number) => {
     const direction = record(rawDirection);
     const requestedApproach = text(direction.visualApproach || direction.approach);
-    const approaches = ["product", "symbolic", "environmental"] as const;
     const scenes = Array.isArray(direction.scenes)
       ? direction.scenes.map((rawScene: unknown) => {
           const scene = record(rawScene);
@@ -236,14 +237,20 @@ export function parseCarousel(
           };
         })
       : [];
+    const requestedIsAvailable = approaches.includes(
+      requestedApproach as (typeof approaches)[number],
+    ) && !usedApproaches.has(requestedApproach as (typeof approaches)[number]);
+    const assignedApproach = requestedIsAvailable
+      ? (requestedApproach as (typeof approaches)[number])
+      : approaches.find((approach) => !usedApproaches.has(approach)) ||
+        approaches[i % approaches.length];
+    usedApproaches.add(assignedApproach);
     return {
       id: `direction-${i + 1}`,
       name: text(direction.name) || text(direction.title),
       concept: text(direction.concept) || text(direction.description),
       motif: text(direction.motif),
-      visualApproach: approaches.includes(requestedApproach as (typeof approaches)[number])
-        ? (requestedApproach as (typeof approaches)[number])
-        : approaches[i % approaches.length],
+      visualApproach: assignedApproach,
       scenes,
     };
   });

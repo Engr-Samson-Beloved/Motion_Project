@@ -13,14 +13,16 @@ The contact sheet shows cards 1, 3, and 5 for product-led, symbolic, and environ
 - Environmental uses an ink-tinted surface family, a setting-led composition, and sans-serif type.
 - The opening, middle, and ending samples use different layouts in all three directions.
 - The six picture styles now have distinct typography and visible style treatments; repeated surface and layout combinations are covered by `check:carousel`.
+- If the model repeats one visual approach label three times, parsing now assigns the unused symbolic and environmental treatments so the concepts cannot collapse into one renderer path.
+- Symbol-led food stories now move through distinct organic forms, a balance beam, a segmented plate, rising steps, and a closing rhythm instead of reusing one spoke-wheel symbol.
+- Surface families use stronger light, accent, and ink-tinted contrasts. The automated check verifies three distinct preview backgrounds and at least 4.5:1 text contrast.
 
 ## Verification
 
 - `npm run check:carousel` passed, including rendered direction checks for three distinct styles, layouts, and opening backgrounds.
-- `npm run lint` passed.
-- `npm run build` passed.
-- The local carousel page returned HTTP 200. Its configured FreeModel status endpoint reports the provider and model as available; this is a configuration check, not proof of generation availability.
-- No model generation was sent during this iteration. The latest recorded live request is documented in `runs/2026-12-23T11-45-08-431Z/florist-picture-report.json`; it returned HTTP 502 without a usage receipt, so provider-side processing or usage is unknown.
+- The current `npm run check:carousel` passes after the follow-up changes, including distinct surfaces, layout sequences, normalized approaches, and text contrast.
+- The existing local servers at ports 5173 and 5177 both returned HTTP 200 for `/carousel`; the page is open at `http://localhost:5173/carousel`.
+- No live model request was sent during this follow-up, avoiding another request while the latest recorded request in `runs/2026-12-23T12-31-14-374Z/bicycle-story-report.json` remains an HTTP 502 with no usage receipt. Provider-side processing and usage are unknown.
 
 ## Limits and next check
 

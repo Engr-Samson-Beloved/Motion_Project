@@ -47,6 +47,12 @@ const cases = [
     mode: "picture",
     brief: "Make a quiet 3-card picture-led carousel for a florist: one bud, a flower opening, then a small bunch in a simple vase. No prices or claims.",
   },
+  {
+    id: "bicycle-story",
+    count: 3,
+    mode: "story",
+    brief: "Create a 3-card story for a bicycle workshop: a commuter arrives with a bike, looks over its chain with a mechanic, then sets off along a quiet street. No repair, safety, or performance claims.",
+  },
 ];
 
 const option = (name, fallback) => {
@@ -56,7 +62,7 @@ const option = (name, fallback) => {
 const help = process.argv.includes("--help") || process.argv.includes("-h");
 if (help) {
   console.log(
-    "Usage: npm run bench:carousel -- [--case coffee-picture|ceramics-text|tutoring-story|florist-picture] [--all] [--url http://127.0.0.1:5173]",
+    "Usage: npm run bench:carousel -- [--case coffee-picture|ceramics-text|tutoring-story|florist-picture|bicycle-story] [--all] [--url http://127.0.0.1:5173]",
   );
   console.log("Runs one synthetic prompt by default. It never retries a timed-out request.");
   process.exit(0);
@@ -173,7 +179,7 @@ for (const item of selectedCases) {
       const error = await response.json().catch(() => ({}));
       report.completedOutputReceived = false;
       report.usageReceiptReceived = false;
-      report.providerProcessingStatus = response.status === 504 ? "unknown" : "failed";
+      report.providerProcessingStatus = response.status >= 500 ? "unknown" : "failed";
       report.error = String(error.error?.message || `HTTP ${response.status}`).slice(0, 300);
       failures += 1;
     } else {
@@ -181,6 +187,7 @@ for (const item of selectedCases) {
       report.usage = result.usage;
       report.usageReceiptReceived = Boolean(result.usage);
       report.completedOutputReceived = Boolean(result.output.trim());
+      report.providerProcessingStatus = report.completedOutputReceived ? "completed" : "unknown";
       if (!result.output.trim()) throw new Error("No complete response body was returned.");
       const plan = enrichPlan(parseCarousel(result.output, item.count, item.mode, style, "portrait"), item.brief, item.mode, []);
       const planPath = `${outputDirectory}/${item.id}.json`;
@@ -243,7 +250,11 @@ for (const item of selectedCases) {
   } catch (error) {
     report.elapsedMs = Date.now() - startedAt;
     report.validation = "failed";
-    report.providerProcessingStatus = report.httpStatus === 504 ? "unknown" : "failed";
+    report.providerProcessingStatus = report.completedOutputReceived
+      ? "completed"
+      : report.httpStatus === undefined || report.httpStatus >= 500 || report.httpStatus === 200
+        ? "unknown"
+        : "failed";
     report.error = String(error?.message || "Unknown generation error").slice(0, 300);
     failures += 1;
   }

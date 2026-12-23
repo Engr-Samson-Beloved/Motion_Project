@@ -704,58 +704,57 @@ function SymbolicObject({
         )}
       </g>
     );
-  if (subject === "dish")
+  if (subject === "dish") {
+    const stage = ((sceneIndex % 5) + 5) % 5;
     return (
       <g fill="none" stroke={ink} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
-        {sceneIndex === 0 ? (
+        {stage === 0 ? (
           <>
-            <path d="M300 470V252" stroke={accent} strokeWidth="12" />
-            <path d="M300 385Q194 373 163 252Q274 250 300 385ZM300 326Q402 307 426 190Q322 197 300 326Z" fill={fill} fillOpacity={outline ? 0 : ".22"} />
-            <path d="M300 385L211 287M300 326L386 223" stroke={accent} strokeWidth="6" />
-            <circle cx="164" cy="426" r="35" fill={fill} stroke={accent} />
-            <circle cx="447" cy="385" r="23" fill={fill} stroke={accent} />
-            <path d="M145 466H465" strokeWidth="7" opacity=".5" />
+            <path d="M88 392Q164 342 232 390T378 376T512 388" stroke={accent} strokeWidth="12" />
+            <path d="M116 300Q148 176 264 176Q274 296 174 350Z" fill={fill} fillOpacity={outline ? 0 : ".24"} stroke={accent} />
+            <path d="M278 362Q292 220 428 176Q452 306 326 382Z" fill={outline ? "none" : paper} stroke={accent} />
+            <circle cx="164" cy="406" r="23" fill={fill} stroke={accent} />
+            <circle cx="408" cy="416" r="35" fill={fill} stroke={ink} />
+            <path d="M140 446H462" strokeWidth="7" opacity=".55" />
           </>
-        ) : sceneIndex === 1 ? (
+        ) : stage === 1 ? (
           <>
-            <circle cx="205" cy="298" r="54" fill={fill} fillOpacity={outline ? 0 : ".24"} stroke={accent} strokeWidth="10" />
-            <circle cx="395" cy="298" r="54" fill={fill} fillOpacity={outline ? 0 : ".24"} stroke={accent} strokeWidth="10" />
-            <path d="M246 298C275 250 325 250 354 298M246 298C275 346 325 346 354 298" stroke={accent} strokeWidth="11" />
-            <circle cx="300" cy="298" r="20" fill={accent} />
-            <path d="M140 422Q300 474 460 422M192 450H408" strokeWidth="7" />
+            <path d="M300 150V414M190 210H410M222 430H378" strokeWidth="10" />
+            <path d="M160 218L104 348Q160 388 216 348ZM440 218L384 348Q440 388 496 348Z" fill={fill} fillOpacity={outline ? 0 : ".2"} stroke={accent} />
+            <path d="M160 218H440" stroke={accent} strokeWidth="12" />
+            <circle cx="300" cy="150" r="22" fill={fill} stroke={accent} />
+            <path d="M234 464H366" stroke={accent} strokeWidth="12" />
           </>
-        ) : sceneIndex === 2 ? (
+        ) : stage === 2 ? (
           <>
-            <path d="M300 138V408M192 202H408M208 202L154 344H262ZM392 202L338 344H446ZM225 424H375M258 454H342" stroke={ink} strokeWidth="9" />
-            <path d="M154 344Q208 376 262 344M338 344Q392 376 446 344" fill={fill} stroke={accent} strokeWidth="9" />
-            <circle cx="209" cy="300" r="15" fill={accent} />
-            <circle cx="391" cy="300" r="15" fill={accent} />
-            <circle cx="300" cy="145" r="18" fill={accent} />
+            <ellipse cx="300" cy="302" rx="206" ry="166" fill={outline ? "none" : paper} stroke={accent} strokeWidth="13" />
+            <path d="M300 146V302L434 204M300 302L478 356M300 302L168 438" stroke={ink} strokeWidth="7" />
+            <path d="M300 146A156 156 0 0 1 434 204L300 302Z" fill={fill} fillOpacity={outline ? 0 : ".28"} stroke="none" />
+            <path d="M300 302L478 356A186 186 0 0 1 168 438Z" fill={accent} fillOpacity={outline ? 0 : ".17"} stroke="none" />
+            <circle cx="226" cy="274" r="15" fill={accent} />
+            <circle cx="356" cy="360" r="17" fill={ink} />
+            <path d="M102 496H498" strokeWidth="7" opacity=".5" />
           </>
-        ) : sceneIndex === 3 ? (
+        ) : stage === 3 ? (
           <>
-            <path d="M108 424H492M138 388H226V424H138ZM256 330H344V424H256ZM374 256H462V424H374Z" fill={fill} fillOpacity={outline ? 0 : ".2"} stroke={accent} strokeWidth="9" />
-            <path d="M160 350L290 270L418 192" stroke={accent} strokeWidth="13" />
-            <circle cx="160" cy="350" r="17" fill={fill} stroke={ink} />
-            <circle cx="290" cy="270" r="17" fill={fill} stroke={ink} />
-            <circle cx="418" cy="192" r="17" fill={fill} stroke={ink} />
+            <path d="M92 430H508M128 430V360H224V430M252 430V294H348V430M376 430V214H472V430" fill={fill} fillOpacity={outline ? 0 : ".18"} stroke={accent} strokeWidth="9" />
+            <path d="M160 328L300 256L424 166" stroke={accent} strokeWidth="13" />
+            <circle cx="160" cy="328" r="18" fill={fill} stroke={ink} />
+            <circle cx="300" cy="256" r="18" fill={fill} stroke={ink} />
+            <circle cx="424" cy="166" r="18" fill={fill} stroke={ink} />
           </>
         ) : (
           <>
-            <circle cx="300" cy="300" r="188" stroke={accent} strokeWidth="12" />
-            <circle cx="300" cy="300" r="126" stroke={ink} strokeWidth="6" />
-            {[0, 1, 2, 3, 4].map((i) => {
-              const angle = (Math.PI * 2 * i) / 5 - Math.PI / 2;
-              const cx = 300 + Math.cos(angle) * 158;
-              const cy = 300 + Math.sin(angle) * 158;
-              return <circle key={i} cx={cx} cy={cy} r="22" fill={fill} stroke={accent} strokeWidth="6" />;
-            })}
-            <path d="M238 302L280 344L370 246" stroke={accent} strokeWidth="17" />
-            <path d="M252 420H348" strokeWidth="8" />
+            <path d="M90 420Q176 344 258 410T414 400T516 414" stroke={accent} strokeWidth="14" />
+            <path d="M132 300C174 188 256 176 300 286C344 176 426 188 468 300C418 422 182 422 132 300Z" fill={fill} fillOpacity={outline ? 0 : ".18"} stroke={ink} strokeWidth="9" />
+            <path d="M300 286V402M216 238Q246 268 252 326M384 238Q354 268 348 326" stroke={accent} strokeWidth="8" />
+            <circle cx="300" cy="330" r="24" fill={outline ? "none" : accent} stroke={ink} />
+            <path d="M176 462H424" strokeWidth="8" />
           </>
         )}
       </g>
     );
+  }
   if (subject === "flower" && /paper|shape|curve|arc|oval|silhouette/.test(sceneIdea))
     return (
         <g fill="none" stroke={ink} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">

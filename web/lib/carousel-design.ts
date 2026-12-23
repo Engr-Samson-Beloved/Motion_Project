@@ -266,24 +266,24 @@ export const carouselCardBackground = (
   const surfaceFamilies: Record<typeof approach, string[]> = {
     product: [
       ground,
-      mixHex(ground, accent, 0.18),
-      mixHex(ground, accent, 0.34),
-      mixHex(ground, ink, 0.12),
-      mixHex(ground, accent, 0.25),
+      mixHex(ground, accent, 0.36),
+      mixHex(ground, accent, 0.64),
+      mixHex(ground, ink, 0.24),
+      mixHex(ink, ground, 0.48),
     ],
     symbolic: [
       accent,
-      mixHex(ground, accent, 0.68),
-      mixHex(ink, accent, 0.28),
-      mixHex(ground, accent, 0.48),
-      mixHex(ink, accent, 0.5),
+      mixHex(ground, accent, 0.62),
+      mixHex(ink, accent, 0.38),
+      mixHex(ground, accent, 0.22),
+      mixHex(ground, ink, 0.42),
     ],
     environmental: [
-      mixHex(ground, ink, 0.82),
-      mixHex(ground, ink, 0.64),
-      mixHex(ground, ink, 0.46),
-      mixHex(ground, ink, 0.73),
-      mixHex(ground, ink, 0.28),
+      ink,
+      mixHex(ground, ink, 0.62),
+      mixHex(ground, accent, 0.46),
+      mixHex(ground, ink, 0.24),
+      mixHex(ink, accent, 0.38),
     ],
   };
   const surfaceCandidates = surfaceFamilies[approach];

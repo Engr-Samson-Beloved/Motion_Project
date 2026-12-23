@@ -90,6 +90,25 @@ const { zipFiles } = require("../web/carousel/export.ts");
     [3, 3, 3],
   );
   assert.equal(normalizedAlternatives.cards[0].headline, wrappedFixture.cards[0].headline);
+  const repeatedApproachPlan = {
+    ...normalizedAlternatives,
+    creativeDirections: normalizedAlternatives.creativeDirections.map((direction) => ({
+      ...direction,
+      visualApproach: "product",
+    })),
+  };
+  const distinctApproachPlan = parseCarousel(
+    JSON.stringify(repeatedApproachPlan),
+    3,
+    "story",
+    "editorial",
+    "portrait",
+  );
+  assert.deepEqual(
+    distinctApproachPlan.creativeDirections.map((direction) => direction.visualApproach),
+    ["product", "symbolic", "environmental"],
+    "Repeated model labels must not collapse all three choices into one treatment.",
+  );
   const source = exampleCarousel(3, "picture", "studio", "portrait");
   const withDirections = {
     ...source,
@@ -966,6 +985,11 @@ for (const style of ["editorial", "bold", "minimal", "studio", "collage", "bluep
       3,
       `${style} ${approach} should give the opening three cards distinct surfaces.`,
     );
+    for (const surface of openingSurfaces)
+      assert.ok(
+        contrastRatio(inkOn(surface), surface) >= 4.5,
+        `${style} ${approach} must retain readable text on ${surface}.`,
+      );
     assert.equal(
       new Set(
         [0, 1, 2, 3, 4].map((index) =>
@@ -1042,6 +1066,17 @@ for (const example of carouselExamples) {
         assert.equal(markup.split("03 / 05").length - 1, 1, "A progress eyebrow should not duplicate the slide counter.");
       return markup.match(/data-carousel-layout="([^"]+)"/)?.[1];
     });
+      const previewBackgrounds = [0, 2, 4].map((index) => {
+        const markup = renderToStaticMarkup(
+          React.createElement(CarouselCard, { plan, brand: example.brand, index, media: [] }),
+        );
+        return markup.match(/data-carousel-surface="([^"]+)"/)?.[1];
+      });
+      assert.equal(
+        new Set(previewBackgrounds).size,
+        3,
+        `${example.title} ${direction.name} should vary the three preview surfaces.`,
+      );
     return layouts.join("/");
   });
   assert.equal(new Set(layoutSequences).size, 3, `${example.title} directions should use different layouts.`);
