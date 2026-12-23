@@ -200,8 +200,10 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
       let upstream: Response | undefined;
       let result: { error?: { message?: string } } | undefined;
       let transportError = "";
-      for (const candidate of [primary, ...fallbacks]) {
+      for (const [candidateIndex, candidate] of [primary, ...fallbacks].entries()) {
         model = candidate;
+        res.setHeader("X-AI-Model", model);
+        if (candidateIndex > 0) res.setHeader("X-AI-Fallback-Model", model);
         try {
           upstream = await fetch(FREEMODEL_UPSTREAM, {
             method: "POST",

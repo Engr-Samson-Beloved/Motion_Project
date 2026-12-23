@@ -22,6 +22,16 @@ const {
 const { zipFiles } = require("../web/carousel/export.ts");
 (async () => {
   const { measureSceneDiversity } = await import("./carousel-quality-metrics.mjs");
+  const carouselStudioSource = fs.readFileSync("web/carousel/Studio.tsx", "utf8");
+  const fullPlanRequest = carouselStudioSource.slice(
+    carouselStudioSource.indexOf("const generate ="),
+    carouselStudioSource.indexOf("let response = cached"),
+  );
+  assert.match(
+    fullPlanRequest,
+    /effort:\s*"better"/,
+    "Full carousel storyboards should use the configured higher-quality model tier.",
+  );
   assert.equal(
     measureSceneDiversity([
       "A bowl rests on a blue table beside green leaves.",
@@ -383,7 +393,7 @@ const { zipFiles } = require("../web/carousel/export.ts");
     Buffer.from(await zip.arrayBuffer()),
   );
   console.log(
-    `Carousel: 36 count/mode/style/format combinations, ${visualFamilies} subject/approach renders, five-stage bread/flower/device/pottery/bicycle, three sample boards across three directions with no text overflow, distinct product/symbolic/environmental surfaces, varied opening/middle/ending layouts, differentiated type treatments, effort-based provider deadlines, split-headline fitting, single and alternative-storyboard JSON normalization, serum progression, fact-check panel, safe layout and ZIP fixture passed.`,
+    `Carousel: 36 count/mode/style/format combinations, ${visualFamilies} subject/approach renders, five-stage bread/flower/device/pottery/bicycle, three sample boards across three directions with no text overflow, distinct product/symbolic/environmental surfaces, varied opening/middle/ending layouts, differentiated type treatments, higher-effort full-storyboard routing, effort-based provider deadlines, split-headline fitting, single and alternative-storyboard JSON normalization, serum progression, fact-check panel, safe layout and ZIP fixture passed.`,
   );
 })().catch((e) => {
   console.error(e);

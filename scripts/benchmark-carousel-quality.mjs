@@ -63,7 +63,7 @@ const option = (name, fallback) => {
 const help = process.argv.includes("--help") || process.argv.includes("-h");
 if (help) {
   console.log(
-    "Usage: npm run bench:carousel -- [--case coffee-picture|ceramics-text|tutoring-story|florist-picture|bicycle-story] [--all] [--url http://127.0.0.1:5173]",
+    "Usage: npm run bench:carousel -- [--case coffee-picture|ceramics-text|tutoring-story|florist-picture|bicycle-story] [--effort good|better|best] [--timeout-ms milliseconds] [--all] [--url http://127.0.0.1:5173]",
   );
   console.log("Runs one synthetic prompt by default. It never retries a timed-out request.");
   process.exit(0);
@@ -71,6 +71,17 @@ if (help) {
 
 const baseUrl = (option("--url", process.env.CAROUSEL_BENCHMARK_URL || "http://127.0.0.1:5173")).replace(/\/$/, "");
 const selectedId = option("--case", "coffee-picture");
+const effort = option("--effort", "good");
+if (!["good", "better", "best"].includes(effort)) {
+  console.error(`Unknown effort: ${effort}. Choose good, better, or best.`);
+  process.exit(2);
+}
+const defaultTimeoutMs = { good: 110_000, better: 140_000, best: 170_000 }[effort];
+const timeoutMs = Number(option("--timeout-ms", String(defaultTimeoutMs)));
+if (!Number.isFinite(timeoutMs) || timeoutMs < 5_000 || timeoutMs > 240_000) {
+  console.error("Benchmark timeout must be between 5000 and 240000 milliseconds.");
+  process.exit(2);
+}
 const selectedCases = process.argv.includes("--all")
   ? cases
   : cases.filter((item) => item.id === selectedId);
@@ -88,6 +99,7 @@ const readEvents = async (body) => {
   let finishReason = null;
   let doneMarkerReceived = false;
   let error = "";
+  let streamInterruption = "";
   const consume = (line) => {
     if (!line.startsWith("data: ")) return;
     const data = line.slice(6).trim();
@@ -107,19 +119,24 @@ const readEvents = async (body) => {
       // Ignore malformed provider-specific events while keeping the stream readable.
     }
   };
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-    const lines = buffer.split("\n");
-    buffer = lines.pop() || "";
-    for (const line of lines) consume(line);
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop() || "";
+      for (const line of lines) consume(line);
+    }
+  } catch (caught) {
+    streamInterruption = String(caught?.message || "The response stream ended unexpectedly.");
   }
   if (buffer.trim()) consume(buffer);
   return {
     output,
     usage,
     error,
+    streamInterruption,
     complete: doneMarkerReceived && finishReason === "stop" && !error,
   };
 };
@@ -164,13 +181,14 @@ for (const item of selectedCases) {
   const prompt = carouselPrompt(item.brief, item.count, item.mode, style, brand);
   const context = `\nShared visual style: ${styleBlock(style, brand)}\nInspiration analysis: none supplied\nAssets: []. Give adjacent cards different layouts; use an asymmetric editorial composition somewhere in the set. Format: portrait.`;
   const startedAt = Date.now();
-  console.log(`Requesting ${item.id} once from ${configuration.model || configuration.provider}…`);
+  console.log(`Requesting ${item.id} once at ${effort} effort…`);
   let report = {
     id: item.id,
     date: new Date().toISOString(),
     provider: configuration.provider,
-    model: configuration.model,
-    effort: "good",
+    configuredDefaultModel: configuration.model,
+    effort,
+    clientTimeoutMs: timeoutMs,
     brief: item.brief,
     requestedCardCount: item.count,
     requestedMode: item.mode,
@@ -187,12 +205,15 @@ for (const item of selectedCases) {
         prompt: prompt + context,
         task: "planning",
         maxTokens: item.count === 5 ? 4400 : 3200,
-        effort: "good",
+        effort,
       }),
-      signal: AbortSignal.timeout(110_000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     report.httpStatus = response.status;
     report.elapsedMs = Date.now() - startedAt;
+    report.model = response.headers.get("x-ai-model") || null;
+    report.fallbackProvider = response.headers.get("x-ai-fallback") || null;
+    report.fallbackModel = response.headers.get("x-ai-fallback-model") || null;
     if (!response.ok || !response.body) {
       const error = await response.json().catch(() => ({}));
       report.completedOutputReceived = false;
@@ -203,10 +224,19 @@ for (const item of selectedCases) {
     } else {
       const result = await readEvents(response.body);
       report.usage = result.usage;
+      report.model = result.usage?.model || report.model;
       report.usageReceiptReceived = Boolean(result.usage);
       report.completedOutputReceived = result.complete && Boolean(result.output.trim());
       report.providerProcessingStatus = report.completedOutputReceived ? "completed" : "unknown";
+      if (result.output.trim()) {
+        const partialPath = `${outputDirectory}/${safeName(item.id)}-partial.txt`;
+        await writeFile(partialPath, result.output);
+        report.partialOutputPath = partialPath;
+        report.partialCharacters = result.output.length;
+      }
       if (result.error) throw new Error(result.error);
+      if (result.streamInterruption)
+        throw new Error(`The response stream was interrupted: ${result.streamInterruption}`);
       if (!result.complete) throw new Error("The provider stream closed without a complete stop marker.");
       if (!result.output.trim()) throw new Error("No complete response body was returned.");
       const plan = enrichPlan(parseCarousel(result.output, item.count, item.mode, style, "portrait"), item.brief, item.mode, []);
@@ -278,7 +308,12 @@ for (const item of selectedCases) {
       : report.httpStatus === undefined || report.httpStatus >= 500 || report.httpStatus === 200
         ? "unknown"
         : "failed";
-    report.error = String(error?.message || "Unknown generation error").slice(0, 300);
+    const message = String(error?.message || "Unknown generation error");
+    report.clientTimedOut =
+      error?.name === "TimeoutError" || /aborted due to timeout/i.test(message);
+    report.error = report.clientTimedOut
+      ? `Benchmark client timed out after ${timeoutMs} ms before receiving a complete stream. Partial output, if any, is saved separately; provider usage remains unknown when no receipt was returned.`
+      : message.slice(0, 300);
     failures += 1;
   }
   const reportPath = `${outputDirectory}/${safeName(item.id)}-report.json`;

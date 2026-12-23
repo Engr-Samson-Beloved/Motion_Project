@@ -764,7 +764,7 @@ export function CarouselStudio({
             apiKey: "",
             model: "",
             baseUrl: "",
-            effort: "good",
+            effort: "better",
           },
           system: generationSystem,
           prompt: p + context,
