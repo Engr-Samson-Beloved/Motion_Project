@@ -1,0 +1,250 @@
+import { createRequire } from "node:module";
+import { mkdir, writeFile } from "node:fs/promises";
+
+const require = createRequire(import.meta.url);
+require("sucrase/register");
+const React = require("react");
+globalThis.React = React;
+const { renderToStaticMarkup } = require("react-dom/server");
+const {
+  creativeDirectionsSystem,
+  creativeDirectionStyle,
+  carouselCardBackground,
+  enrichedCarouselSystem,
+  enrichPlan,
+  factualWarnings,
+  inferBrandPalette,
+  inferCarouselStyle,
+  styleBlock,
+} = require("../web/lib/carousel-design.ts");
+const { CarouselCard, cardLayout } = require("../web/carousel/Card.tsx");
+const { pictureLayout } = require("../web/carousel/PictureCard.tsx");
+const { carouselPrompt, parseCarousel } = require("../web/lib/carousel.ts");
+const { NEUTRAL } = require("../web/lib/brand.ts");
+
+const cases = [
+  {
+    id: "coffee-picture",
+    count: 5,
+    mode: "picture",
+    brief: "I run a small coffee roaster. Make a 5-card picture-led carousel about the first coffee of a busy morning. No photos or brand assets. Keep claims grounded and end with an invitation to explore the blend.",
+  },
+  {
+    id: "ceramics-text",
+    count: 5,
+    mode: "text",
+    brief: "Create a 5-card text-led story for a ceramics brand: clay becomes a blue bowl, then finds a place at dinner. No claims or made-up details.",
+  },
+  {
+    id: "tutoring-story",
+    count: 3,
+    mode: "story",
+    brief: "Create a 3-card story for a neighbourhood tutoring service: a student feels stuck, asks a better question, and finds a next step. No guaranteed results.",
+  },
+];
+
+const option = (name, fallback) => {
+  const index = process.argv.indexOf(name);
+  return index >= 0 ? process.argv[index + 1] : fallback;
+};
+const help = process.argv.includes("--help") || process.argv.includes("-h");
+if (help) {
+  console.log(
+    "Usage: npm run bench:carousel -- [--case coffee-picture|ceramics-text|tutoring-story] [--all] [--url http://127.0.0.1:5173]",
+  );
+  console.log("Runs one synthetic prompt by default. It never retries a timed-out request.");
+  process.exit(0);
+}
+
+const baseUrl = (option("--url", process.env.CAROUSEL_BENCHMARK_URL || "http://127.0.0.1:5173")).replace(/\/$/, "");
+const selectedId = option("--case", "coffee-picture");
+const selectedCases = process.argv.includes("--all")
+  ? cases
+  : cases.filter((item) => item.id === selectedId);
+if (!selectedCases.length) {
+  console.error(`Unknown case: ${selectedId}`);
+  process.exit(2);
+}
+
+const readEvents = async (body) => {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let output = "";
+  let usage = null;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split("\n");
+    buffer = lines.pop() || "";
+    for (const line of lines) {
+      if (!line.startsWith("data: ")) continue;
+      const data = line.slice(6).trim();
+      if (!data || data === "[DONE]") continue;
+      try {
+        const event = JSON.parse(data);
+        output += event.choices?.[0]?.delta?.content || "";
+        if (event.usage) usage = event.usage;
+      } catch {
+        // Ignore incomplete or provider-specific SSE events.
+      }
+    }
+  }
+  return { output, usage };
+};
+const uniqueSceneCount = (direction) => {
+  const scenes = direction.scenes.map((scene) =>
+    scene.visualDescription.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(),
+  );
+  return new Set(scenes).size;
+};
+const safeName = (value) => value.replace(/[^a-z0-9-]+/gi, "-").replace(/^-+|-+$/g, "").toLowerCase();
+
+let configuration;
+try {
+  const response = await fetch(`${baseUrl}/api/ai`, { signal: AbortSignal.timeout(5000) });
+  configuration = response.ok ? await response.json() : { available: false };
+} catch {
+  console.error(`Cannot reach ${baseUrl}/api/ai. Start the local app first.`);
+  process.exit(1);
+}
+if (!configuration.available) {
+  console.error("Included AI is not configured. No generation request was sent.");
+  process.exit(1);
+}
+
+const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+const outputDirectory = `reports/carousel-quality/runs/${timestamp}`;
+await mkdir(outputDirectory, { recursive: true });
+let failures = 0;
+
+for (const item of selectedCases) {
+  const paletteBase = {
+    ...NEUTRAL,
+    ground: "#f4ecdc",
+    ink: "#382e26",
+    muted: "#75695b",
+    accent: "#b68449",
+    line: "#ded3c2",
+  };
+  const style = inferCarouselStyle(item.brief, item.mode);
+  const brand = inferBrandPalette(item.brief, paletteBase);
+  const system = `${enrichedCarouselSystem}\n${creativeDirectionsSystem}`;
+  const prompt = carouselPrompt(item.brief, item.count, item.mode, style, brand);
+  const context = `\nShared visual style: ${styleBlock(style, brand)}\nInspiration analysis: none supplied\nAssets: []. Give adjacent cards different layouts; use an asymmetric editorial composition somewhere in the set. Format: portrait.`;
+  const startedAt = Date.now();
+  console.log(`Requesting ${item.id} once from ${configuration.model || configuration.provider}…`);
+  let report = {
+    id: item.id,
+    date: new Date().toISOString(),
+    provider: configuration.provider,
+    model: configuration.model,
+    effort: "good",
+    brief: item.brief,
+    requestedCardCount: item.count,
+    requestedMode: item.mode,
+    requestedStyle: style,
+    usage: null,
+    automaticRetryAttempted: false,
+  };
+  try {
+    const response = await fetch(`${baseUrl}/api/ai`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        system,
+        prompt: prompt + context,
+        task: "planning",
+        maxTokens: item.count === 5 ? 4400 : 3200,
+        effort: "good",
+      }),
+      signal: AbortSignal.timeout(110_000),
+    });
+    report.httpStatus = response.status;
+    report.elapsedMs = Date.now() - startedAt;
+    if (!response.ok || !response.body) {
+      const error = await response.json().catch(() => ({}));
+      report.completedOutputReceived = false;
+      report.usageReceiptReceived = false;
+      report.providerProcessingStatus = response.status === 504 ? "unknown" : "failed";
+      report.error = String(error.error?.message || `HTTP ${response.status}`).slice(0, 300);
+      failures += 1;
+    } else {
+      const result = await readEvents(response.body);
+      report.usage = result.usage;
+      report.usageReceiptReceived = Boolean(result.usage);
+      report.completedOutputReceived = Boolean(result.output.trim());
+      if (!result.output.trim()) throw new Error("No complete response body was returned.");
+      const plan = enrichPlan(parseCarousel(result.output, item.count, item.mode, style, "portrait"), item.brief, item.mode, []);
+      const planPath = `${outputDirectory}/${item.id}.json`;
+      await writeFile(planPath, JSON.stringify(plan, null, 2));
+      report.schemaValidation = "passed";
+      report.cardCount = plan.cards.length;
+      report.directionCount = plan.creativeDirections?.length || 0;
+      report.directionSceneCounts = plan.creativeDirections?.map((direction) => direction.scenes.length) || [];
+      report.directionFindings = plan.creativeDirections?.map((direction) => {
+        const selected = { ...plan, selectedDirectionId: direction.id };
+        const directionStyle = creativeDirectionStyle(style, direction.visualApproach, item.brief);
+        const backgrounds = plan.cards.map((_, index) =>
+          carouselCardBackground(brand, directionStyle, index, direction.visualApproach, `${plan.brandName}|${plan.title}|${plan.motif}|${plan.cards.map((card) => card.headline).join("|")}`),
+        );
+        const layouts = plan.cards.map((_, index) => {
+          const styledPlan = { ...selected, style: directionStyle };
+          return item.mode === "picture" || item.mode === "information"
+            ? pictureLayout(styledPlan, index).variant
+            : cardLayout(styledPlan, index).layout;
+        });
+        const overflowCards = plan.cards.flatMap((_, index) =>
+          cardLayout({ ...selected, style: directionStyle }, index).overflow
+            ? [index + 1]
+            : [],
+        );
+        return {
+          name: direction.name,
+          approach: direction.visualApproach,
+          style: directionStyle,
+          uniqueSceneDescriptions: uniqueSceneCount(direction),
+          distinctLayouts: new Set(layouts).size,
+          distinctBackgrounds: new Set(backgrounds).size,
+          overflowCards,
+        };
+      }) || [];
+      report.factualWarnings = factualWarnings(plan, item.brief);
+      const svgWidth = 1080;
+      const scale = 0.16;
+      const cardWidth = 1080 * scale;
+      const cardHeight = 1350 * scale;
+      const rowHeight = cardHeight + 36;
+      const fragments = [`<rect width="${svgWidth}" height="${rowHeight * plan.creativeDirections.length + 12}" fill="#e8e3da"/>`];
+      plan.creativeDirections?.forEach((direction, row) => {
+        const directionStyle = creativeDirectionStyle(style, direction.visualApproach, item.brief);
+        const directionPlan = { ...plan, style: directionStyle, selectedDirectionId: direction.id };
+        fragments.push(`<text x="20" y="${row * rowHeight + 18}" font-family="Arial,sans-serif" font-size="13" fill="#18241e">${direction.name} · ${direction.visualApproach} · ${directionStyle}</text>`);
+        directionPlan.cards.forEach((_, index) => {
+          const markup = renderToStaticMarkup(React.createElement(CarouselCard, { plan: directionPlan, brand, index, media: [] }));
+          const x = 20 + index * (cardWidth + 14);
+          fragments.push(`<g transform="translate(${x} ${row * rowHeight + 25}) scale(${scale})">${markup}</g>`);
+        });
+      });
+      const previewPath = `${outputDirectory}/${item.id}-preview.svg`;
+      const previewHeight = rowHeight * (plan.creativeDirections?.length || 0) + 12;
+      await writeFile(previewPath, `<svg xmlns="http://www.w3.org/2000/svg" width="${svgWidth}" height="${previewHeight}" viewBox="0 0 ${svgWidth} ${previewHeight}">${fragments.join("")}</svg>`);
+      report.planPath = planPath;
+      report.previewPath = previewPath;
+      report.validation = "passed";
+    }
+  } catch (error) {
+    report.elapsedMs = Date.now() - startedAt;
+    report.validation = "failed";
+    report.providerProcessingStatus = report.httpStatus === 504 ? "unknown" : "failed";
+    report.error = String(error?.message || "Unknown generation error").slice(0, 300);
+    failures += 1;
+  }
+  const reportPath = `${outputDirectory}/${safeName(item.id)}-report.json`;
+  await writeFile(reportPath, JSON.stringify(report, null, 2));
+  console.log(`${item.id}: ${report.validation || `HTTP ${report.httpStatus}; usage ${report.usageReceiptReceived ? "reported" : "not reported"}`}; report ${reportPath}`);
+}
+
+console.log(`Benchmark complete. Reports are in ${outputDirectory}. No request was retried automatically.`);
+if (failures) process.exitCode = 1;

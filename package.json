@@ -82,6 +82,7 @@
     "motion:validate": "node scripts/motion/validate.mjs",
     "check:directed": "node scripts/check-directed.cjs && node scripts/check-plan.cjs",
     "check:carousel": "node scripts/check-carousel.cjs",
+    "bench:carousel": "node scripts/benchmark-carousel-quality.mjs",
     "check:brand-image": "node scripts/check-brand-image.mjs"
   },
   "sideEffects": [
