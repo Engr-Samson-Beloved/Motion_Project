@@ -36,15 +36,15 @@ const allowSandboxToFetchItsOwnCode = (): Plugin => {
   };
 };
 
-const hostedAiDevProxy = (key: string | undefined, geminiKey: string | undefined, freeModelKey: string | undefined, includedProvider: string | undefined,imageModel?:string): Plugin => ({
+const hostedAiDevProxy = (key: string | undefined, geminiKey: string | undefined, freeModelKey: string | undefined, includedProvider: string | undefined,imageModel?:string,freeModelTimeoutMs?:string): Plugin => ({
   name: "hosted-ai-dev-proxy",
   configureServer(server) {
-    server.middlewares.use("/api/ai", (req, res) => { void handleAi(req, res, key, geminiKey, freeModelKey, includedProvider); });
+    server.middlewares.use("/api/ai", (req, res) => { void handleAi(req, res, key, geminiKey, freeModelKey, includedProvider, freeModelTimeoutMs); });
     server.middlewares.use("/api/brand-image", (req,res)=>{void handleBrandImage(req,res,geminiKey,imageModel);});
     server.middlewares.use("/api/photo", (req, res) => { void handlePhoto(req, res, geminiKey); });
   },
   configurePreviewServer(server) {
-    server.middlewares.use("/api/ai", (req, res) => { void handleAi(req, res, key, geminiKey, freeModelKey, includedProvider); });
+    server.middlewares.use("/api/ai", (req, res) => { void handleAi(req, res, key, geminiKey, freeModelKey, includedProvider, freeModelTimeoutMs); });
     server.middlewares.use("/api/brand-image", (req,res)=>{void handleBrandImage(req,res,geminiKey,imageModel);});
     server.middlewares.use("/api/photo", (req, res) => { void handlePhoto(req, res, geminiKey); });
   },
@@ -78,7 +78,7 @@ export default defineConfig(({mode}) => {
   return {
   root: "web",
   publicDir: "../public",
-  plugins: [hostedAiDevProxy(env.OPENROUTER_API_KEY, env.GEMINI_API_KEY, env.FREEMODEL_ACTIVE_API_KEY || env.FREEMODEL_API_KEY, env.INCLUDED_AI_PROVIDER,env.GEMINI_IMAGE_MODEL), allowSandboxToFetchItsOwnCode()],
+  plugins: [hostedAiDevProxy(env.OPENROUTER_API_KEY, env.GEMINI_API_KEY, env.FREEMODEL_ACTIVE_API_KEY || env.FREEMODEL_API_KEY, env.INCLUDED_AI_PROVIDER,env.GEMINI_IMAGE_MODEL,env.FREEMODEL_TIMEOUT_MS), allowSandboxToFetchItsOwnCode()],
   build: {
     outDir: "../dist",
     emptyOutDir: true,

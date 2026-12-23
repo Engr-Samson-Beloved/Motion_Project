@@ -1811,7 +1811,13 @@ export function PictureCard({
     plan.subject === "bottle" &&
     /serum|skincare|skin care|dropper|essence/i.test(productSceneDescription);
   const visualApproach = selectedDirection?.visualApproach || "product";
-  const background = carouselCardBackground(brand, plan.style, index, visualApproach),
+  const designSeed = [
+    plan.brandName,
+    plan.title,
+    plan.motif,
+    plan.cards.map((card) => card.headline).join("|"),
+  ].join("|");
+  const background = carouselCardBackground(brand, plan.style, index, visualApproach, designSeed),
     ink = contrastRatio(brand.ink, background) >= 4.5
       ? brand.ink
       : inkOn(background);

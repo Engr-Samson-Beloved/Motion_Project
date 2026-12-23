@@ -218,6 +218,12 @@
   margin: 10px 0;
   font-size: 14px;
 }
+.carousel-usage {
+  margin: 4px 0 12px;
+  color: #a8c58e;
+  font-size: 12px;
+  line-height: 1.5;
+}
 .carousel-topic-suggestions {
   margin: 24px 0;
   padding: 20px;

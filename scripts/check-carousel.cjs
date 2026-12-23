@@ -346,7 +346,7 @@ const { zipFiles } = require("../web/carousel/export.ts");
     Buffer.from(await zip.arrayBuffer()),
   );
   console.log(
-    `Carousel: 36 count/mode/style/format combinations, ${visualFamilies} subject/approach renders, five-stage bread/flower/device/pottery/bicycle, three sample boards across three directions with no text overflow, split-headline fitting, single and alternative-storyboard JSON normalization, distinct text/story layouts and styles, serum progression, fact-check panel, safe layout and ZIP fixture passed.`,
+    `Carousel: 36 count/mode/style/format combinations, ${visualFamilies} subject/approach renders, five-stage bread/flower/device/pottery/bicycle, three sample boards across three directions with no text overflow, effort-based provider deadlines, split-headline fitting, single and alternative-storyboard JSON normalization, distinct text/story layouts and styles, serum progression, fact-check panel, safe layout and ZIP fixture passed.`,
   );
 })().catch((e) => {
   console.error(e);
@@ -516,6 +516,7 @@ const {
   normalizeCarouselPromptRefinement,
 } = require("../web/lib/carousel-design.ts");
 const { NEUTRAL } = require("../web/lib/brand.ts");
+const { freemodelTimeoutForEffort } = require("../api/ai.ts");
 const { inkOn, contrastRatio } = require("../web/carousel/PictureCard.tsx");
 const restoredPromptHistory = rememberCarouselPrompt([], "  Original customer note  ");
 assert.deepEqual(restoredPromptHistory, ["Original customer note"]);
@@ -833,6 +834,20 @@ assert.equal(inferCarouselStyle("A florist introduces a spring bouquet.", "pictu
 assert.equal(inferCarouselStyle("A bicycle guide for first-time commuters.", "story"), "blueprint");
 assert.equal(inferCarouselStyle("A quiet evening lamp campaign.", "picture"), "minimal");
 assert.equal(inferCarouselStyle("A pottery bowl story.", "story"), "studio");
+assert.equal(
+  new Set([
+    inferCarouselStyle("A florist introduces a spring bouquet.", "picture"),
+    inferCarouselStyle("A florist builds a winter centerpiece.", "picture"),
+    inferCarouselStyle("A florist tells a story about arranging wild blooms.", "picture"),
+  ]).size,
+  3,
+  "Different briefs in one niche should not all inherit the same default style.",
+);
+assert.ok(
+  ["editorial", "bold", "minimal", "collage"].includes(
+    inferCarouselStyle("Text-led: A florist introduces a spring bouquet.", "text"),
+  ),
+);
 const directionStyles = ["product", "symbolic", "environmental"].map((approach) =>
   creativeDirectionStyle("editorial", approach, "A nutrition educator shares a balanced plate."),
 );
@@ -841,6 +856,12 @@ assert.equal(
   creativeDirectionStyle("blueprint", "environmental", "Use a blueprint style with technical line art."),
   "blueprint",
 );
+assert.deepEqual(
+  ["good", "better", "best"].map((effort) => freemodelTimeoutForEffort(effort)),
+  [60_000, 90_000, 120_000],
+);
+assert.equal(freemodelTimeoutForEffort("good", "45000"), 45_000);
+assert.equal(freemodelTimeoutForEffort("best", "999999"), 180_000);
 const directionLayoutSequences = ["product", "symbolic", "environmental"].map((approach) => {
   const plan = {
     ...exampleCarousel(5, "picture", "editorial", "portrait"),
@@ -851,22 +872,38 @@ const directionLayoutSequences = ["product", "symbolic", "environmental"].map((a
     carouselDirectionLayout(plan, index, "hero"),
   );
 });
-assert.deepEqual(directionLayoutSequences, [
-  ["hero", "hero", "hero"],
-  ["poster", "split", "caption"],
-  ["caption", "hero", "split"],
-]);
+assert.deepEqual(directionLayoutSequences[0], ["hero", "hero", "hero"]);
+assert.equal(new Set(directionLayoutSequences[1]).size, 3);
+assert.equal(new Set(directionLayoutSequences[2]).size, 3);
+assert.notDeepEqual(directionLayoutSequences[1], directionLayoutSequences[2]);
+const sharedSurfaceSeed = "A cobalt bowl|Earth, in a quiet curve.|A cobalt line grows into a vessel";
+const surfaceRhythms = ["product", "symbolic", "environmental"].map((approach) =>
+  [0, 1, 2, 3, 4].map((index) =>
+    carouselCardBackground(inferredPalette, "editorial", index, approach, sharedSurfaceSeed),
+  ),
+);
+assert.ok(
+  surfaceRhythms.every((rhythm) => new Set(rhythm.slice(0, 3)).size === 3),
+  "The opening three cards should use visibly distinct palette surfaces.",
+);
 assert.equal(
   new Set(
-    ["product", "symbolic", "environmental"].map((approach) =>
-      [0, 1, 2, 3, 4]
-        .map((index) => carouselCardBackground(inferredPalette, "editorial", index, approach))
-        .join("/"),
-    ),
+    surfaceRhythms.map((rhythm) => rhythm.join("/")),
   ).size,
   3,
   "Each visual approach must have its own background rhythm.",
 );
+for (const style of ["editorial", "bold", "minimal", "studio", "collage", "blueprint"])
+  for (const approach of ["product", "symbolic", "environmental"]) {
+    const openingSurfaces = [0, 1, 2].map((index) =>
+      carouselCardBackground(inferredPalette, style, index, approach, sharedSurfaceSeed),
+    );
+    assert.equal(
+      new Set(openingSurfaces).size,
+      3,
+      `${style} ${approach} should give the opening three cards distinct surfaces.`,
+    );
+  }
 const subjectPalettes = ["A coffee roaster.", "A florist.", "A planning app.", "A nutrition educator."]
   .map((brief) => inferBrandPalette(brief, { ...NEUTRAL, id: "carousel-ember", name: "", ground: "#f4ecdc", ink: "#382e26", accent: "#b68449" }))
   .map(({ ground, accent }) => `${ground}:${accent}`);
@@ -901,6 +938,8 @@ for (const example of carouselExamples) {
         React.createElement(CarouselCard, { plan, brand: example.brand, index, media: [] }),
       );
       assert.match(markup, /data-carousel-card="true"/);
+      if (example.id === "loop-planning" && index === 2)
+        assert.equal(markup.split("03 / 05").length - 1, 1, "A progress eyebrow should not duplicate the slide counter.");
       return markup.match(/data-carousel-layout="([^"]+)"/)?.[1];
     });
     return layouts.join("/");

@@ -296,7 +296,18 @@ export const CarouselCard: FC<{
   const collage = plan.style === "collage";
   const blueprint = plan.style === "blueprint";
   const studio = plan.style === "studio";
-  const background = carouselCardBackground(brand, plan.style, index, approach),
+  const designSeed = [
+    plan.brandName,
+    plan.title,
+    plan.motif,
+    plan.cards.map((card) => card.headline).join("|"),
+  ].join("|");
+  const eyebrowNumbers = c.eyebrow.match(/\d+/g) || [];
+  const repeatsProgressCount =
+    eyebrowNumbers.length === 2 &&
+    Number(eyebrowNumbers[0]) === index + 1 &&
+    Number(eyebrowNumbers[1]) === plan.cards.length;
+  const background = carouselCardBackground(brand, plan.style, index, approach, designSeed),
     ink = contrast(background),
     accent = contrast(brand.accent) === ink ? brand.accent : ink;
   const artScale = (l.artScale ?? 0.8) * (collage ? 1.08 : blueprint ? 0.96 : 1);
@@ -482,7 +493,7 @@ export const CarouselCard: FC<{
           <path d={iconPaths[c.icon]} />
         </g>
       )}
-      {c.eyebrow && (
+      {c.eyebrow && !repeatsProgressCount && (
         <text
           x={l.layout === "poster" || l.layout === "quote" ? 540 : x}
           textAnchor={l.headlineAnchor}

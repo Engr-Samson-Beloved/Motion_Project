@@ -145,6 +145,7 @@ export function CarouselStudio({
     [error, setError] = useState(""),
     [ready, setReady] = useState(false),
     [edit, setEdit] = useState("");
+  const [usageReceipt, setUsageReceipt] = useState("");
   const [media, setMedia] = useState<CarouselMedia[]>([]),
     [inspirationSummary, setInspirationSummary] = useState(""),
     [imageBusy, setImageBusy] = useState(false),
@@ -301,6 +302,7 @@ export function CarouselStudio({
     setMedia([]);
     setSelected(0);
     setTopics([]);
+    setUsageReceipt("");
     setNotice("Sample prompt loaded. No AI request was made.");
   };
   const openCarouselExample = (sample: CarouselExample) => {
@@ -317,6 +319,7 @@ export function CarouselStudio({
     setSelected(0);
     setTopics([]);
     setEdit("");
+    setUsageReceipt("");
     setNotice(`${sample.title} is ready to edit. No AI request was made.`);
     window.setTimeout(() => cards.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
   };
@@ -677,6 +680,8 @@ export function CarouselStudio({
     abort.current = controller;
     setBusy(true);
     setError("");
+    setUsageReceipt("");
+    const usageRows: string[] = [];
     try {
       const { generateComposition } = await import("../lib/providers");
       const effectiveMode =
@@ -740,8 +745,20 @@ export function CarouselStudio({
           task: "planning",
           maxTokens: count === 5 ? 4400 : 3200,
           signal: controller.signal,
+          onUsage: (usage) => {
+            const total =
+              usage.totalTokens ??
+              (usage.inputTokens !== null && usage.outputTokens !== null
+                ? usage.inputTokens + usage.outputTokens
+                : null);
+            usageRows.push(
+              `${usage.model || usage.provider}: ${total === null ? "usage not reported" : `${total.toLocaleString()} tokens`}`,
+            );
+            setUsageReceipt(`AI usage: ${usageRows.join(" + ")}`);
+          },
         });
       const response = cached ?? (await generate(prompt));
+      if (cached) setUsageReceipt("Saved result reused; no new AI request was made.");
       if (controller.signal.aborted) return;
       if (!cached) await saveGenerationCheckpoint(key, response);
       let next: CarouselPlan;
@@ -780,10 +797,12 @@ export function CarouselStudio({
           : "Your storyboard is ready. Choose a design direction, then download the slides.",
       );
     } catch (e) {
-      if (!controller.signal.aborted)
-        setError(
-          e instanceof Error ? e.message : "Could not create the carousel.",
-        );
+      if (!controller.signal.aborted) {
+        const message = e instanceof Error ? e.message : "Could not create the carousel.";
+        setError(message);
+        if (usageRows.length === 0 && /(timed out|connection ended|before returning a complete result)/i.test(message))
+          setUsageReceipt("No usage receipt returned; provider processing is unknown. Check provider usage before retrying.");
+      }
     } finally {
       setBusy(false);
       abort.current = null;
@@ -1014,6 +1033,7 @@ export function CarouselStudio({
               {error}
             </p>
           )}
+          {usageReceipt && <p className="carousel-usage">{usageReceipt}</p>}
           <details className="carousel-advanced">
             <summary>Optional: slide count, format, photos and brand settings</summary>
           <div className="carousel-settings">

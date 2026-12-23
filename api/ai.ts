@@ -9,10 +9,21 @@ const MAX_OUTPUT_TOKENS = 12000;
 const DEFAULT_MODEL = "openrouter/free";
 const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash";
 const DEFAULT_FREEMODEL_MODEL = "deepseek-v4.1-flash-1017";
+const FREEMODEL_TIMEOUT_BY_EFFORT = { good: 60_000, better: 90_000, best: 120_000 } as const;
 const WINDOW_MS = 60_000;
 const REQUESTS_PER_WINDOW = 8;
 const isCapacityResponse = (status: number | undefined) =>
   status === 429 || status === 503;
+
+export const freemodelTimeoutForEffort = (
+  effort: "good" | "better" | "best",
+  configuredValue?: string,
+): number => {
+  const configured = Number(configuredValue);
+  return Number.isFinite(configured) && configured >= 10_000
+    ? Math.min(configured, 180_000)
+    : FREEMODEL_TIMEOUT_BY_EFFORT[effort];
+};
 
 type Json = Record<string, unknown>;
 type GeminiUsage = {
@@ -71,7 +82,7 @@ const rateLimited = (req: IncomingMessage) => {
   return record.count > REQUESTS_PER_WINDOW;
 };
 
-export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = process.env.OPENROUTER_API_KEY, geminiKey = process.env.GEMINI_API_KEY, freeModelKey = process.env.FREEMODEL_ACTIVE_API_KEY || process.env.FREEMODEL_API_KEY, configuredProvider = process.env.INCLUDED_AI_PROVIDER) => {
+export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = process.env.OPENROUTER_API_KEY, geminiKey = process.env.GEMINI_API_KEY, freeModelKey = process.env.FREEMODEL_ACTIVE_API_KEY || process.env.FREEMODEL_API_KEY, configuredProvider = process.env.INCLUDED_AI_PROVIDER, configuredFreeModelTimeout = process.env.FREEMODEL_TIMEOUT_MS) => {
   const preferred = configuredProvider === "freemodel" || configuredProvider === "gemini" || configuredProvider === "openrouter" ? configuredProvider : undefined;
   let provider: IncludedProvider | null = preferred === "freemodel" && freeModelKey ? "freemodel" : preferred === "gemini" && geminiKey ? "gemini" : preferred === "openrouter" && key ? "openrouter" : geminiKey ? "gemini" : freeModelKey ? "freemodel" : key ? "openrouter" : null;
   if (req.method === "GET") {
@@ -178,6 +189,7 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
     if (provider === "freemodel") {
       const task = typeof body.task === "string" ? body.task : "";
       const effort = body.effort === "best" ? "best" : body.effort === "better" ? "better" : "good";
+      const timeoutMs = freemodelTimeoutForEffort(effort, configuredFreeModelTimeout);
       const primary = effort === "best" ? (process.env.FREEMODEL_BEST_MODEL || "gpt-6.2-astra") : effort === "better" ? (process.env.FREEMODEL_BETTER_MODEL || "grok-4.7") : task === "refinement" ? (process.env.FREEMODEL_COPY_MODEL || "claude-haiku-5.5") : (process.env.FREEMODEL_MODEL || DEFAULT_FREEMODEL_MODEL);
       const fallbacks = effort === "good" && task !== "refinement" ? [process.env.FREEMODEL_GOOD_FALLBACK_MODEL || "gpt-6-luna"] : effort === "better" ? [process.env.FREEMODEL_BETTER_FALLBACK_MODEL || "grok-4.6"] : [];
       const structured = task === "planning" || task === "concept" || task === "asset-review" || task === "visual-review";
@@ -190,7 +202,7 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
         try {
           upstream = await fetch(FREEMODEL_UPSTREAM, {
             method: "POST",
-            signal: effort === "good" ? AbortSignal.any([controller.signal,AbortSignal.timeout(35000)]) : controller.signal,
+            signal: AbortSignal.any([controller.signal, AbortSignal.timeout(timeoutMs)]),
             headers: { "Content-Type": "application/json", "Authorization": `Bearer ${freeModelKey}` },
             body: JSON.stringify({
               model,
