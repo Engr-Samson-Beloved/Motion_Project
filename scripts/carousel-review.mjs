@@ -8,7 +8,7 @@ const React = require("react");
 globalThis.React = React;
 const { renderToStaticMarkup } = require("react-dom/server");
 const { CarouselCard } = require("../web/carousel/Card.tsx");
-const { applyCarouselPalette, creativeDirectionStyle, inferBrandPalette, imageSizes } = require("../web/lib/carousel-design.ts");
+const { creativeDirectionStyle, inferBrandPalette, imageSizes } = require("../web/lib/carousel-design.ts");
 const { NEUTRAL } = require("../web/lib/brand.ts");
 export const benchmarkBrand = (brief) => inferBrandPalette(brief, {
   ...NEUTRAL, id: "carousel-ember", name: "", ground: "#f4ecdc", ink: "#382e26", muted: "#75695b", accent: "#b68449", line: "#ded3c2",
@@ -42,7 +42,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const [reportPath, outputPath] = process.argv.slice(2);
   if (!reportPath || !outputPath) throw new Error("Usage: node scripts/carousel-review.mjs report.json output.svg");
   const report = JSON.parse(await readFile(reportPath, "utf8"));
-  const plan = JSON.parse(await readFile(report.planPath, "utf8"));
-  const brand = applyCarouselPalette(benchmarkBrand(report.brief), plan);
+  const savedPlan = JSON.parse(await readFile(report.planPath, "utf8"));
+  const brand = benchmarkBrand(report.brief);
+  const plan = { ...savedPlan, palette: { ground: brand.ground, ink: brand.ink, accent: brand.accent } };
   await writeFile(outputPath, carouselReviewSvg(plan, brand, report.brief));
 }

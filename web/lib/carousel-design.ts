@@ -127,6 +127,23 @@ const subjectPalettes: Record<
   bicycle: { ground: "#e7ecee", ink: "#263943", muted: "#687b81", accent: "#bf7047", line: "#c9d4d7" },
   abstract: { ground: "#ebe7de", ink: "#30353b", muted: "#74716b", accent: "#798d9d", line: "#d5cec2" },
 };
+const abstractPaletteVariants: Array<Pick<BrandProfile, "ground" | "ink" | "muted" | "accent" | "line">> = [
+  { ground: "#e9f3fa", ink: "#142f50", muted: "#64798e", accent: "#36baa6", line: "#cbdce8" },
+  { ground: "#e5efe8", ink: "#1e3c35", muted: "#687a70", accent: "#de865e", line: "#c8d8cd" },
+  { ground: "#eee9f2", ink: "#32243e", muted: "#756a80", accent: "#9a72c3", line: "#d8d0df" },
+  { ground: "#e9eef1", ink: "#283843", muted: "#6c7a81", accent: "#d29b38", line: "#ccd7dc" },
+  { ground: "#142d2b", ink: "#f4f1e9", muted: "#c4d1c8", accent: "#b7d36b", line: "#34514b" },
+  { ground: "#f5e5ea", ink: "#472331", muted: "#82616d", accent: "#cf5b7f", line: "#dfc8d0" },
+  { ground: "#211c2b", ink: "#f3ecf1", muted: "#c5b8c5", accent: "#cf78a5", line: "#433849" },
+];
+const briefVariantIndex = (brief: string, length: number) => {
+  let hash = 2166136261;
+  for (const char of brief.toLowerCase()) {
+    hash ^= char.charCodeAt(0);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0) % length;
+};
 const inferAbstractStyle = (brief: string, mode: CarouselMode): CarouselStyle => {
   if (/\b(?:how[- ]to|guide|steps?|checklist|framework|explainer|diagram)\b/i.test(brief))
     return "blueprint";
@@ -142,12 +159,7 @@ const inferAbstractStyle = (brief: string, mode: CarouselMode): CarouselStyle =>
   ];
 };
 const chooseBriefStyle = (brief: string, choices: readonly CarouselStyle[]) => {
-  let hash = 2166136261;
-  for (const char of brief.toLowerCase()) {
-    hash ^= char.charCodeAt(0);
-    hash = Math.imul(hash, 16777619);
-  }
-  return choices[(hash >>> 0) % choices.length];
+  return choices[briefVariantIndex(brief, choices.length)];
 };
 export const inferCarouselStyle = (
   brief: string,
@@ -201,7 +213,10 @@ export const inferBrandPalette = (
     (brand.id === "neutral" && !brand.name.trim());
   if (!isDefaultPalette) return brand;
   const text = brief.toLowerCase();
-  const base = subjectPalettes[inferSubject(brief)];
+  const subject = inferSubject(brief);
+  const base = subject === "abstract"
+    ? abstractPaletteVariants[briefVariantIndex(brief, abstractPaletteVariants.length)]
+    : subjectPalettes[subject];
   let ground = base.ground;
   let ink = base.ink;
   let muted = base.muted;
@@ -244,11 +259,6 @@ const mixHex = (first: string, second: string, amount: number) => {
   const a = parse(first);
   const b = parse(second);
   return `#${a.map((channel, index) => Math.round(channel * (1 - amount) + b[index] * amount).toString(16).padStart(2, "0")).join("")}`;
-};
-export const applyCarouselPalette = (brand: BrandProfile, plan: CarouselPlan): BrandProfile => {
-  if (!plan.palette) return brand;
-  const { ground, ink, accent } = plan.palette;
-  return { ...brand, ground, ink, accent, muted: mixHex(ink, ground, 0.22), line: mixHex(ground, ink, 0.2) };
 };
 const stableDesignHash = (value: string): number => {
   let hash = 2166136261;

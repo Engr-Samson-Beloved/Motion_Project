@@ -15,7 +15,6 @@ import {
   inferCarouselStyle,
   creativeDirectionStyle,
   inferSubject,
-  applyCarouselPalette,
   type CarouselMedia,
 } from "../lib/carousel-design";
 import { useEffect, useRef, useState } from "react";
@@ -746,7 +745,7 @@ export function CarouselStudio({
           .map((m) => prepareImageReference({ ...m, size: 0 })),
       );
       const styleDescription = styleBlock(effectiveStyle, effectiveBrand);
-      const context = `\nShared visual style: ${paletteWasChosen || revision ? styleDescription : styleDescription.split(". Palette:")[0]}\n${paletteWasChosen || revision ? "Preserve the supplied brand palette." : "Choose a topic specific palette in the root palette field. Respect colors requested in the brief. Avoid default cream and copper unless the subject calls for them."}\nInspiration analysis: ${inspirationSummary || "none supplied"}\nAssets: ${JSON.stringify(media.map(({ id, name, kind, note }) => ({ id, name, kind, note })))}. Give adjacent cards different layouts; use an asymmetric editorial composition somewhere in the set. Format: ${format}.${pageReferences.context}`;
+      const context = `\nShared visual style: ${styleDescription}\n${paletteWasChosen || revision ? "Preserve the supplied brand palette." : "Use this topic palette consistently in every direction and repeat its ground, ink and accent values in the root palette field. Respect colors requested in the brief."}\nInspiration analysis: ${inspirationSummary || "none supplied"}\nAssets: ${JSON.stringify(media.map(({ id, name, kind, note }) => ({ id, name, kind, note })))}. Give adjacent cards different layouts; use an asymmetric editorial composition somewhere in the set. Format: ${format}.${pageReferences.context}`;
       const prompt = revision
         ? `${carouselPrompt(brief, count, effectiveMode, effectiveStyle, effectiveBrand)}\nRevise only card ${selected + 1} as requested: ${edit}. Return the full JSON, preserving every other card verbatim. Current storyboard: ${JSON.stringify(plan)}`
         : carouselPrompt(brief, count, effectiveMode, effectiveStyle, effectiveBrand);
@@ -913,10 +912,18 @@ export function CarouselStudio({
           (candidateName && brief.toLocaleLowerCase().includes(candidateName.toLocaleLowerCase())
             ? candidateName
             : "");
-        setBrand(paletteWasChosen ? effectiveBrand : applyCarouselPalette(effectiveBrand, next));
+        setBrand(effectiveBrand);
         setMode(effectiveMode);
         setStyle(effectiveStyle);
       }
+      next = {
+        ...next,
+        palette: {
+          ground: effectiveBrand.ground,
+          ink: effectiveBrand.ink,
+          accent: effectiveBrand.accent,
+        },
+      };
       change(next);
       setSelected(revision ? selected : 0);
       setNotice(

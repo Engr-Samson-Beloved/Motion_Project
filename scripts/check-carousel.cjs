@@ -1100,6 +1100,18 @@ const subjectPalettes = ["A coffee roaster.", "A florist.", "A planning app.", "
   .map((brief) => inferBrandPalette(brief, { ...NEUTRAL, id: "carousel-ember", name: "", ground: "#f4ecdc", ink: "#382e26", accent: "#b68449" }))
   .map(({ ground, accent }) => `${ground}:${accent}`);
 assert.equal(new Set(subjectPalettes).size, subjectPalettes.length);
+const unlistedServicePalettes = [
+  "A kitchen renovation studio opening a cramped family space.",
+  "A bookkeeping studio preparing customers for tax season.",
+  "A tutoring service helping students find their next step.",
+].map((brief) => inferBrandPalette(brief, {
+  ...NEUTRAL, id: "carousel-ember", name: "", ground: "#f4ecdc", ink: "#382e26", accent: "#b68449",
+}));
+assert.equal(new Set(unlistedServicePalettes.map(({ ground, ink, accent }) => `${ground}:${ink}:${accent}`)).size, unlistedServicePalettes.length,
+  "Unlisted services should receive distinct, repeatable topic palettes instead of the same cream and copper default.");
+for (const { ground, ink, accent } of unlistedServicePalettes)
+  assert.deepEqual(parseCarouselPalette({ ground, ink, accent }), { ground, ink, accent },
+    "Every inferred palette should retain accessible type contrast and a distinct accent.");
 assert.equal(
   inferBrandPalette("A florist.", { ...NEUTRAL, id: "custom-brand", name: "My Brand", ground: "#123456" }).ground,
   "#123456",

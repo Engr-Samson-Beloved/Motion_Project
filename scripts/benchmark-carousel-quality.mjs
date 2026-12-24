@@ -6,7 +6,6 @@ require("sucrase/register");
 const {
   creativeDirectionsSystem,
   carouselArtworkSystem,
-  applyCarouselPalette,
   creativeDirectionStyle,
   carouselCardBackground,
   enrichedCarouselSystem,
@@ -266,18 +265,26 @@ for (const item of selectedCases) {
         throw new Error(`The response stream was interrupted: ${result.streamInterruption}`);
       if (!result.complete) throw new Error("The provider stream closed without a complete stop marker.");
       if (!result.output.trim()) throw new Error("No complete response body was returned.");
-      const plan = enrichPlan(parseCarousel(result.output, item.count, item.mode, style, "portrait"), item.brief, item.mode, []);
+      const generatedPlan = enrichPlan(parseCarousel(result.output, item.count, item.mode, style, "portrait"), item.brief, item.mode, []);
+      const modelPalette = generatedPlan.palette;
+      const effectivePalette = { ground: brand.ground, ink: brand.ink, accent: brand.accent };
+      const plan = { ...generatedPlan, palette: effectivePalette };
       if (!plan.creativeDirections || (inferSubject(item.brief) === "abstract" && plan.creativeDirections.some((d) => d.scenes.some((scene) => !scene.artwork))))
         throw new Error("The plan needs three valid directions and topic-specific artwork for unfamiliar subject matter.");
       if (plan.creativeDirections.some((d) => d.scenes.some((scene) => sceneNeedsFigures(scene.visualDescription) && !scene.figures?.length)))
         throw new Error("A scene named a person without providing its editable figure drawing.");
-      const renderBrand = applyCarouselPalette(brand, plan);
+      const renderBrand = brand;
       const planPath = `${outputDirectory}/${item.id}.json`;
       await writeFile(planPath, JSON.stringify(plan, null, 2));
       report.schemaValidation = "passed";
       report.cardCount = plan.cards.length;
       report.directionCount = plan.creativeDirections?.length || 0;
-      report.proposedPaletteAccepted = Boolean(plan.palette);
+      report.modelPalette = modelPalette || null;
+      report.effectivePalette = effectivePalette;
+      report.proposedPaletteMatchedTopic = Boolean(modelPalette &&
+        modelPalette.ground.toLowerCase() === effectivePalette.ground.toLowerCase() &&
+        modelPalette.ink.toLowerCase() === effectivePalette.ink.toLowerCase() &&
+        modelPalette.accent.toLowerCase() === effectivePalette.accent.toLowerCase());
       report.directionSceneCounts = plan.creativeDirections?.map((direction) => direction.scenes.length) || [];
       report.directionFindings = plan.creativeDirections?.map((direction) => {
         const selected = { ...plan, selectedDirectionId: direction.id };
