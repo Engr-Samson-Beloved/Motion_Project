@@ -134,7 +134,7 @@ export const mergePlanContinuation = (saved: string, next: string): string => {
   if (!saved) return next;
   if (next.trimStart().startsWith(saved.trimStart())) return next;
   // Some models restart with the complete JSON object instead of returning a suffix.
-  if (/^\s*\{\s*"(?:version|subject|title|thesis|format)"\s*:/.test(next)) return next;
+  if (/^\s*\{\s*"(?:version|subject|title|thesis|format|concepts)"\s*:/.test(next)) return next;
   for (let size = Math.min(512, saved.length, next.length); size >= 16; size -= 1) {
     if (saved.endsWith(next.slice(0, size))) return saved + next.slice(size);
   }

@@ -2,6 +2,7 @@ require("sucrase/register");
 require.extensions[".css"] = () => {};
 const assert = require("node:assert/strict");
 const {parseMotionPlan, fitPlanToBeats, mergePlanContinuation, recommendedSceneCount, requestedBeats, sourceFromPlan} = require("../web/lib/plan.ts");
+const {parseCreativeConcepts} = require("../web/lib/concept.ts");
 const {compileComposition} = require("../web/lib/compile.ts");
 const {NEUTRAL} = require("../web/lib/brand.ts");
 const {findDirection} = require("../web/lib/direction.ts");
@@ -17,6 +18,11 @@ assert.equal(recommendedSceneCount("Make a short video for my coffee shop"), 5);
 assert.equal(recommendedSceneCount("Scene 1: the product. Scene 2: a customer. Scene 3: the invitation."), 3);
 assert.equal(mergePlanContinuation('{"title":"Launch","scenes":[', '{"id":"hook"}]}'), '{"title":"Launch","scenes":[{"id":"hook"}]}');
 assert.equal(mergePlanContinuation('{"title":"Old","scenes":', '{"title":"New","scenes":[]}'), '{"title":"New","scenes":[]}');
+assert.equal(mergePlanContinuation('{"concepts":[{"name":"Partial"', '{"concepts":[{"name":"Complete"}]}'), '{"concepts":[{"name":"Complete"}]}');
+assert.equal(parseCreativeConcepts(JSON.stringify({concepts:[
+  {name:"Quiet Ritual",idea:"A copper line reveals the product in warm shadow.",opening:"A copper line traces a cup rim.",sceneArc:"A line forms the cup, becomes steam, then resolves into the brand name.",textTreatment:"Words settle along the moving line.",grammar:"illustrated"},
+  {name:"Morning Type",idea:"Large editorial words create a calm visual rhythm.",opening:"A single word arrives with a slow ink spread.",sceneArc:"A promise expands into a quiet invitation and brand sign-off.",textTreatment:"Words scale in with generous pauses.",grammar:"editorial"},
+]})).length,2);
 assert.equal(requestedBeats("a 10-second vertical reel", 120), 20);
 const fitted = fitPlanToBeats(parsed, 20);
 assert.equal(fitted.scenes.reduce((sum, scene) => sum + scene.beats, 0), 20);
