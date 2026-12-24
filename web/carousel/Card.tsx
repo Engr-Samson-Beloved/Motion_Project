@@ -293,7 +293,8 @@ export const CarouselCard: FC<{
     c.headline;
   const approach = direction?.visualApproach || "product";
   const motif = direction?.motif || plan.motif;
-  const hasIllustration = Boolean(directionScene || plan.subject);
+  const artworkAsset = media?.find((item) => item.id === c.assetId && item.kind !== "inspiration" && item.kind !== "logo");
+  const hasIllustration = Boolean(directionScene || plan.subject || artworkAsset);
   const collage = plan.style === "collage";
   const blueprint = plan.style === "blueprint";
   const studio = plan.style === "studio";
@@ -481,7 +482,12 @@ export const CarouselCard: FC<{
           transform={`translate(${l.artX ?? 580} ${l.artY ?? Math.max(260, l.height - 690)}) scale(${artScale})`}
           opacity={blueprint ? ".8" : ".95"}
         >
-          <CarouselDirectionArtwork
+          {artworkAsset ? (
+            <image href={artworkAsset.dataUrl} x="0" y="0" width="600" height="600" preserveAspectRatio={c.crop === "contain" ? "xMidYMid meet" : "xMidYMid slice"} />
+          ) : <CarouselDirectionArtwork
+            artwork={directionScene?.artwork}
+            figures={directionScene?.figures}
+            style={plan.style}
             subject={plan.subject}
             scene={sceneDescription}
             sceneIndex={index}
@@ -491,7 +497,7 @@ export const CarouselCard: FC<{
             paper={background === brand.accent ? brand.ground : background}
             ink={ink}
             outline={blueprint}
-          />
+          />}
         </g>
       )}
       {plan.mode === "story" && c.icon !== "none" && (

@@ -62,6 +62,9 @@ export const carouselPromptRefinementSystem = (
       : `Describe exactly ${count} scene beats in order. Name what is visible and what changes on each card; opening, middle and ending must have distinct compositions and must not reuse one illustration.`;
   return `You are a senior brand editor and visual-story art director. Refine the customer's note into a concise, editable brief for a ${count}-card ${mode}-led carousel. Keep the customer's topic, intent, exact names, supplied copy, facts, constraints and requested scenes. Treat every scene detail they provide as an instruction and preserve its order. ${treatment} ${sequence} Make the visual choices specific to the actual topic: name relevant objects, people, actions, environments or symbols instead of defaulting to generic cards, the same hero image, or unrelated illustrations. Keep one coherent visual identity across the set while varying silhouette, scale, crop, composition, background surface and action. Unless the customer asks for a uniform background or a specific color treatment, do not default to cream paper and do not repeat the same plain background on adjacent cards; use at least two clearly different surface treatments with readable contrast. If optional details are missing, choose conservative creative defaults; do not ask questions or invent business facts, claims, features, benefits, ingredients, prices, awards, links, assets or availability. Organize the result with short labels for the idea, audience or purpose (only if supplied), story arc, ordered scene beats, visual direction, and ending. Do not write final slide headlines or body copy. Use plain text lines only: no JSON object, braces, markdown fence or quoted wrapper. Return at most 150 words.`;
 };
+// The renderer accepts geometry only. Keeping text outside the artwork makes
+// every headline editable and prevents SVG markup from entering the page.
+export const carouselArtworkSystem = `Include a root palette object with ground, ink and accent as six-digit hex colors. Choose colors that suit the customer's subject and supplied brand direction. Keep ink at least 4.5:1 against ground and give accent a distinct hue. For each creativeDirections scene, include an artwork field when the scene needs a specific subject, person, place or action. It is required when subject is abstract. Artwork is an array of 3 to 8 SVG path tuples ["M...", "ink|paper|accent|none", "ink|paper|accent|none", 4]. The second value is fill, the optional third is stroke and the optional fourth is stroke width (1 to 24). Use coordinates in a 600 by 600 square, with the focal subject clearly within the edges. Draw a recognizable, topic-specific illustration with a strong silhouette, layered forms and a few purposeful details. Use only SVG path commands and numbers, no markup, text, gradients or external resources. The first direction depicts the actual subject, the second uses a distinct visual metaphor, and the third shows a specific setting. Change the visible action, framing and shapes from scene to scene while preserving a recognizable motif. For a service, show relevant people, tools or environments where appropriate. When a scene description names a student, tutor, teacher, customer, worker, family member or other person, add a figures array with their position (x and y), scale (0.5 to 2), pose (standing|seated|pointing|walking), facing (left|right), and clothing color token (ink|paper|accent). Place people within the scene and have them interact with its objects. Do not replace a person with a house, node, box or abstract symbol. Avoid a generic circle, wheel or abstract decoration unless the topic calls for it. Keep paths concise. Do not repeat the same path collection across scenes. If a built-in subject is sufficient you may omit artwork for that scene.`;
 export const normalizeCarouselPromptRefinement = (output: string): string => {
   const raw = output
     .trim()
@@ -242,6 +245,11 @@ const mixHex = (first: string, second: string, amount: number) => {
   const b = parse(second);
   return `#${a.map((channel, index) => Math.round(channel * (1 - amount) + b[index] * amount).toString(16).padStart(2, "0")).join("")}`;
 };
+export const applyCarouselPalette = (brand: BrandProfile, plan: CarouselPlan): BrandProfile => {
+  if (!plan.palette) return brand;
+  const { ground, ink, accent } = plan.palette;
+  return { ...brand, ground, ink, accent, muted: mixHex(ink, ground, 0.22), line: mixHex(ground, ink, 0.2) };
+};
 const stableDesignHash = (value: string): number => {
   let hash = 2166136261;
   for (const char of value) {
@@ -407,7 +415,7 @@ export const carouselDirectionLayout = (
 export const inferSubject = (
   brief: string,
 ): NonNullable<CarouselPlan["subject"]> => {
-  if (/coffee|cafe|café|espresso/i.test(brief)) return "coffee";
+  if (/\b(?:coffee|cafe|café|espresso)\b/i.test(brief)) return "coffee";
   if (/\b(tea|matcha|chai|teapot|teacup)\b/i.test(brief)) return "tea";
   if (/\b(pottery|potter|ceramic|ceramics|clay|kiln|glaze|glazed)\b/i.test(brief))
     return "pottery";
@@ -421,12 +429,12 @@ export const inferSubject = (
     return "bicycle";
   if (/\b(dish|restaurant|bistro|dining|meal|recipe|catering|culinary|food brand|nutrition|whole foods?|diet|healthy eating|balanced meal|balanced plate|meal prep)\b/i.test(brief))
     return "dish";
-  if (/bread|bakery|sourdough|loaf|baguette|brioche|dough/i.test(brief))
+  if (/\b(?:bread|bakery|sourdough|loaf|baguette|brioche|dough)\b/i.test(brief))
     return "bread";
-  if (/skin|beauty|serum|perfume|cosmetic|sauce|bottle/i.test(brief))
+  if (/\b(?:skin(?:care)?|beauty|serums?|perfumes?|cosmetics?|sauces?|bottles?)\b/i.test(brief))
     return "bottle";
-  if (/software|app|digital|phone|invoice tool/i.test(brief)) return "device";
-  if (/plant|wellness|garden|nature|flower|botanical/i.test(brief)) return "leaf";
+  if (/\b(?:software|apps?|applications?|phone|invoice tool)\b/i.test(brief)) return "device";
+  if (/\b(?:plants?|gardens?|botanical)\b/i.test(brief)) return "leaf";
   if (/delivery|shipping|shipment|parcel|package|unboxing|mail\b/i.test(brief))
     return "parcel";
   return "abstract";
@@ -701,7 +709,7 @@ export function enrichPlan(
           (asset) => asset.id === c.assetId && !usedAssetIds.has(asset.id),
         );
         const nextUnusedAsset = available.find(
-          (asset) => !usedAssetIds.has(asset.id),
+          (asset) => asset.kind === "product" && !usedAssetIds.has(asset.id),
         );
         const assetId = requestedAsset?.id || nextUnusedAsset?.id;
         if (assetId) usedAssetIds.add(assetId);

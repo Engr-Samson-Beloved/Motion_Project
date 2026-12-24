@@ -36,7 +36,11 @@ FreeModel documents the video models as per-video charges, separate from chat-to
 
 ## Current status
 
-Defined; implementation has not started. The next implementation stage should first inspect the existing video-generation and Remotion pipelines, then add model discovery, cost preview, job polling, resumable asset storage, and a small end-to-end commercial. The existing carousel goal remains open pending customer validation.
+The existing Remotion planner now has a first reliability improvement for brand-video requests. It chooses a duration-based scene count, asks for concise JSON, and caps a planner response at 6,000 tokens. If a streaming response is cut off at the provider's output limit, it saves the partial JSON and makes one bounded continuation request. If the continuation also stops early, the next customer action continues from the saved text instead of restarting.
+
+A single local smoke request using `deepseek-v4.1-flash-1017` returned and validated the expected four-scene plan for a 15-second fictional brand brief. The request finished normally without fallback and used 6,214 reported tokens including reasoning. See `provider-smoke-2026-12-24.json`. This verifies planning only. It does not verify a rendered MP4, the continuation path under a real cutoff, model-generated footage, or customer approval.
+
+The next video stage should inspect and connect the video-generation endpoint, model discovery, cost preview, job polling, resumable clip storage, and a small end-to-end commercial. No paid video-clip request was made. The existing carousel goal remains open pending customer validation.
 
 ## References
 

@@ -1,0 +1,399 @@
+{
+  "version": 1,
+  "type": "carousel",
+  "title": "From Stuck to Next Step",
+  "brandName": "",
+  "mode": "story",
+  "style": "blueprint",
+  "format": "portrait",
+  "motif": "Geometric question-to-path diagrams on a technical editorial grid",
+  "palette": {
+    "ground": "#E8F1F7",
+    "ink": "#102A43",
+    "accent": "#1677A8"
+  },
+  "subject": "abstract",
+  "cards": [
+    {
+      "id": "card-1",
+      "headline": "Stuck at the first step?",
+      "description": "Start with the question that's holding you up.",
+      "eyebrow": "WHEN THE NEXT STEP ISN’T CLEAR",
+      "role": "hook",
+      "layout": "hero",
+      "visualDescription": "Student faces a branching diagram, pencil paused above an unfinished first node.",
+      "imagePrompt": "Blueprint illustration of a student at a desk studying branching geometry, cool overhead light, generous upper-left negative space.",
+      "icon": "none"
+    },
+    {
+      "id": "card-2",
+      "headline": "Ask the question.",
+      "description": "Name the part that feels unclear.",
+      "eyebrow": "MAKE THE QUESTION VISIBLE",
+      "role": "turn",
+      "layout": "split",
+      "visualDescription": "Student and tutor face a floating question tile beside a dense geometric lesson map.",
+      "imagePrompt": "Technical blueprint scene of two figures examining a floating question tile, crisp side lighting, open right-side negative space.",
+      "icon": "none"
+    },
+    {
+      "id": "card-3",
+      "headline": "Find a next step.",
+      "description": "Turn the question into one clear direction.",
+      "eyebrow": "ONE STEP AT A TIME",
+      "role": "resolution",
+      "layout": "diagram",
+      "visualDescription": "One illuminated route extends from the question tile toward an open geometric node.",
+      "imagePrompt": "Blueprint route diagram emerging from a question tile toward one open node, soft directional glow, clear lower-right negative space.",
+      "icon": "none"
+    }
+  ],
+  "creativeDirections": [
+    {
+      "id": "direction-1",
+      "name": "Guided Geometry",
+      "concept": "Show the tutoring service through precise interactions between a student, a tutor, and a visible question.",
+      "motif": "Question tiles, measured lines, and connected geometric nodes",
+      "visualApproach": "product",
+      "scenes": [
+        {
+          "visualDescription": "Student faces a branching diagram, pencil paused above an unfinished first node.",
+          "imagePrompt": "Blueprint illustration of a student at a desk studying branching geometry, cool overhead light, generous upper-left negative space.",
+          "artwork": [
+            [
+              "M150 420 L150 300 L220 245 L290 300 L290 420 Z",
+              "accent",
+              "ink",
+              4
+            ],
+            [
+              "M220 245 L220 190 L275 155 L330 190 L330 245",
+              "none",
+              "ink",
+              4
+            ],
+            [
+              "M185 300 L255 360 L325 300",
+              "none",
+              "ink",
+              4
+            ],
+            [
+              "M255 360 L255 470",
+              "none",
+              "accent",
+              4
+            ],
+            [
+              "M110 470 L400 470",
+              "none",
+              "ink",
+              4
+            ]
+          ]
+        },
+        {
+          "visualDescription": "Student and tutor face a floating question tile beside a dense geometric lesson map.",
+          "imagePrompt": "Technical blueprint scene of two figures examining a floating question tile, crisp side lighting, open right-side negative space.",
+          "artwork": [
+            [
+              "M130 430 L130 310 L185 265 L240 310 L240 430 Z",
+              "accent",
+              "ink",
+              4
+            ],
+            [
+              "M360 430 L360 305 L415 255 L470 305 L470 430 Z",
+              "none",
+              "ink",
+              4
+            ],
+            [
+              "M260 180 L390 180 L420 210 L390 240 L260 240 L230 210 Z",
+              "accent",
+              "ink",
+              4
+            ],
+            [
+              "M170 300 L300 210 L420 300",
+              "none",
+              "ink",
+              4
+            ],
+            [
+              "M300 210 L300 400",
+              "none",
+              "accent",
+              4
+            ]
+          ]
+        },
+        {
+          "visualDescription": "One illuminated route extends from the question tile toward an open geometric node.",
+          "imagePrompt": "Blueprint route diagram emerging from a question tile toward one open node, soft directional glow, clear lower-right negative space.",
+          "artwork": [
+            [
+              "M120 420 L190 350 L260 390 L330 300 L420 245",
+              "none",
+              "accent",
+              8
+            ],
+            [
+              "M90 390 L150 330 L210 390 L150 450 Z",
+              "accent",
+              "ink",
+              4
+            ],
+            [
+              "M390 190 L470 190 L510 230 L470 270 L390 270 L350 230 Z",
+              "none",
+              "ink",
+              4
+            ],
+            [
+              "M420 230 L470 230",
+              "none",
+              "accent",
+              4
+            ],
+            [
+              "M470 230 L470 180",
+              "none",
+              "ink",
+              4
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "direction-2",
+      "name": "The Open Route",
+      "concept": "Use a maze-like path as a metaphor for turning an unanswered question into a navigable direction.",
+      "motif": "Angular pathways, openings, and a single contrasting route",
+      "visualApproach": "symbolic",
+      "scenes": [
+        {
+          "visualDescription": "A small figure stands before a maze wall with one narrow opening visible ahead.",
+          "imagePrompt": "Angular blueprint maze surrounding a small standing figure, focused beam from above, broad empty space beyond the opening.",
+          "artwork": [
+            [
+              "M100 450 L100 180 L220 180 L220 250 L170 250 L170 370 L300 370 L300 450 Z",
+              "ink",
+              "none",
+              4
+            ],
+            [
+              "M300 180 L480 180 L480 300 L400 300 L400 240 L350 240",
+              "none",
+              "ink",
+              4
+            ],
+            [
+              "M255 430 L255 365",
+              "accent",
+              "ink",
+              4
+            ],
+            [
+              "M240 365 L255 345 L270 365 Z",
+              "accent",
+              "ink",
+              4
+            ]
+          ]
+        },
+        {
+          "visualDescription": "A bright thread enters a tangled maze, creating a clean opening through intersecting walls.",
+          "imagePrompt": "Blueprint maze crossed by one bright thread, angular walls separating into an opening, cool side light, open upper-right space.",
+          "artwork": [
+            [
+              "M90 170 L210 170 L210 250 L150 250 L150 350 L260 350 L260 450",
+              "none",
+              "ink",
+              4
+            ],
+            [
+              "M300 150 L300 240 L390 240 L390 330 L330 330 L330 450",
+              "ink",
+              "none",
+              4
+            ],
+            [
+              "M460 170 L460 270 L420 270 L420 380 L500 380",
+              "none",
+              "ink",
+              4
+            ],
+            [
+              "M80 420 L170 330 L250 360 L340 250 L500 170",
+              "none",
+              "accent",
+              8
+            ]
+          ]
+        },
+        {
+          "visualDescription": "The maze opens into a simple forward path ending at a distinct geometric marker.",
+          "imagePrompt": "Blueprint maze dissolving into a single forward path and geometric marker, balanced overhead light, generous left-side negative space.",
+          "artwork": [
+            [
+              "M90 450 L90 250 L180 250 L180 330 L250 330 L250 450",
+              "ink",
+              "none",
+              4
+            ],
+            [
+              "M250 330 L330 330 L330 250 L410 250 L410 450",
+              "none",
+              "ink",
+              4
+            ],
+            [
+              "M180 390 L250 330 L330 390 L410 330",
+              "none",
+              "accent",
+              8
+            ],
+            [
+              "M430 150 L500 190 L500 270 L430 310 L360 270 L360 190 Z",
+              "accent",
+              "ink",
+              4
+            ],
+            [
+              "M410 230 L450 230",
+              "none",
+              "ink",
+              4
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "direction-3",
+      "name": "Study Field Notes",
+      "concept": "Make the surrounding study environment the main composition while keeping the tutoring exchange as a precise secondary anchor.",
+      "motif": "Grid surfaces, open plans, and focused blue accents",
+      "visualApproach": "environmental",
+      "scenes": [
+        {
+          "visualDescription": "A wide study table holds scattered diagrams while a student sits small beneath a large grid.",
+          "imagePrompt": "Wide blueprint study table beneath an expansive geometric grid, student seated at the edge, cool window light, airy upper space.",
+          "artwork": [
+            [
+              "M80 410 L520 410 L560 450 L40 450 Z",
+              "ink",
+              "none",
+              4
+            ],
+            [
+              "M160 365 L300 365 L330 395 L130 395 Z",
+              "accent",
+              "ink",
+              4
+            ],
+            [
+              "M360 330 L470 330 L490 365 L340 365 Z",
+              "none",
+              "ink",
+              4
+            ],
+            [
+              "M250 410 L250 300 L300 270 L350 300 L350 410 Z",
+              "none",
+              "ink",
+              4
+            ],
+            [
+              "M100 160 L500 160 M100 220 L500 220 M100 280 L500 280",
+              "none",
+              "accent",
+              4
+            ]
+          ]
+        },
+        {
+          "visualDescription": "A close tabletop crop shows two hands aligning a question card with a measured lesson grid.",
+          "imagePrompt": "Close blueprint tabletop crop with two hands aligning a question card and geometric grid, sharp daylight, empty left margin.",
+          "artwork": [
+            [
+              "M130 430 L230 350 L275 385 L180 475 Z",
+              "accent",
+              "ink",
+              4
+            ],
+            [
+              "M360 430 L285 350 L250 385 L330 475 Z",
+              "none",
+              "ink",
+              4
+            ],
+            [
+              "M220 180 L400 180 L440 220 L400 260 L220 260 L180 220 Z",
+              "accent",
+              "ink",
+              4
+            ],
+            [
+              "M120 300 L480 300 M120 340 L480 340 M120 380 L480 380",
+              "none",
+              "ink",
+              4
+            ],
+            [
+              "M280 260 L280 430",
+              "none",
+              "accent",
+              4
+            ]
+          ]
+        },
+        {
+          "visualDescription": "A quiet window-side study setting frames a notebook, open route diagram, and one forward marker.",
+          "imagePrompt": "Window-side blueprint study setting with notebook and route diagram on a desk, soft morning light, open right-side space.",
+          "artwork": [
+            [
+              "M90 130 L270 130 L270 330 L90 330 Z",
+              "none",
+              "ink",
+              4
+            ],
+            [
+              "M180 130 L180 330 M90 230 L270 230",
+              "none",
+              "accent",
+              4
+            ],
+            [
+              "M310 390 L470 390 L500 430 L280 430 Z",
+              "ink",
+              "none",
+              4
+            ],
+            [
+              "M340 350 L410 350 L430 375 L320 375 Z",
+              "accent",
+              "ink",
+              4
+            ],
+            [
+              "M350 350 L390 310 L430 350 L470 280",
+              "none",
+              "accent",
+              8
+            ],
+            [
+              "M450 230 L510 265 L510 335 L450 370 L390 335 L390 265 Z",
+              "none",
+              "ink",
+              4
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "selectedDirectionId": "direction-1"
+}

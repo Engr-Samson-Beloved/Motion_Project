@@ -58,7 +58,7 @@ const textField = (value: unknown, name: string, max: number, required = false) 
   return value.trim();
 };
 
-export const parseMotionPlan = (raw: string, assets: string[]): MotionPlan => {
+export const parseMotionPlan = (raw: string, assets: string[], expectedSceneCount?: number): MotionPlan => {
   const unfenced = raw.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
   let value: unknown;
   try { value = JSON.parse(unfenced); } catch { throw new Error("The model did not return a JSON scene plan. Try generating again."); }
@@ -66,6 +66,7 @@ export const parseMotionPlan = (raw: string, assets: string[]): MotionPlan => {
   const item = value as Record<string, unknown>;
   if (!(["vertical", "square", "wide"] as unknown[]).includes(item.format)) throw new Error("Choose vertical, square, or wide format.");
   if (!Array.isArray(item.scenes) || item.scenes.length < 2 || item.scenes.length > 8) throw new Error("A plan needs 2 to 8 scenes.");
+  if (expectedSceneCount !== undefined && item.scenes.length !== expectedSceneCount) throw new Error(`This video needs exactly ${expectedSceneCount} scenes to match the requested length.`);
   const ids = new Set<string>();
   const scenes = item.scenes.map((rawScene, index): MotionScene => {
     if (!rawScene || typeof rawScene !== "object") throw new Error(`Scene ${index + 1} is invalid.`);
@@ -109,6 +110,35 @@ export const requestedSeconds = (request: string): number | null => {
 export const requestedBeats = (request: string, bpm: number): number | null => {
   const seconds=requestedSeconds(request);
   return seconds===null?null:Math.round(seconds*bpm/60);
+};
+
+/** Keep generated JSON within a predictable response budget while matching the brief. */
+export const recommendedSceneCount = (request: string): number => {
+  const numberedScenes = [...request.matchAll(/\b(?:scene|shot)\s*#?\s*(\d+)\b/gi)]
+    .map((match) => Number(match[1]))
+    .filter((number) => Number.isInteger(number) && number >= 1 && number <= 8);
+  if (numberedScenes.length >= 2) return Math.max(...numberedScenes);
+  const seconds = requestedSeconds(request);
+  if (seconds === null) return 5;
+  if (seconds <= 8) return 2;
+  if (seconds <= 12) return 3;
+  if (seconds <= 18) return 4;
+  if (seconds <= 24) return 5;
+  if (seconds <= 32) return 6;
+  if (seconds <= 48) return 7;
+  return 8;
+};
+
+/** Join a saved streamed response with a provider's continuation without duplicating its opening. */
+export const mergePlanContinuation = (saved: string, next: string): string => {
+  if (!saved) return next;
+  if (next.trimStart().startsWith(saved.trimStart())) return next;
+  // Some models restart with the complete JSON object instead of returning a suffix.
+  if (/^\s*\{\s*"(?:version|subject|title|thesis|format)"\s*:/.test(next)) return next;
+  for (let size = Math.min(512, saved.length, next.length); size >= 16; size -= 1) {
+    if (saved.endsWith(next.slice(0, size))) return saved + next.slice(size);
+  }
+  return saved + next;
 };
 
 /** Snap explicit durations to the beat grid without changing the scene arc. */
@@ -155,8 +185,10 @@ export const spreadSceneLayouts = (plan: MotionPlan): MotionPlan => {
   return {...plan,scenes};
 };
 
-export const planPrompt = (request: string, bpm: number, assets: string[], brand: BrandProfile, previous?: MotionPlan, imageBrief = "") =>
-  `${previous ? `Revise this scene plan while preserving its useful decisions. If the customer names a scene or asks for one focused change, keep every unaffected scene exactly as supplied unless the requested change requires a timing adjustment:\n${JSON.stringify(previous)}\n\nRequested change: ` : "Create a scene plan for: "}${request}\n\nBrand: ${(brand.id === "neutral" || brand.id.startsWith("starter-") || brand.name === "Your brand") ? "No brand name supplied; extract the business name and category from the user's request" : brand.name}.${brand.description ? ` What it does: ${brand.description}.` : ""}${brand.audience ? ` Audience: ${brand.audience}.` : ""}${brand.personality ? ` Personality: ${brand.personality}.` : ""}${brand.callToAction ? ` Preferred CTA: ${brand.callToAction}.` : ""}\nTempo: ${bpm} BPM.${requestedBeats(request,bpm) ? ` Total exactly ${requestedBeats(request,bpm)} beats.` : ""} Attached filenames: ${assets.length ? assets.join(", ") : "none"}.${imageBrief ? ` Reviewed uploaded images: ${imageBrief}. Use their actual content and intended scene roles. No need to use every image.` : ""}${brand.logoAsset ? ` The exact logo filename is ${brand.logoAsset}; reserve it for a final logo scene.` : " No logo is available. Build an ownable visual identity from the business category and name. Use a symbolic product scene and geometric emblem instead of pretending you have a real product photo."}`;
+export const planPrompt = (request: string, bpm: number, assets: string[], brand: BrandProfile, previous?: MotionPlan, imageBrief = "") => {
+  const sceneCount = previous?.scenes.length ?? recommendedSceneCount(request);
+  return `${previous ? `Revise this scene plan while preserving its useful decisions. If the customer names a scene or asks for one focused change, keep every unaffected scene exactly as supplied unless the requested change requires a timing adjustment:\n${JSON.stringify(previous)}\n\nRequested change: ` : "Create a scene plan for: "}${request}\n\nFor output reliability, return exactly ${sceneCount} scenes. Keep each kicker to 1–3 words, each headline to 2–6 words, and each detail to one concise sentence of at most 12 words. Omit optional scene properties when they add no value. Return compact JSON only.\n\nBrand: ${(brand.id === "neutral" || brand.id.startsWith("starter-") || brand.name === "Your brand") ? "No brand name supplied; extract the business name and category from the user's request" : brand.name}.${brand.description ? ` What it does: ${brand.description}.` : ""}${brand.audience ? ` Audience: ${brand.audience}.` : ""}${brand.personality ? ` Personality: ${brand.personality}.` : ""}${brand.callToAction ? ` Preferred CTA: ${brand.callToAction}.` : ""}\nTempo: ${bpm} BPM.${requestedBeats(request,bpm) ? ` Total exactly ${requestedBeats(request,bpm)} beats.` : ""} Attached filenames: ${assets.length ? assets.join(", ") : "none"}.${imageBrief ? ` Reviewed uploaded images: ${imageBrief}. Use their actual content and intended scene roles. No need to use every image.` : ""}${brand.logoAsset ? ` The exact logo filename is ${brand.logoAsset}; reserve it for a final logo scene.` : " No logo is available. Build an ownable visual identity from the business category and name. Use a symbolic product scene and geometric emblem instead of pretending you have a real product photo."}`;
+};
 
 export const sourceFromPlan = (plan: MotionPlan, beatFrames: number) => {
   const dimensions = plan.format === "wide" ? [1920, 1080] : plan.format === "square" ? [1080, 1080] : [1080, 1920];

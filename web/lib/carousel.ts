@@ -1,4 +1,5 @@
 import type { BrandProfile } from "./brand";
+import { artworkPathBounds } from "./carousel-artwork";
 export type CarouselMode = "text" | "story" | "picture" | "information";
 export const carouselModeLabel = (mode: CarouselMode) =>
   mode === "picture"
@@ -26,6 +27,63 @@ export type CarouselIcon =
   | "message"
   | "arrow"
   | "none";
+// A small, safe subset of SVG geometry. Artwork is rendered as editable paths.
+export type CarouselArtColor = "ink" | "paper" | "accent" | "none";
+export type CarouselArtPath = [string, CarouselArtColor, CarouselArtColor?, number?];
+export type CarouselPalette = { ground: string; ink: string; accent: string };
+export type CarouselFigure = {
+  x: number;
+  y: number;
+  scale: number;
+  pose: "standing" | "seated" | "pointing" | "walking";
+  facing: "left" | "right";
+  clothing: CarouselArtColor;
+};
+export const parseCarouselPalette = (value: unknown): CarouselPalette | undefined => {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const { ground, ink, accent } = value as Record<string, unknown>;
+  const hex = (v: unknown): v is string => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
+  if (!hex(ground) || !hex(ink) || !hex(accent)) return undefined;
+  const rgb = (color: string) => color.slice(1).match(/../g)!.map((part) => parseInt(part, 16));
+  const luminance = (color: string) => {
+    const [r, g, b] = rgb(color).map((v) => v / 255).map((v) => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    return r * 0.2126 + g * 0.7152 + b * 0.0722;
+  };
+  const a = luminance(ground), b = luminance(ink);
+  const contrast = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  const distance = Math.hypot(...rgb(ground).map((v, i) => v - rgb(accent)[i]));
+  return contrast >= 4.5 && distance >= 35 ? { ground, ink, accent } : undefined;
+};
+export const parseCarouselArtwork = (value: unknown): CarouselArtPath[] | undefined => {
+  if (!Array.isArray(value) || value.length < 2 || value.length > 16) return undefined;
+  const colors: CarouselArtColor[] = ["ink", "paper", "accent", "none"];
+  const paths: CarouselArtPath[] = [];
+  for (const row of value) {
+    if (!Array.isArray(row) || typeof row[0] !== "string" || row[0].length > 900 ||
+      !/^\s*[Mm][MmZzLlHhVvCcSsQqTtAa0-9+.,\s-]+$/.test(row[0]) ||
+      (row[0].match(/[-+]?\d*\.?\d+/g) || []).some((n) => Math.abs(Number(n)) > 1200) ||
+      !artworkPathBounds(row[0]) ||
+      !colors.includes(row[1]) || (row[2] !== undefined && !colors.includes(row[2])) ||
+      (row[3] !== undefined && (typeof row[3] !== "number" || !Number.isFinite(row[3]) || row[3] < 1 || row[3] > 24)))
+      return undefined;
+    paths.push([row[0], row[1], row[2], row[3]]);
+  }
+  return paths;
+};
+export const parseCarouselFigures = (value: unknown): CarouselFigure[] => {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, 4).flatMap((raw) => {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return [];
+    const figure = raw as Record<string, unknown>;
+    const pose = figure.pose, facing = figure.facing, clothing = figure.clothing;
+    if (typeof figure.x !== "number" || !Number.isFinite(figure.x) || figure.x < 0 || figure.x > 600 ||
+      typeof figure.y !== "number" || !Number.isFinite(figure.y) || figure.y < 0 || figure.y > 600 ||
+      typeof figure.scale !== "number" || !Number.isFinite(figure.scale) || figure.scale < 0.5 || figure.scale > 2 ||
+      !["standing", "seated", "pointing", "walking"].includes(String(pose)) || !["left", "right"].includes(String(facing)) ||
+      !["ink", "paper", "accent"].includes(String(clothing))) return [];
+    return [{ x: figure.x, y: figure.y, scale: figure.scale, pose: pose as CarouselFigure["pose"], facing: facing as CarouselFigure["facing"], clothing: clothing as CarouselFigure["clothing"] }];
+  });
+};
 export type CarouselCard = {
   id: string;
   headline: string;
@@ -55,8 +113,13 @@ export type CarouselCreativeDirection = {
   scenes: Array<{
     visualDescription: string;
     imagePrompt: string;
+    artwork?: CarouselArtPath[];
+    figures?: CarouselFigure[];
+    generatedAssetId?: string;
   }>;
 };
+export const sceneNeedsFigures = (description: string): boolean =>
+  /\b(?:student|tutor|teacher|child|children|person|people|customer|client|mechanic|commuter|family|cook|chef|therapist|coach|founder|team|employee|parent)\b/i.test(description);
 export type CarouselPlan = {
   version: 1;
   type: "carousel";
@@ -82,6 +145,7 @@ export type CarouselPlan = {
     | "abstract";
   motif: string;
   fontFamily?: string;
+  palette?: CarouselPalette;
   creativeDirections?: CarouselCreativeDirection[];
   selectedDirectionId?: string;
   cards: CarouselCard[];
@@ -180,6 +244,8 @@ export function parseCarousel(
               return {
                 visualDescription,
                 imagePrompt: text(card.imagePrompt, visualDescription),
+                artwork: parseCarouselArtwork(card.artwork),
+                figures: parseCarouselFigures(card.figures),
               };
             }),
           };
@@ -234,6 +300,8 @@ export function parseCarousel(
           return {
             visualDescription,
             imagePrompt: text(scene.imagePrompt, visualDescription),
+            artwork: parseCarouselArtwork(scene.artwork),
+            figures: parseCarouselFigures(scene.figures),
           };
         })
       : [];
@@ -275,6 +343,7 @@ export function parseCarousel(
     style,
     format,
     motif: text(value.motif),
+    palette: parseCarouselPalette(value.palette),
     subject: [
       "coffee",
       "tea",
@@ -318,6 +387,8 @@ export function selectCarouselDirection(
       ...card,
       visualDescription: direction.scenes[i]?.visualDescription || card.visualDescription,
       imagePrompt: direction.scenes[i]?.imagePrompt || card.imagePrompt,
+      assetId: direction.scenes[i]?.generatedAssetId ||
+        (card.assetId?.startsWith("generated-") && plan.selectedDirectionId !== directionId ? undefined : card.assetId),
     })),
   };
 }
@@ -345,6 +416,7 @@ export function mergeCarouselRevision(
               visualDescription:
                 revisedVisualDescription || scene.visualDescription,
               imagePrompt: revisedImagePrompt || scene.imagePrompt,
+              artwork: directionRevision?.artwork || scene.artwork,
             }
           : scene,
       ),

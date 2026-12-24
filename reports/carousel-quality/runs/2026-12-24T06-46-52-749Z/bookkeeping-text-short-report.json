@@ -1,0 +1,105 @@
+{
+  "id": "bookkeeping-text-short",
+  "date": "2026-12-24T06:46:52.753Z",
+  "provider": "freemodel",
+  "configuredDefaultModel": "deepseek-v4.1-flash-1017",
+  "effort": "best",
+  "clientTimeoutMs": 210000,
+  "brief": "5-card text-led carousel for a bookkeeping studio about preparing for tax season.",
+  "requestedCardCount": 5,
+  "requestedMode": "text",
+  "requestedStyle": "minimal",
+  "serverTimeoutMs": 180000,
+  "requestId": "b8ea5285-e5fe-4010-8e25-a513c1328921",
+  "usage": {
+    "prompt_tokens": 3902,
+    "completion_tokens": 4558,
+    "total_tokens": 8460,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 229
+    }
+  },
+  "automaticRetryAttempted": false,
+  "httpStatus": 200,
+  "responseHeadersMs": 11500,
+  "model": "gpt-6.2-astra",
+  "fallbackProvider": null,
+  "fallbackModel": null,
+  "usageReceiptReceived": true,
+  "completedOutputReceived": true,
+  "providerProcessingStatus": "completed",
+  "rawOutputPath": "reports/carousel-quality/runs/2026-12-24T06-46-52-749Z/bookkeeping-text-short-response.txt",
+  "rawCharacters": 17730,
+  "schemaValidation": "passed",
+  "cardCount": 5,
+  "directionCount": 3,
+  "proposedPaletteAccepted": true,
+  "directionSceneCounts": [
+    5,
+    5,
+    5
+  ],
+  "directionFindings": [
+    {
+      "name": "Paper Progression",
+      "approach": "product",
+      "style": "minimal",
+      "uniqueSceneDescriptions": 5,
+      "scenesWithEditableArtwork": 5,
+      "distinctArtwork": 5,
+      "sceneDiversity": {
+        "maxTokenOverlap": 0.05,
+        "possibleNearDuplicatePairs": [],
+        "threshold": 0.68,
+        "note": "Lexical overlap is a review signal; it cannot judge visual composition or story quality by itself."
+      },
+      "distinctLayouts": 5,
+      "distinctBackgrounds": 5,
+      "overflowCards": []
+    },
+    {
+      "name": "The Open Route",
+      "approach": "symbolic",
+      "style": "collage",
+      "uniqueSceneDescriptions": 5,
+      "scenesWithEditableArtwork": 5,
+      "distinctArtwork": 5,
+      "sceneDiversity": {
+        "maxTokenOverlap": 0.11,
+        "possibleNearDuplicatePairs": [],
+        "threshold": 0.68,
+        "note": "Lexical overlap is a review signal; it cannot judge visual composition or story quality by itself."
+      },
+      "distinctLayouts": 5,
+      "distinctBackgrounds": 5,
+      "overflowCards": []
+    },
+    {
+      "name": "Desk Before Deadline",
+      "approach": "environmental",
+      "style": "blueprint",
+      "uniqueSceneDescriptions": 5,
+      "scenesWithEditableArtwork": 5,
+      "distinctArtwork": 5,
+      "sceneDiversity": {
+        "maxTokenOverlap": 0.21,
+        "possibleNearDuplicatePairs": [],
+        "threshold": 0.68,
+        "note": "Lexical overlap is a review signal; it cannot judge visual composition or story quality by itself."
+      },
+      "distinctLayouts": 5,
+      "distinctBackgrounds": 5,
+      "overflowCards": []
+    }
+  ],
+  "factualWarnings": [
+    "Card 4: verify “timeline” against your supplied facts."
+  ],
+  "planPath": "reports/carousel-quality/runs/2026-12-24T06-46-52-749Z/bookkeeping-text-short.json",
+  "previewPath": "reports/carousel-quality/runs/2026-12-24T06-46-52-749Z/bookkeeping-text-short-preview.svg",
+  "validation": "passed",
+  "elapsedMs": 97338
+}

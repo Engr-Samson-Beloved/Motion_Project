@@ -1,0 +1,559 @@
+{
+  "version": 1,
+  "type": "carousel",
+  "title": "Preparing for Tax Season",
+  "brandName": "",
+  "mode": "text",
+  "style": "minimal",
+  "format": "portrait",
+  "motif": "ordered paper, quiet grids, and a single guiding line",
+  "palette": {
+    "ground": "#f4ecdc",
+    "ink": "#382e26",
+    "accent": "#b68449"
+  },
+  "subject": "abstract",
+  "cards": [
+    {
+      "id": "card-1",
+      "headline": "Tax season starts with a clear picture.",
+      "description": "Begin by seeing what needs attention before sorting the details.",
+      "eyebrow": "",
+      "role": "opening",
+      "layout": "poster",
+      "visualDescription": "A lone ledger page anchors the opening, cropped low against a quiet cream field.",
+      "imagePrompt": "Blank ledger page on cream paper, low crop and overhead camera, soft window light, wide upper negative space, no typography.",
+      "icon": "none"
+    },
+    {
+      "id": "card-2",
+      "headline": "Gather the records.",
+      "description": "Bring related documents together so the preparation process has a defined starting point.",
+      "eyebrow": "",
+      "role": "guidance",
+      "layout": "split",
+      "visualDescription": "A hand aligns three blank records into a crisp stack, viewed from a close diagonal crop.",
+      "imagePrompt": "Hands aligning three blank bookkeeping sheets on a warm tabletop, diagonal close camera, gentle side light, empty upper-right space.",
+      "icon": "none"
+    },
+    {
+      "id": "card-3",
+      "headline": "Separate questions from documents.",
+      "description": "Keep unresolved items visible without letting them interrupt the records already in hand.",
+      "eyebrow": "",
+      "role": "clarification",
+      "layout": "caption",
+      "visualDescription": "A divided tabletop holds records on one side and separate question marks on the other.",
+      "imagePrompt": "Blank financial papers and separated question-mark forms on a divided tabletop, overhead camera, soft light, open center negative space.",
+      "icon": "none"
+    },
+    {
+      "id": "card-4",
+      "headline": "Review the timeline.",
+      "description": "Place the preparation steps in sequence and note what still needs your attention.",
+      "eyebrow": "",
+      "role": "process",
+      "layout": "diagram",
+      "visualDescription": "Four connected ledger checkpoints travel vertically across an ochre panel with measured spacing.",
+      "imagePrompt": "Four blank ledger checkpoints connected vertically on an ochre panel, straight-on camera, gentle light, broad left-side negative space.",
+      "icon": "none"
+    },
+    {
+      "id": "card-5",
+      "headline": "Start with what is in front of you.",
+      "description": "A bookkeeping conversation can help turn the next tax-season step into a clear starting point.",
+      "eyebrow": "",
+      "role": "closing",
+      "layout": "quote",
+      "visualDescription": "A closed record stack meets an open notebook on a calm desk, resolving the sequence.",
+      "imagePrompt": "Closed document stack beside an open blank notebook on a calm desk, three-quarter camera, warm light, open upper-left space.",
+      "icon": "none"
+    }
+  ],
+  "creativeDirections": [
+    {
+      "id": "direction-1",
+      "name": "Paper Progression",
+      "concept": "A restrained sequence turns scattered tax-season preparation into an ordered paper composition.",
+      "motif": "ledger edges, aligned sheets, and one ochre tab",
+      "visualApproach": "product",
+      "scenes": [
+        {
+          "visualDescription": "A lone ledger page anchors the opening, cropped low against a quiet cream field.",
+          "imagePrompt": "Blank ledger page on cream paper, low crop and overhead camera, soft window light, wide upper negative space, no typography.",
+          "artwork": [
+            [
+              "M150 390 L150 150 L410 150 L410 390 Z",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M190 210 L370 210",
+              "none",
+              "ink",
+              4
+            ],
+            [
+              "M190 260 L350 260",
+              "none",
+              "ink",
+              4
+            ],
+            [
+              "M190 310 L330 310",
+              "none",
+              "accent",
+              4
+            ]
+          ]
+        },
+        {
+          "visualDescription": "A hand aligns three blank records into a crisp stack, viewed from a close diagonal crop.",
+          "imagePrompt": "Hands aligning three blank bookkeeping sheets on a warm tabletop, diagonal close camera, gentle side light, empty upper-right space.",
+          "artwork": [
+            [
+              "M130 360 L180 180 L430 230 L380 410 Z",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M160 330 L210 150 L460 200 L410 380 Z",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M190 300 L240 120 L490 170 L440 350 Z",
+              "accent",
+              "ink",
+              4
+            ],
+            [
+              "M255 180 L410 210",
+              "none",
+              "ink",
+              4
+            ]
+          ]
+        },
+        {
+          "visualDescription": "A divided tabletop holds records on one side and separate question marks on the other.",
+          "imagePrompt": "Blank financial papers and separated question-mark forms on a divided tabletop, overhead camera, soft light, open center negative space.",
+          "artwork": [
+            [
+              "M90 140 L285 140 L285 430 L90 430 Z",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M330 180 C330 135 430 135 430 190 C430 230 380 230 380 270",
+              "accent",
+              "ink",
+              4
+            ],
+            [
+              "M380 315 L380 320",
+              "ink",
+              "none",
+              4
+            ],
+            [
+              "M330 350 C330 305 430 305 430 360 C430 400 380 400 380 440",
+              "accent",
+              "ink",
+              4
+            ]
+          ]
+        },
+        {
+          "visualDescription": "Four connected ledger checkpoints travel vertically across an ochre panel with measured spacing.",
+          "imagePrompt": "Four blank ledger checkpoints connected vertically on an ochre panel, straight-on camera, gentle light, broad left-side negative space.",
+          "artwork": [
+            [
+              "M265 100 L335 100 L335 500 L265 500 Z",
+              "accent",
+              "ink",
+              4
+            ],
+            [
+              "M230 145 C230 120 250 100 275 100 C300 100 320 120 320 145 C320 170 300 190 275 190 C250 190 230 170 230 145 Z",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M230 275 C230 250 250 230 275 230 C300 230 320 250 320 275 C320 300 300 320 275 320 C250 320 230 300 230 275 Z",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M230 405 C230 380 250 360 275 360 C300 360 320 380 320 405 C320 430 300 450 275 450 C250 450 230 430 230 405 Z",
+              "paper",
+              "ink",
+              4
+            ]
+          ]
+        },
+        {
+          "visualDescription": "A closed record stack meets an open notebook on a calm desk, resolving the sequence.",
+          "imagePrompt": "Closed document stack beside an open blank notebook on a calm desk, three-quarter camera, warm light, open upper-left space.",
+          "artwork": [
+            [
+              "M110 350 L170 180 L390 220 L330 390 Z",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M145 320 L205 150 L425 190 L365 360 Z",
+              "accent",
+              "ink",
+              4
+            ],
+            [
+              "M360 170 L520 220 L470 430 L310 380 Z",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M365 185 L440 325",
+              "none",
+              "ink",
+              4
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "direction-2",
+      "name": "The Open Route",
+      "concept": "A branching path metaphor makes preparation feel like a sequence of visible decisions.",
+      "motif": "fine routes, junctions, and one grounded destination",
+      "visualApproach": "symbolic",
+      "scenes": [
+        {
+          "visualDescription": "A thin route begins at one dark point and arcs toward an open field of cream.",
+          "imagePrompt": "Single dark route line beginning at a small point, abstract cream field, overhead camera, soft light, expansive upper-right negative space.",
+          "artwork": [
+            [
+              "M100 430 C160 360 180 260 250 220 C320 180 380 190 470 120",
+              "none",
+              "ink",
+              8
+            ],
+            [
+              "M85 445 C85 425 100 410 120 410 C140 410 155 425 155 445 C155 465 140 480 120 480 C100 480 85 465 85 445 Z",
+              "accent",
+              "ink",
+              4
+            ],
+            [
+              "M455 105 L500 120 L475 160 Z",
+              "ink",
+              "none",
+              4
+            ]
+          ]
+        },
+        {
+          "visualDescription": "Three routes converge at a central junction, each marked by a small paper-like tile.",
+          "imagePrompt": "Three slender routes converging at a central junction with blank tiles, warm paper background, angled camera, quiet side light.",
+          "artwork": [
+            [
+              "M90 150 C180 180 230 250 300 300",
+              "none",
+              "ink",
+              7
+            ],
+            [
+              "M90 450 C180 420 230 350 300 300",
+              "none",
+              "ink",
+              7
+            ],
+            [
+              "M510 150 C420 180 370 250 300 300",
+              "none",
+              "accent",
+              7
+            ],
+            [
+              "M260 260 L340 260 L340 340 L260 340 Z",
+              "paper",
+              "ink",
+              4
+            ]
+          ]
+        },
+        {
+          "visualDescription": "A route pauses beside three floating question forms, creating a deliberate visual separation.",
+          "imagePrompt": "Curved route stopping beside three floating question forms, deep cream surface, overhead camera, gentle light, clear lower negative space.",
+          "artwork": [
+            [
+              "M100 400 C180 330 220 260 300 260 C360 260 380 320 440 250",
+              "none",
+              "ink",
+              8
+            ],
+            [
+              "M370 150 C370 120 430 120 430 155 C430 180 400 180 400 205",
+              "accent",
+              "ink",
+              4
+            ],
+            [
+              "M400 235 L400 240",
+              "ink",
+              "none",
+              4
+            ],
+            [
+              "M455 310 C455 280 515 280 515 315 C515 340 485 340 485 365",
+              "accent",
+              "ink",
+              4
+            ]
+          ]
+        },
+        {
+          "visualDescription": "A route crosses four evenly spaced gates, shifting from loose curves to a measured vertical rhythm.",
+          "imagePrompt": "Curving route passing through four simple gates on an ochre ground, front-facing camera, soft illumination, generous right margin.",
+          "artwork": [
+            [
+              "M110 450 C190 390 170 300 260 270 C350 240 340 180 470 130",
+              "none",
+              "ink",
+              8
+            ],
+            [
+              "M160 390 L160 300 L215 300 L215 390",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M245 320 L245 230 L300 230 L300 320",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M335 250 L335 160 L390 160 L390 250",
+              "paper",
+              "ink",
+              4
+            ]
+          ]
+        },
+        {
+          "visualDescription": "The route arrives at a quiet open shape, framed by a small grounded mark beneath it.",
+          "imagePrompt": "Fine route ending at an open doorway-like shape with a grounded mark, warm cream field, low camera, gentle light, ample left space.",
+          "artwork": [
+            [
+              "M100 430 C190 390 210 300 290 280 C360 265 400 220 470 150",
+              "none",
+              "ink",
+              8
+            ],
+            [
+              "M400 180 L400 410 L520 410 L520 180",
+              "paper",
+              "ink",
+              6
+            ],
+            [
+              "M370 430 L550 430",
+              "none",
+              "accent",
+              8
+            ],
+            [
+              "M455 180 L455 410",
+              "none",
+              "ink",
+              4
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "direction-3",
+      "name": "Desk Before Deadline",
+      "concept": "A quiet working environment shows tax preparation as a series of tangible desk moments.",
+      "motif": "window light, desk edges, and restrained bookkeeping materials",
+      "visualApproach": "environmental",
+      "scenes": [
+        {
+          "visualDescription": "A broad desk sits beneath window light, with one ledger page isolated at its far edge.",
+          "imagePrompt": "Wide bookkeeping desk beneath soft window light, single blank ledger page at far edge, distant overhead camera, large calm foreground.",
+          "artwork": [
+            [
+              "M70 370 L530 370 L530 500 L70 500 Z",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M170 100 L430 100 L430 250 L170 250 Z",
+              "none",
+              "ink",
+              4
+            ],
+            [
+              "M205 145 L395 145 L395 330 L205 330 Z",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M235 190 L365 190",
+              "none",
+              "accent",
+              4
+            ]
+          ]
+        },
+        {
+          "visualDescription": "A desk corner gathers three records beside a ceramic-colored accent tray, viewed from above.",
+          "imagePrompt": "Desk corner with three blank records and an ochre tray, overhead camera, quiet daylight, generous empty upper-left area.",
+          "artwork": [
+            [
+              "M90 170 L310 170 L310 420 L90 420 Z",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M145 130 L365 130 L365 380 L145 380 Z",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M200 205 L430 205 L430 380 L200 380 Z",
+              "accent",
+              "ink",
+              4
+            ],
+            [
+              "M455 300 C455 250 520 250 520 300 L520 390 L455 390 Z",
+              "paper",
+              "ink",
+              4
+            ]
+          ]
+        },
+        {
+          "visualDescription": "A desk lamp illuminates separated papers and a small empty space reserved for questions.",
+          "imagePrompt": "Desk lamp casting gentle light over separated blank papers, side camera, warm tabletop, clear negative space near the lamp.",
+          "artwork": [
+            [
+              "M390 120 L470 120 L470 330 L390 330 Z",
+              "accent",
+              "ink",
+              4
+            ],
+            [
+              "M390 130 L300 240 L420 240 Z",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M110 350 L250 350 L250 450 L110 450 Z",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M300 350 L470 350 L470 450 L300 450 Z",
+              "paper",
+              "ink",
+              4
+            ]
+          ]
+        },
+        {
+          "visualDescription": "A long desk surface holds four small checkpoints leading toward a closed folder in the distance.",
+          "imagePrompt": "Long bookkeeping desk with four blank checkpoints leading to a closed folder, perspective camera, soft window light, open foreground.",
+          "artwork": [
+            [
+              "M60 390 L540 390 L470 520 L130 520 Z",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M150 390 L150 340 L190 340 L190 390",
+              "accent",
+              "ink",
+              4
+            ],
+            [
+              "M245 390 L245 300 L285 300 L285 390",
+              "accent",
+              "ink",
+              4
+            ],
+            [
+              "M340 390 L340 260 L380 260 L380 390",
+              "accent",
+              "ink",
+              4
+            ],
+            [
+              "M410 180 L500 180 L500 270 L410 270 Z",
+              "paper",
+              "ink",
+              4
+            ]
+          ]
+        },
+        {
+          "visualDescription": "A calm workspace ends with an open notebook, closed folder, and chair angled toward the desk.",
+          "imagePrompt": "Quiet workspace with open blank notebook, closed folder, and angled chair, wide camera, late gentle light, generous central negative space.",
+          "artwork": [
+            [
+              "M120 290 L300 250 L350 410 L170 450 Z",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M330 240 L500 240 L500 370 L330 370 Z",
+              "accent",
+              "ink",
+              4
+            ],
+            [
+              "M150 450 L470 450",
+              "none",
+              "ink",
+              6
+            ],
+            [
+              "M390 450 L390 530",
+              "none",
+              "ink",
+              6
+            ],
+            [
+              "M460 450 L460 530",
+              "none",
+              "ink",
+              6
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "selectedDirectionId": "direction-1"
+}

@@ -1,0 +1,23 @@
+{
+  "checkedAtUtc": "2026-12-24T07:59:35Z",
+  "test": "compact 15-second brand-video scene plan",
+  "status": "passed",
+  "provider": "freemodel",
+  "model": "deepseek-v4.1-flash-1017",
+  "fallback": false,
+  "requestId": "80eb72af-adb3-4dae-b29b-db50ef9ae4ff",
+  "finishReason": "stop",
+  "expectedScenes": 4,
+  "validatedScenes": 4,
+  "usage": {
+    "inputTokens": 1533,
+    "outputTokens": 4681,
+    "reasoningTokens": 2138,
+    "totalTokens": 6214
+  },
+  "notes": [
+    "The updated prompt returned a valid four-scene JSON plan without reaching the output limit.",
+    "This was one planner request through the configured local app endpoint.",
+    "This smoke test verifies scene planning only. It does not claim that a rendered MP4 was inspected or that a real output-limit continuation occurred."
+  ]
+}

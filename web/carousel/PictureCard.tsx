@@ -1,6 +1,6 @@
 import { useId } from "react";
 import type { BrandProfile } from "../lib/brand";
-import type { CarouselPlan } from "../lib/carousel";
+import type { CarouselArtPath, CarouselFigure, CarouselPlan, CarouselStyle } from "../lib/carousel";
 import {
   imageSizes,
   carouselCardBackground,
@@ -11,6 +11,7 @@ import {
 import { Illustration } from "../lib/directed/Illustration";
 import { wrapCardText } from "./Card";
 import { CarouselSurface } from "./CarouselSurface";
+import { SceneArtwork } from "./SceneArtwork";
 export const contrastRatio = (a: string, b: string) => {
   const lum = (h: string) => {
     const v = h
@@ -1915,6 +1916,9 @@ export function CarouselDirectionArtwork({
   paper,
   ink,
   outline = false,
+  artwork,
+  figures,
+  style,
 }: {
   subject: CarouselPlan["subject"];
   scene: string;
@@ -1925,10 +1929,13 @@ export function CarouselDirectionArtwork({
   paper: string;
   ink: string;
   outline?: boolean;
+  artwork?: CarouselArtPath[];
+  figures?: CarouselFigure[];
+  style?: CarouselStyle;
 }) {
   return (
     <svg width="600" height="600" viewBox="0 0 600 600" aria-hidden="true">
-      <GraphicObject
+      {artwork ? <SceneArtwork paths={artwork} figures={figures} ink={ink} paper={paper} accent={accent} style={style} /> : <GraphicObject
         subject={subject}
         scene={scene}
         sceneIndex={sceneIndex}
@@ -1938,7 +1945,7 @@ export function CarouselDirectionArtwork({
         paper={paper}
         ink={ink}
         outline={outline}
-      />
+      />}
     </svg>
   );
 }
@@ -2114,7 +2121,11 @@ export function PictureCard({
         />
       ) : (
         <g transform={`translate(${art.x},${art.y})`}>
-          {plan.style === "blueprint" || plan.style === "collage" ? (
+          {directionScene?.artwork ? (
+            <svg width={art.w} height={art.h} viewBox="0 0 600 600" preserveAspectRatio="xMidYMid meet">
+              <SceneArtwork paths={directionScene.artwork} figures={directionScene.figures} ink={ink} paper={background} accent={brand.accent} style={plan.style} />
+            </svg>
+          ) : plan.style === "blueprint" || plan.style === "collage" ? (
             <svg width={art.w} height={art.h} viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice">
               <GraphicObject
                 subject={plan.subject}

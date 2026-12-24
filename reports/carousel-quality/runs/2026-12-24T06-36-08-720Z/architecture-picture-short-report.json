@@ -1,0 +1,102 @@
+{
+  "id": "architecture-picture-short",
+  "date": "2026-12-24T06:36:08.724Z",
+  "provider": "freemodel",
+  "configuredDefaultModel": "deepseek-v4.1-flash-1017",
+  "effort": "best",
+  "clientTimeoutMs": 210000,
+  "brief": "3-slide picture-led carousel for an architecture studio turning a cramped kitchen into an open family space.",
+  "requestedCardCount": 3,
+  "requestedMode": "picture",
+  "requestedStyle": "studio",
+  "serverTimeoutMs": 180000,
+  "requestId": "28a45d01-d607-4e0f-8cc1-6eb04884246c",
+  "usage": {
+    "prompt_tokens": 3785,
+    "completion_tokens": 2786,
+    "total_tokens": 6571,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  },
+  "automaticRetryAttempted": false,
+  "httpStatus": 200,
+  "responseHeadersMs": 11856,
+  "model": "gpt-6.2-astra",
+  "fallbackProvider": null,
+  "fallbackModel": null,
+  "usageReceiptReceived": true,
+  "completedOutputReceived": true,
+  "providerProcessingStatus": "completed",
+  "rawOutputPath": "reports/carousel-quality/runs/2026-12-24T06-36-08-720Z/architecture-picture-short-response.txt",
+  "rawCharacters": 9730,
+  "schemaValidation": "passed",
+  "cardCount": 3,
+  "directionCount": 3,
+  "directionSceneCounts": [
+    3,
+    3,
+    3
+  ],
+  "directionFindings": [
+    {
+      "name": "The Section Model",
+      "approach": "product",
+      "style": "studio",
+      "uniqueSceneDescriptions": 3,
+      "scenesWithEditableArtwork": 3,
+      "distinctArtwork": 3,
+      "sceneDiversity": {
+        "maxTokenOverlap": 0.27,
+        "possibleNearDuplicatePairs": [],
+        "threshold": 0.68,
+        "note": "Lexical overlap is a review signal; it cannot judge visual composition or story quality by itself."
+      },
+      "distinctLayouts": 3,
+      "distinctBackgrounds": 3,
+      "overflowCards": []
+    },
+    {
+      "name": "The Unfolding Sheet",
+      "approach": "symbolic",
+      "style": "collage",
+      "uniqueSceneDescriptions": 3,
+      "scenesWithEditableArtwork": 3,
+      "distinctArtwork": 3,
+      "sceneDiversity": {
+        "maxTokenOverlap": 0.27,
+        "possibleNearDuplicatePairs": [],
+        "threshold": 0.68,
+        "note": "Lexical overlap is a review signal; it cannot judge visual composition or story quality by itself."
+      },
+      "distinctLayouts": 3,
+      "distinctBackgrounds": 3,
+      "overflowCards": []
+    },
+    {
+      "name": "From the Doorway",
+      "approach": "environmental",
+      "style": "minimal",
+      "uniqueSceneDescriptions": 3,
+      "scenesWithEditableArtwork": 3,
+      "distinctArtwork": 3,
+      "sceneDiversity": {
+        "maxTokenOverlap": 0.11,
+        "possibleNearDuplicatePairs": [],
+        "threshold": 0.68,
+        "note": "Lexical overlap is a review signal; it cannot judge visual composition or story quality by itself."
+      },
+      "distinctLayouts": 3,
+      "distinctBackgrounds": 3,
+      "overflowCards": []
+    }
+  ],
+  "factualWarnings": [],
+  "planPath": "reports/carousel-quality/runs/2026-12-24T06-36-08-720Z/architecture-picture-short.json",
+  "previewPath": "reports/carousel-quality/runs/2026-12-24T06-36-08-720Z/architecture-picture-short-preview.svg",
+  "validation": "passed",
+  "elapsedMs": 71649
+}

@@ -1,0 +1,23 @@
+{
+  "reviewedAt": "2026-12-24T07:39:11Z",
+  "artifact": "tutoring-story-short-preview.svg",
+  "reviewMethod": "Rendered contact sheet inspected at 1200 px square.",
+  "observations": [
+    "The three directions keep a shared tutoring story while changing palette, type treatment, layout, and illustration approach.",
+    "The sequence reads from a student pausing, through a shared question, to a student drawing the next line.",
+    "Student and tutor figures are visible as editable procedural drawings in the product and setting scenes.",
+    "The figures remain simplified editorial vectors. A more realistic picture treatment could not be tested because the configured image provider reported no quota."
+  ],
+  "machineFindings": {
+    "directions": 3,
+    "scenes": 9,
+    "scenesNamingPeople": 9,
+    "editableFigures": 12,
+    "allNamedScenesHaveFigures": true,
+    "textOverflowCards": 0,
+    "factualWarnings": 0,
+    "usageTokens": 7164,
+    "model": "gpt-6.2-astra"
+  },
+  "customerApproval": "pending"
+}

@@ -1,0 +1,10 @@
+{
+  "checkedAt": "2026-12-24T07:39:11Z",
+  "configuredModel": "gemini-3.1-flash-image-preview",
+  "availability": false,
+  "responseStatus": 429,
+  "providerMessage": "The configured image provider has no available quota.",
+  "generationForwardedForThisCheck": false,
+  "providerUsageForThisCheck": 0,
+  "note": "The application stopped before forwarding an image-generation request. Product and procedural artwork remain available."
+}

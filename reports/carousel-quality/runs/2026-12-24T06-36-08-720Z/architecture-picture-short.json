@@ -1,0 +1,472 @@
+{
+  "version": 1,
+  "type": "carousel",
+  "title": "Room around the kitchen",
+  "brandName": "",
+  "mode": "picture",
+  "style": "studio",
+  "format": "portrait",
+  "motif": "A narrow strip of floor opens into a shared plane. Portrait compositions move from cream #f4ecdc to deep brown #382e26 to ochre #b68449, with soft side light defining each edge.",
+  "subject": "abstract",
+  "cards": [
+    {
+      "id": "card-1",
+      "headline": "One cook fills the aisle.",
+      "description": "Between two rows of counters, there’s little room for anyone else.",
+      "eyebrow": "",
+      "role": "Introduce the cramped kitchen through the width of its aisle.",
+      "layout": "hero",
+      "visualDescription": "Two long counters pinch a thin strip of cream floor inside a cutaway kitchen model.",
+      "imagePrompt": "Frame a cutaway galley kitchen low on a cream studio sweep, looking down its narrow aisle under soft sidelight, with space above.",
+      "icon": "none"
+    },
+    {
+      "id": "card-2",
+      "headline": "Look past the counter.",
+      "description": "The design starts with the space between the cook and the family table.",
+      "eyebrow": "",
+      "role": "Shift attention from the kitchen fittings to the relationship between rooms.",
+      "layout": "split",
+      "visualDescription": "A lifted model partition reveals a kitchen counter and table on opposite sides.",
+      "imagePrompt": "Float the partition above a kitchen study on a deep brown ground, viewed obliquely in soft side light, leaving the left third empty.",
+      "icon": "none"
+    },
+    {
+      "id": "card-3",
+      "headline": "The table is part of the kitchen.",
+      "description": "Tell us how your family would use a more open kitchen.",
+      "eyebrow": "",
+      "role": "Reveal the shared family space and invite a conversation.",
+      "layout": "caption",
+      "visualDescription": "An overhead model places the family table and kitchen counter on one uninterrupted floor.",
+      "imagePrompt": "Look straight down on an open kitchen model across an ochre studio surface, with soft chair shadows and clear space below.",
+      "icon": "none"
+    }
+  ],
+  "creativeDirections": [
+    {
+      "id": "direction-1",
+      "name": "The Section Model",
+      "concept": "Three tactile architectural studies make the changing distance between counter and table visible.",
+      "motif": "Exposed cut edges frame progressively larger pieces of floor.",
+      "visualApproach": "product",
+      "scenes": [
+        {
+          "visualDescription": "Two long counters pinch a thin strip of cream floor inside a cutaway kitchen model.",
+          "imagePrompt": "Frame a cutaway galley kitchen low on a cream studio sweep, looking down its narrow aisle under soft sidelight, with space above.",
+          "artwork": [
+            [
+              "M84 450L245 273H350L516 450Z",
+              "paper",
+              "ink",
+              5
+            ],
+            [
+              "M84 450V343L243 211V273Z",
+              "accent",
+              "ink",
+              4
+            ],
+            [
+              "M84 343L243 211H278L170 343Z",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M84 343H170V450H84Z",
+              "ink",
+              null,
+              null
+            ],
+            [
+              "M335 211H362L516 343H423Z",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M335 211V273L423 450V343Z",
+              "accent",
+              "ink",
+              4
+            ],
+            [
+              "M423 343H516V450H423Z",
+              "ink",
+              null,
+              null
+            ],
+            [
+              "M132 324L151 307H193L178 324Z",
+              "accent",
+              "ink",
+              3
+            ]
+          ]
+        },
+        {
+          "visualDescription": "A lifted model partition reveals a kitchen counter and table on opposite sides.",
+          "imagePrompt": "Float the partition above a kitchen study on a deep brown ground, viewed obliquely in soft side light, leaving the left third empty.",
+          "artwork": [
+            [
+              "M183 390L342 298L561 370L393 478Z",
+              "paper",
+              "accent",
+              4
+            ],
+            [
+              "M218 366L317 309L356 321L258 380Z",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M218 366L258 380L356 321V345L258 405L218 390Z",
+              "accent",
+              "ink",
+              3
+            ],
+            [
+              "M320 217V131L448 169V255Z",
+              "paper",
+              "accent",
+              4
+            ],
+            [
+              "M448 169L458 162V249L448 255Z",
+              "accent",
+              null,
+              null
+            ],
+            [
+              "M387 390V418M462 373V399M426 405V432",
+              "none",
+              "ink",
+              6
+            ],
+            [
+              "M377 386L424 356L477 372L428 405Z",
+              "accent",
+              "ink",
+              4
+            ]
+          ]
+        },
+        {
+          "visualDescription": "An overhead model places the family table and kitchen counter on one uninterrupted floor.",
+          "imagePrompt": "Look straight down on an open kitchen model across an ochre studio surface, with soft chair shadows and clear space below.",
+          "artwork": [
+            [
+              "M61 133H535V387H61Z",
+              "paper",
+              "ink",
+              6
+            ],
+            [
+              "M64 135H531V177H118V319H64Z",
+              "accent",
+              "ink",
+              4
+            ],
+            [
+              "M161 145H216V167H161Z",
+              "paper",
+              "ink",
+              3
+            ],
+            [
+              "M318 245V224H350V245ZM382 245V224H414V245ZM318 303V325H350V303ZM382 303V325H414V303Z",
+              "accent",
+              "ink",
+              4
+            ],
+            [
+              "M289 243H441Q451 243 451 254V294Q451 305 441 305H289Q279 305 279 294V254Q279 243 289 243Z",
+              "paper",
+              "ink",
+              5
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "direction-2",
+      "name": "The Unfolding Sheet",
+      "concept": "A paper accordion turns the kitchen’s tight aisle into a broad plane shared by counter and table.",
+      "motif": "One ochre crease stays visible as the folds relax.",
+      "visualApproach": "symbolic",
+      "scenes": [
+        {
+          "visualDescription": "Tall accordion pleats crowd a miniature kitchen counter into a narrow paper valley.",
+          "imagePrompt": "Stand pleated paper around a tiny kitchen counter on cream, photographing its zigzag edge close in raking light with space above.",
+          "artwork": [
+            [
+              "M106 395L132 211L172 268L201 202L244 265L270 198L309 259L340 197L378 250L426 206L467 372L415 422L374 385L334 430L289 390L245 435L202 395L156 433Z",
+              "paper",
+              "ink",
+              5
+            ],
+            [
+              "M132 211L172 268L202 395L156 433ZM201 202L244 265L289 390L245 435ZM340 197L378 250L415 422L374 385Z",
+              "accent",
+              "ink",
+              3
+            ],
+            [
+              "M298 321L329 305L352 314L321 332Z",
+              "paper",
+              "ink",
+              3
+            ],
+            [
+              "M298 321L321 332L352 314V334L321 354L298 342Z",
+              "ink",
+              null,
+              null
+            ]
+          ]
+        },
+        {
+          "visualDescription": "One raised paper fold opens between a miniature kitchen counter and a table.",
+          "imagePrompt": "Catch an accordion sheet half unfolded on dark brown, its lifted ridge side-lit at table height, with the left margin clear.",
+          "artwork": [
+            [
+              "M164 397L241 347L300 357L333 190L408 237L435 358L548 378L468 436L366 412L292 427Z",
+              "paper",
+              "accent",
+              4
+            ],
+            [
+              "M300 357L333 190L408 237L366 412Z",
+              "accent",
+              "ink",
+              3
+            ],
+            [
+              "M201 384L246 357L272 361L228 389Z",
+              "paper",
+              "ink",
+              3
+            ],
+            [
+              "M201 384L228 389L272 361V372L228 401L201 396Z",
+              "ink",
+              null,
+              null
+            ],
+            [
+              "M448 379V397M481 385V403",
+              "none",
+              "ink",
+              4
+            ],
+            [
+              "M437 377L461 363L495 371L472 389Z",
+              "accent",
+              "ink",
+              3
+            ]
+          ]
+        },
+        {
+          "visualDescription": "Flattened paper spans the open family kitchen, its last crease joining counter and table.",
+          "imagePrompt": "Spread ivory folded paper across ochre, seen overhead with shallow sidelit creases linking kitchen miniatures and clear ground below.",
+          "artwork": [
+            [
+              "M62 167L172 151L277 164L384 148L533 161L539 346L392 335L282 350L175 339L66 355Z",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M172 151L175 339M277 164L282 350M384 148L392 335",
+              "none",
+              "accent",
+              3
+            ],
+            [
+              "M92 195H129V291H92ZM98 203H122V226H98Z",
+              "accent",
+              "ink",
+              3
+            ],
+            [
+              "M131 249H395",
+              "none",
+              "accent",
+              4
+            ],
+            [
+              "M408 215V201H427V215ZM441 275V289H460V275Z",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M395 215H473V275H395Z",
+              "accent",
+              "ink",
+              4
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "direction-3",
+      "name": "From the Doorway",
+      "concept": "The viewpoint travels from a constricted threshold to a seat at the family table.",
+      "motif": "Door jambs give way to an open sightline across the floor.",
+      "visualApproach": "environmental",
+      "scenes": [
+        {
+          "visualDescription": "A thick doorway frames the cramped kitchen, its counter nearly touching the opposite jamb.",
+          "imagePrompt": "Peer from a cream hallway into a narrow kitchen at standing height, soft light grazing the jamb, leaving blank plaster above.",
+          "artwork": [
+            [
+              "M118 480V136H434V480H394V173H157V480Z",
+              "accent",
+              "ink",
+              5
+            ],
+            [
+              "M157 173H394V480H157Z",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M157 173L220 233V401L157 480ZM394 173L340 233V401L394 480Z",
+              "accent",
+              "ink",
+              3
+            ],
+            [
+              "M157 363L220 321H279L237 363Z",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M157 363H237V466H157ZM237 363L279 321V398L237 466Z",
+              "ink",
+              null,
+              null
+            ],
+            [
+              "M293 246H325V299H293Z",
+              "paper",
+              "ink",
+              3
+            ]
+          ]
+        },
+        {
+          "visualDescription": "A diagonal view past a wall return catches the kitchen and one table corner.",
+          "imagePrompt": "Look obliquely past a dark plaster return toward counter and table, with a soft shaft of light and empty shadow at left.",
+          "artwork": [
+            [
+              "M205 132H547V434H205Z",
+              "paper",
+              "accent",
+              4
+            ],
+            [
+              "M205 434L323 337H547V434Z",
+              "accent",
+              null,
+              null
+            ],
+            [
+              "M307 283H530L508 304H284Z",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M284 304H508V343H284Z",
+              "accent",
+              "ink",
+              4
+            ],
+            [
+              "M76 90L275 150V376L76 509Z",
+              "ink",
+              "accent",
+              4
+            ],
+            [
+              "M423 398V458M531 383V436",
+              "none",
+              "ink",
+              7
+            ],
+            [
+              "M391 392L477 353L552 372L461 417Z",
+              "paper",
+              "ink",
+              5
+            ]
+          ]
+        },
+        {
+          "visualDescription": "From chair height, a broad family table leads the eye toward the open kitchen.",
+          "imagePrompt": "View the open kitchen from a chair beside the family table, warm ochre walls catching soft daylight, with quiet wall space overhead.",
+          "artwork": [
+            [
+              "M58 156H542V337H58Z",
+              "accent",
+              "ink",
+              4
+            ],
+            [
+              "M58 337H542L565 469H35Z",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M85 197H208V271H85Z",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M147 197V271",
+              "none",
+              "accent",
+              4
+            ],
+            [
+              "M238 283H506V333H238Z",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M234 282H511M309 290V330M424 290V330",
+              "none",
+              "ink",
+              4
+            ],
+            [
+              "M85 422V480M364 414V468M306 359V389",
+              "none",
+              "ink",
+              9
+            ],
+            [
+              "M71 415L218 345L448 367L359 435Z",
+              "accent",
+              "ink",
+              5
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "selectedDirectionId": "direction-1"
+}

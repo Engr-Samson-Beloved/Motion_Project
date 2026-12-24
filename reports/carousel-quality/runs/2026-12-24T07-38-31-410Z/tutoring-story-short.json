@@ -1,0 +1,513 @@
+{
+  "version": 1,
+  "type": "carousel",
+  "title": "The Line That Comes Next",
+  "brandName": "",
+  "mode": "story",
+  "style": "blueprint",
+  "format": "portrait",
+  "motif": "A fine construction line stops, is examined, then extends by one deliberate mark.",
+  "palette": {
+    "ground": "#E9F3FA",
+    "ink": "#142F50",
+    "accent": "#36BAA6"
+  },
+  "subject": "abstract",
+  "cards": [
+    {
+      "id": "card-1",
+      "headline": "My pencil stops here.",
+      "description": "I read the problem again. I’m still stuck on the same line.",
+      "eyebrow": "",
+      "role": "The pause",
+      "layout": "hero",
+      "visualDescription": "A seated student holds a pencil just above an unfinished triangle on a notebook page.",
+      "imagePrompt": "Frame the paused student low in a portrait blueprint, using cool desk light, pale grid paper and generous space above left.",
+      "icon": "none"
+    },
+    {
+      "id": "card-2",
+      "headline": "“Why does that line go there?”",
+      "description": "I point to the part I can’t follow and ask my tutor.",
+      "eyebrow": "",
+      "role": "The question",
+      "layout": "split",
+      "visualDescription": "A student points out one sloping line while a tutor looks at the same diagram.",
+      "imagePrompt": "Frame the exchange from table height against a deep blue grid, lighting the diagram from one side and leaving the left third open.",
+      "icon": "none"
+    },
+    {
+      "id": "card-3",
+      "headline": "I’ll draw it myself.",
+      "description": "That’s my next step. Bring the line you’re stuck on, and let’s look at it together.",
+      "eyebrow": "",
+      "role": "The next step and invitation",
+      "layout": "caption",
+      "visualDescription": "A student draws one sloping line in the empty space beside the original diagram.",
+      "imagePrompt": "Look down across the student's desk as a pencil extends one diagonal, with diffuse light, a mint-tinted grid and clear space below.",
+      "icon": "none"
+    }
+  ],
+  "creativeDirections": [
+    {
+      "id": "direction-1",
+      "name": "At Pencil Level",
+      "concept": "Follow the student’s pencil from a hover to a pointed question to a mark of their own.",
+      "motif": "An unfinished triangle and the small gap beneath a pencil tip.",
+      "visualApproach": "product",
+      "scenes": [
+        {
+          "visualDescription": "A seated student holds a pencil just above an unfinished triangle on a notebook page.",
+          "imagePrompt": "Frame the paused student low in a portrait blueprint, using cool desk light, pale grid paper and generous space above left.",
+          "artwork": [
+            [
+              "M84 412H515V426H84Z M107 426V522 M495 426V522",
+              "ink",
+              "ink",
+              5
+            ],
+            [
+              "M229 396L275 331L465 345L430 411Z",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M299 381L342 351 M299 381L378 386",
+              "none",
+              "ink",
+              4
+            ],
+            [
+              "M224 283L237 273L309 350L313 365L297 357Z",
+              "accent",
+              "ink",
+              3
+            ]
+          ],
+          "figures": [
+            {
+              "x": 180,
+              "y": 354,
+              "scale": 1.15,
+              "pose": "seated",
+              "facing": "right",
+              "clothing": "ink"
+            }
+          ]
+        },
+        {
+          "visualDescription": "A student points out one sloping line while a tutor looks at the same diagram.",
+          "imagePrompt": "Frame the exchange from table height against a deep blue grid, lighting the diagram from one side and leaving the left third open.",
+          "artwork": [
+            [
+              "M202 389L512 368L554 412L228 442Z",
+              "accent",
+              "paper",
+              3
+            ],
+            [
+              "M300 392L389 383L430 403L336 414Z",
+              "paper",
+              "ink",
+              3
+            ],
+            [
+              "M337 399L358 390L381 397Z",
+              "none",
+              "ink",
+              3
+            ],
+            [
+              "M358 390L381 397",
+              "none",
+              "accent",
+              5
+            ],
+            [
+              "M236 441V509 M530 417V480",
+              "none",
+              "paper",
+              6
+            ]
+          ],
+          "figures": [
+            {
+              "x": 269,
+              "y": 319,
+              "scale": 0.88,
+              "pose": "pointing",
+              "facing": "right",
+              "clothing": "accent"
+            },
+            {
+              "x": 492,
+              "y": 314,
+              "scale": 0.93,
+              "pose": "seated",
+              "facing": "left",
+              "clothing": "paper"
+            }
+          ]
+        },
+        {
+          "visualDescription": "A student draws one sloping line in the empty space beside the original diagram.",
+          "imagePrompt": "Look down across the student's desk as a pencil extends one diagonal, with diffuse light, a mint-tinted grid and clear space below.",
+          "artwork": [
+            [
+              "M61 176L399 136L461 342L117 391Z",
+              "paper",
+              "ink",
+              5
+            ],
+            [
+              "M226 156L283 366",
+              "none",
+              "ink",
+              3
+            ],
+            [
+              "M120 293L171 212L213 281Z",
+              "none",
+              "ink",
+              5
+            ],
+            [
+              "M287 279L330 217",
+              "none",
+              "accent",
+              7
+            ],
+            [
+              "M330 217L335 197L415 118L427 130L348 209Z",
+              "accent",
+              "ink",
+              4
+            ]
+          ],
+          "figures": [
+            {
+              "x": 493,
+              "y": 234,
+              "scale": 0.72,
+              "pose": "seated",
+              "facing": "left",
+              "clothing": "ink"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "direction-2",
+      "name": "The Hinged Line",
+      "concept": "A sloping line becomes a raised footbridge, and finding its hinge suggests one possible move.",
+      "motif": "A bridge leaf rotates around a single highlighted pivot.",
+      "visualApproach": "symbolic",
+      "scenes": [
+        {
+          "visualDescription": "A tiny student pauses before a raised footbridge shaped like the notebook’s sloping line.",
+          "imagePrompt": "Draw a side elevation on pale blueprint grid, the student facing a steep bridge leaf in flat daylight, with open sky above.",
+          "artwork": [
+            [
+              "M50 408H238V490H50Z M422 408H551V490H422Z",
+              "ink",
+              "ink",
+              3
+            ],
+            [
+              "M224 404L306 198L324 205L244 412Z",
+              "accent",
+              "ink",
+              5
+            ],
+            [
+              "M235 382L283 259L278 328Z",
+              "none",
+              "ink",
+              5
+            ],
+            [
+              "M221 406A12 12 0 1 0 245 406A12 12 0 1 0 221 406Z",
+              "paper",
+              "ink",
+              4
+            ]
+          ],
+          "figures": [
+            {
+              "x": 135,
+              "y": 360,
+              "scale": 0.56,
+              "pose": "standing",
+              "facing": "right",
+              "clothing": "ink"
+            }
+          ]
+        },
+        {
+          "visualDescription": "A student shows a tutor the enlarged hinge where the bridge changes angle.",
+          "imagePrompt": "Magnify the bridge joint on a midnight grid behind two small pointing figures, using crisp rim light and empty space at left.",
+          "artwork": [
+            [
+              "M272 332H466V359H272Z M312 331L344 265H397L436 331Z",
+              "paper",
+              "ink",
+              4
+            ],
+            [
+              "M349 274L461 91L496 111L390 295Z",
+              "accent",
+              "paper",
+              4
+            ],
+            [
+              "M343 277A27 27 0 1 0 397 277A27 27 0 1 0 343 277Z",
+              "ink",
+              "paper",
+              5
+            ],
+            [
+              "M358 276L364 265L378 265L384 277L377 289H364Z",
+              "accent",
+              "paper",
+              2
+            ],
+            [
+              "M417 176Q468 194 488 245",
+              "none",
+              "paper",
+              3
+            ]
+          ],
+          "figures": [
+            {
+              "x": 294,
+              "y": 394,
+              "scale": 0.59,
+              "pose": "pointing",
+              "facing": "right",
+              "clothing": "accent"
+            },
+            {
+              "x": 468,
+              "y": 396,
+              "scale": 0.62,
+              "pose": "standing",
+              "facing": "left",
+              "clothing": "paper"
+            }
+          ]
+        },
+        {
+          "visualDescription": "The student steps onto the first plank of the lowered bridge, viewed from above.",
+          "imagePrompt": "View the lowered footbridge diagonally from overhead on mint grid, casting short shadows beside its planks and leaving the lower margin clear.",
+          "artwork": [
+            [
+              "M57 324L142 280L251 383L162 432Z M370 151L444 109L551 211L474 255Z",
+              "ink",
+              "ink",
+              3
+            ],
+            [
+              "M141 298L388 158L472 241L224 384Z",
+              "paper",
+              "ink",
+              5
+            ],
+            [
+              "M145 299L171 284L254 368L226 383Z",
+              "accent",
+              "ink",
+              3
+            ],
+            [
+              "M205 264L288 348 M241 244L323 327 M277 222L360 306 M314 201L397 285 M350 180L434 264",
+              "none",
+              "ink",
+              3
+            ]
+          ],
+          "figures": [
+            {
+              "x": 207,
+              "y": 325,
+              "scale": 0.65,
+              "pose": "walking",
+              "facing": "right",
+              "clothing": "ink"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "direction-3",
+      "name": "Room for a Question",
+      "concept": "Window, shared table and drawing board give each beat a different scale within one study room.",
+      "motif": "The window mullion, table edge and board rail echo the diagram’s straight lines.",
+      "visualApproach": "environmental",
+      "scenes": [
+        {
+          "visualDescription": "Beneath a tall gridded window, a student pauses over a notebook at a narrow desk.",
+          "imagePrompt": "Show the study room in pale side elevation, cool window light falling around a small seated figure with blank wall at right.",
+          "artwork": [
+            [
+              "M65 70H305V333H65Z",
+              "paper",
+              "ink",
+              7
+            ],
+            [
+              "M146 71V332 M226 71V332 M66 163H304 M66 251H304",
+              "none",
+              "ink",
+              4
+            ],
+            [
+              "M68 335L184 335L401 457H262Z",
+              "accent",
+              "none",
+              1
+            ],
+            [
+              "M181 427H397V437H181Z M193 438V504 M384 438V504",
+              "ink",
+              "ink",
+              5
+            ],
+            [
+              "M259 423L278 408L329 410L315 425Z",
+              "paper",
+              "ink",
+              3
+            ],
+            [
+              "M48 505H552",
+              "none",
+              "ink",
+              3
+            ]
+          ],
+          "figures": [
+            {
+              "x": 218,
+              "y": 389,
+              "scale": 0.72,
+              "pose": "seated",
+              "facing": "right",
+              "clothing": "ink"
+            }
+          ]
+        },
+        {
+          "visualDescription": "Across a long study table, a student asks a tutor about the diagram between them.",
+          "imagePrompt": "Look obliquely down the shared table against a navy grid, pooling light around the diagram and keeping the far left quiet.",
+          "artwork": [
+            [
+              "M138 405L436 233L549 310L248 492Z",
+              "paper",
+              "accent",
+              6
+            ],
+            [
+              "M249 494V537 M532 322V372 M151 418V463",
+              "none",
+              "paper",
+              7
+            ],
+            [
+              "M288 367L342 334L386 354L328 390Z",
+              "paper",
+              "ink",
+              3
+            ],
+            [
+              "M312 365L336 344L353 363Z",
+              "none",
+              "ink",
+              3
+            ],
+            [
+              "M405 298L440 278L456 286L421 307Z",
+              "accent",
+              "ink",
+              3
+            ]
+          ],
+          "figures": [
+            {
+              "x": 252,
+              "y": 313,
+              "scale": 0.73,
+              "pose": "pointing",
+              "facing": "right",
+              "clothing": "paper"
+            },
+            {
+              "x": 459,
+              "y": 259,
+              "scale": 0.69,
+              "pose": "seated",
+              "facing": "left",
+              "clothing": "accent"
+            }
+          ]
+        },
+        {
+          "visualDescription": "A broad wall board frames the student drawing a single diagonal beside the original triangle.",
+          "imagePrompt": "Frame the board frontally against a mint grid wall, with soft sidelight, a small standing figure and a clear caption area below.",
+          "artwork": [
+            [
+              "M56 117H540V348H56Z",
+              "paper",
+              "ink",
+              7
+            ],
+            [
+              "M48 349H548V362H48Z",
+              "ink",
+              "ink",
+              3
+            ],
+            [
+              "M120 288L180 180L237 288Z",
+              "none",
+              "ink",
+              4
+            ],
+            [
+              "M283 285L321 220",
+              "none",
+              "accent",
+              7
+            ],
+            [
+              "M320 221L328 207L339 205L328 222Z",
+              "ink",
+              "ink",
+              2
+            ],
+            [
+              "M76 342H111V348H76Z",
+              "accent",
+              "ink",
+              2
+            ]
+          ],
+          "figures": [
+            {
+              "x": 373,
+              "y": 332,
+              "scale": 0.88,
+              "pose": "pointing",
+              "facing": "left",
+              "clothing": "ink"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "selectedDirectionId": "direction-1"
+}

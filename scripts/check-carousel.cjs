@@ -11,6 +11,10 @@ const {
   parseCarousel,
   selectCarouselDirection,
   carouselModeLabel,
+  parseCarouselArtwork,
+  parseCarouselFigures,
+  parseCarouselPalette,
+  sceneNeedsFigures,
 } = require("../web/lib/carousel.ts");
 const { CarouselDirectionArtwork, PictureCard, pictureLayout } = require("../web/carousel/PictureCard.tsx");
 const { FactCheckNotice } = require("../web/carousel/FactCheckNotice.tsx");
@@ -21,6 +25,24 @@ const {
 } = require("../web/carousel/Card.tsx");
 const { zipFiles } = require("../web/carousel/export.ts");
 (async () => {
+  const artwork = [["M80 90 L240 90 L240 250 Z", "accent", "ink", 4], ["M300 300 Q400 200 500 300", "none", "ink", 8]];
+  assert.deepEqual(parseCarouselArtwork(artwork), artwork);
+  assert.equal(parseCarouselArtwork([["M0 0<script>", "ink"], artwork[1]]), undefined);
+  assert.equal(parseCarouselArtwork([["M0 0 L99999 0", "ink"], artwork[1]]), undefined);
+  assert.equal(parseCarouselArtwork([["M0 0 L20 20", "url(example)"], artwork[1]]), undefined);
+  assert.deepEqual(parseCarouselPalette({ ground: "#F2E5DC", ink: "#263238", accent: "#B64A38" }), { ground: "#F2E5DC", ink: "#263238", accent: "#B64A38" });
+  assert.equal(parseCarouselPalette({ ground: "#ffffff", ink: "#eeeeee", accent: "#f8f8f8" }), undefined);
+  const figures = [{ x: 300, y: 180, scale: 1.1, pose: "pointing", facing: "left", clothing: "accent" }];
+  assert.deepEqual(parseCarouselFigures(figures), figures);
+  assert.equal(parseCarouselFigures([{ ...figures[0], pose: "unsafe" }]).length, 0);
+  assert.equal(sceneNeedsFigures("A student points at a diagram."), true);
+  assert.equal(sceneNeedsFigures("A question tile beside a notebook."), false);
+  const artworkMarkup = renderToStaticMarkup(React.createElement(CarouselDirectionArtwork, {
+    subject: "abstract", scene: "A drawing", sceneIndex: 0, approach: "product", motif: "line",
+    ink: "#112233", paper: "#ffffff", accent: "#dd5500", artwork, figures,
+  }));
+  assert.match(artworkMarkup, /M80 90 L240 90 L240 250 Z/);
+  assert.match(artworkMarkup, /Q39 8 63 9/);
   const { measureSceneDiversity } = await import("./carousel-quality-metrics.mjs");
   const carouselStudioSource = fs.readFileSync("web/carousel/Studio.tsx", "utf8");
   const fullPlanRequest = carouselStudioSource.slice(
@@ -190,6 +212,24 @@ const { zipFiles } = require("../web/carousel/export.ts");
   const selectedDirection = selectCarouselDirection(directed, "direction-2");
   assert.equal(selectedDirection.selectedDirectionId, "direction-2");
   assert.equal(selectedDirection.cards[0].headline, directed.cards[0].headline);
+  const imageMapped = {
+    ...directed,
+    cards: directed.cards.map((card, i) => i === 0 ? { ...card, assetId: "generated-product-1" } : card),
+    creativeDirections: directed.creativeDirections.map((direction, i) => ({
+      ...direction,
+      scenes: direction.scenes.map((scene, j) => j === 0 ? { ...scene, generatedAssetId: `generated-${i + 1}-1` } : scene),
+    })),
+  };
+  assert.equal(selectCarouselDirection(imageMapped, "direction-2").cards[0].assetId, "generated-2-1");
+  assert.equal(selectCarouselDirection(imageMapped, "direction-3").cards[0].assetId, "generated-3-1");
+  const storyWithImage = { ...exampleCarousel(3, "story", "editorial", "portrait"), cards: exampleCarousel(3, "story", "editorial", "portrait").cards.map((c, i) => i ? c : { ...c, assetId: "generated-story" }) };
+  const storyImageMarkup = renderToStaticMarkup(React.createElement(CarouselCard, {
+    plan: storyWithImage,
+    brand: directionTestBrand,
+    index: 0,
+    media: [{ id: "generated-story", name: "Student", dataUrl: "data:image/png;base64,iVBORw0KGgo=", type: "image/png", kind: "generated", note: "synthetic" }],
+  }));
+  assert.match(storyImageMarkup, /data:image\/png;base64,iVBORw0KGgo=/);
   assert.equal(
     selectedDirection.cards[0].visualDescription,
     withDirections.creativeDirections[1].scenes[0].visualDescription,
@@ -393,7 +433,7 @@ const { zipFiles } = require("../web/carousel/export.ts");
     Buffer.from(await zip.arrayBuffer()),
   );
   console.log(
-    `Carousel: 36 count/mode/style/format combinations, ${visualFamilies} subject/approach renders, five-stage bread/flower/device/pottery/bicycle, three sample boards across three directions with no text overflow, distinct product/symbolic/environmental surfaces, varied opening/middle/ending layouts, differentiated type treatments, higher-effort full-storyboard routing, effort-based provider deadlines, split-headline fitting, single and alternative-storyboard JSON normalization, serum progression, fact-check panel, safe layout and ZIP fixture passed.`,
+    `Carousel: 36 count/mode/style/format combinations, ${visualFamilies} subject/approach renders, safe editable SVG paths, figure parsing/rendering, contrast-valid palettes, direction-specific image assignments, five-stage bread/flower/device/pottery/bicycle, three sample boards across three directions with no text overflow, distinct product/symbolic/environmental surfaces, varied opening/middle/ending layouts, differentiated type treatments, higher-effort full-storyboard routing, effort-based provider deadlines, split-headline fitting, single and alternative-storyboard JSON normalization, serum progression, fact-check panel, safe layout and ZIP fixture passed.`,
   );
 })().catch((e) => {
   console.error(e);

@@ -46,7 +46,7 @@ import {
 } from "./lib/storage";
 import { scaleFor, type RenderQuality } from "./lib/render";
 import { sampleFrames } from "./lib/stills";
-import {fitPlanToBeats, parseMotionPlan, planPrompt, planSystemPrompt, preserveFocusedRevision, requestedBeats, requestedSeconds, sourceFromPlan, spreadSceneLayouts, type MotionPlan, type MotionScene, SCENE_KINDS, SCENE_MOTIONS} from "./lib/plan";
+import {fitPlanToBeats, mergePlanContinuation, parseMotionPlan, planPrompt, planSystemPrompt, preserveFocusedRevision, recommendedSceneCount, requestedBeats, requestedSeconds, sourceFromPlan, spreadSceneLayouts, type MotionPlan, type MotionScene, SCENE_KINDS, SCENE_MOTIONS} from "./lib/plan";
 import {conceptPrompt, conceptSystemPrompt, parseCreativeConcepts, parseOptionalClarification, planFingerprint, type CreativeConcept} from "./lib/concept";
 import {applyVisualReview,visualReviewPrompt,reviewFrameSamples} from "./lib/visual-review";
 import {findVideoSample} from "./lib/samples";
@@ -58,6 +58,7 @@ const DEFAULT_CREDENTIALS: Credentials = {
   model: "gemini-3.5-flash",
   baseUrl: "",
 };
+const PLANNING_MAX_TOKENS = 6000;
 
 type BriefQuestion = {id:"offer"|"feel"|"goal"|"contact"|"destination"|"ending"|"duration"; title:string; hint?:string; recommended?:string; options?:readonly string[]};
 type PendingBrief = {request:string; mode:"create"|"edit"; questions:BriefQuestion[]; index:number; answers:string[]};
@@ -307,36 +308,24 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
     const partialKey=key+"-partial";
     let savedPartial=await loadGenerationCheckpoint(partialKey);
     let priorPartialKey:string|null=null;
-    if(completed===null&&!savedPartial&&options.task==="planning"&&options.credentials.provider==="hosted"&&options.maxTokens===8000){
-      // Earlier video plans used 3,500 tokens and the default or explicit Good tier.
-      for(const effort of [undefined,"good"] as const){
-        const oldKey=await keyFor(effort,3500);
-        const oldComplete=await loadGenerationCheckpoint(oldKey);
-        if(oldComplete?.trim()){completed=oldComplete;break;}
-        const oldPartial=await loadGenerationCheckpoint(oldKey+"-partial");
-        if(oldPartial?.trim()){savedPartial=oldPartial;priorPartialKey=oldKey+"-partial";break;}
+    if(completed===null&&!savedPartial&&options.task==="planning"&&options.credentials.provider==="hosted"&&options.maxTokens===PLANNING_MAX_TOKENS){
+      // Check earlier planner budgets before spending another request.
+      const oldEfforts:Credentials["effort"][]=[options.credentials.effort,undefined,"good","best"];
+      for(const oldTokens of [8000,3500]){
+        for(const effort of oldEfforts){
+          const oldKey=await keyFor(effort,oldTokens);
+          if(oldKey===key)continue;
+          const oldComplete=await loadGenerationCheckpoint(oldKey);
+          if(oldComplete?.trim()){completed=oldComplete;break;}
+          const oldPartial=await loadGenerationCheckpoint(oldKey+"-partial");
+          if(oldPartial?.trim()){savedPartial=oldPartial;priorPartialKey=oldKey+"-partial";break;}
+        }
+        if(completed!==null||savedPartial)break;
       }
     }
     if(options.signal?.aborted)throw new DOMException("Cancelled","AbortError");
     if(completed!==null){setSaveNotice("Resumed a completed AI stage on this device without another AI request.");return completed;}
-    const partial=typeof savedPartial==="string"?savedPartial:"";
-    const resumed=Boolean(partial.trim());
-    if(resumed)setSaveNotice("Continuing from saved partial output on this device.");
-    const prompt=resumed?options.prompt+"\n\nContinue the response below from its exact last character. Return only the missing continuation. Do not repeat any saved text, add an introduction, or use markdown. Saved partial response:\n"+partial:options.prompt;
-    let streamed="";
-    let lastSaveAt=0;
-    let pendingSave:Promise<unknown>=Promise.resolve();
-    const combine=(text:string)=>{
-      if(!resumed)return text;
-      if(text.trimStart().startsWith(partial.trimStart()))return text;
-      // Some models restart the entire plan instead of continuing the last field.
-      if(options.task==="planning"&&/^\s*\{\s*"(?:version|subject|title|thesis|format)"\s*:/.test(text))return text;
-      for(let n=Math.min(512,partial.length,text.length);n>=16;n--){
-        if(partial.endsWith(text.slice(0,n)))return partial+text.slice(n);
-      }
-      return partial+text;
-    };
-    const snapshot=()=>combine(streamed);
+    let currentPartial=typeof savedPartial==="string"?savedPartial:"";
     const saveComplete=async(output:string)=>{
       const saved=await saveGenerationCheckpoint(key,output);
       if(saved){
@@ -344,36 +333,54 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
         if(priorPartialKey)await saveGenerationCheckpoint(priorPartialKey,"");
       }else setSaveNotice("This stage completed, but browser storage is unavailable; retry recovery cannot be guaranteed.");
     };
-    try{
+    for(let requestIndex=0;requestIndex<2;requestIndex++){
+      const resumed=Boolean(currentPartial.trim());
+      if(resumed)setSaveNotice(requestIndex===0?"Continuing from saved partial output on this device.":"Finishing the saved video plan…");
+      const prompt=resumed?options.prompt+"\n\nContinue the response below from its exact last character. Return only the missing continuation. Do not repeat any saved text, add an introduction, or use markdown. Saved partial response:\n"+currentPartial:options.prompt;
       const system=resumed?options.system+"\nFor this continuation only, return the missing suffix of the saved response, even if it begins inside a JSON value. Do not start a new object.":options.system;
-      const output=await generateComposition({...options,system,prompt,continuation:resumed,onToken:(chunk)=>{
-        streamed+=chunk;
-        const now=Date.now();
-        if(now-lastSaveAt>=500){lastSaveAt=now;const current=snapshot();pendingSave=pendingSave.then(()=>saveGenerationCheckpoint(partialKey,current));}
-        options.onToken?.(chunk);
-      },onUsage:(usage)=>{setUsageRecords((prior)=>[...prior,usage]);options.onUsage?.(usage);}});
-      await pendingSave;
-      const completedOutput=combine(output);
-      if(completedOutput.trim()&&!options.signal?.aborted)await saveComplete(completedOutput);
-      return completedOutput;
-    }catch(error){
-      await pendingSave;
-      if(options.task==="planning"&&error instanceof Error&&/output limit/i.test(error.message)){
+      let streamed="";
+      let lastSaveAt=0;
+      let pendingSave:Promise<unknown>=Promise.resolve();
+      const snapshot=()=>mergePlanContinuation(currentPartial,streamed);
+      try{
+        const output=await generateComposition({...options,system,prompt,continuation:resumed,onToken:(chunk)=>{
+          streamed+=chunk;
+          const now=Date.now();
+          if(now-lastSaveAt>=500){lastSaveAt=now;const current=snapshot();pendingSave=pendingSave.then(()=>saveGenerationCheckpoint(partialKey,current));}
+          options.onToken?.(chunk);
+        },onUsage:(usage)=>{setUsageRecords((prior)=>[...prior,usage]);options.onUsage?.(usage);}});
+        await pendingSave;
+        const completedOutput=mergePlanContinuation(currentPartial,output);
+        if(completedOutput.trim()&&!options.signal?.aborted)await saveComplete(completedOutput);
+        return completedOutput;
+      }catch(error){
+        await pendingSave;
+        if(options.signal?.aborted)throw error;
+        if(options.task==="planning"&&error instanceof Error&&/output limit/i.test(error.message)){
+          const candidate=snapshot();
+          // A provider can report a length stop immediately after closing JSON.
+          try{
+            const value=JSON.parse(candidate) as {scenes?:unknown};
+            if(Array.isArray(value.scenes)){await saveComplete(candidate);return candidate;}
+          }catch{/* Continue only when the response is genuinely incomplete. */}
+          currentPartial=candidate;
+          const saved=candidate.trim()?await saveGenerationCheckpoint(partialKey,candidate):Boolean(currentPartial.trim());
+          if(saved&&candidate.trim()&&requestIndex===0){
+            setSaveNotice("The response stopped early. Continuing from the saved video plan without restarting.");
+            continue;
+          }
+          if(!saved)setSaveNotice("The model stopped early and this browser could not save its partial response. Your brief is still here.");
+          throw new Error(saved?"The video plan is saved on this device. The model hit its response limit again, so select Make my video to continue from the saved text.":"The model hit its response limit before the video plan could be saved. Your brief is still here.");
+        }
         const candidate=snapshot();
-        // A length finish can occur immediately after the closing JSON brace.
-        // Let the normal plan validator check a complete object before spending again.
-        try{
-          const value=JSON.parse(candidate) as {scenes?:unknown};
-          if(Array.isArray(value.scenes)&&!options.signal?.aborted){await saveComplete(candidate);return candidate;}
-        }catch{/* The plan is incomplete. */}
+        if(candidate.trim()){
+          const saved=await saveGenerationCheckpoint(partialKey,candidate);
+          if(!saved)setSaveNotice("Some partial output could not be saved in this browser. Your prompt is still here.");
+        }
+        throw error;
       }
-      const saved=streamed.trim()?await saveGenerationCheckpoint(partialKey,snapshot()):Boolean(resumed);
-      if(!saved&&streamed.trim())setSaveNotice("Some partial output could not be saved in this browser. Your prompt is still here.");
-      if(options.task==="planning"&&error instanceof Error&&/output limit/i.test(error.message)){
-        throw new Error(saved?"The video plan reached its output limit. Progress is saved on this device; select the video button again to continue.":"The video plan reached its output limit before scene text could be saved. Your brief is still here.");
-      }
-      throw error;
     }
+    throw new Error("The video plan could not be completed. Your saved progress is available to continue.");
   },[]);
   const [tab, setTab] = useState<"preview" | "source">("preview");
   const [timelineOpen,setTimelineOpen]=useState(false);
@@ -694,20 +701,22 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
         if (authoringMode === "planned") {
           // Use the stronger planner by default; an explicitly chosen effort is respected.
           const planningCredentials=credentials.provider==="hosted"&&!credentials.effort?{...credentials,effort:"best" as const}:credentials;
+          const planningRequest=concept?`${directedBrief}\n\nCustomer selected this visual direction: ${concept.name}. Visual thesis: ${concept.idea}. Opening: ${concept.opening}. Scene arc: ${concept.sceneArc}. Text motion: ${concept.textTreatment}. Use the ${concept.grammar} grammar and vary the scene layouts. These are creative instructions, not additional factual claims.`:directedBrief;
+          const expectedSceneCount=mode==="edit"?undefined:recommendedSceneCount(planningRequest);
           const response = await generateWithUsage({
             credentials:planningCredentials,
             task:"planning",
             system: planSystemPrompt + referenceMemoryPrompt(userPrompt) + referenceGuard,
-            prompt: planPrompt(concept ? `${directedBrief}\n\nCustomer selected this visual direction: ${concept.name}. Visual thesis: ${concept.idea}. Opening: ${concept.opening}. Scene arc: ${concept.sceneArc}. Text motion: ${concept.textTreatment}. Use the ${concept.grammar} grammar and vary the scene layouts. These are creative instructions, not additional factual claims.` : directedBrief, direction.bpm, assets.map((asset) => asset.name), brand, mode === "edit" ? plan ?? undefined : undefined,assetBrief(assets,brand.logoAsset)),
+            prompt: planPrompt(planningRequest, direction.bpm, assets.map((asset) => asset.name), brand, mode === "edit" ? plan ?? undefined : undefined,assetBrief(assets,brand.logoAsset)),
             images: imageReferences,
-            maxTokens: 8000,
+            maxTokens: PLANNING_MAX_TOKENS,
             signal: controller.signal,
             onToken: (chunk) => setStreamed((prior) => prior + chunk),
           });
           let rawPlan: MotionPlan;
           const factualBrief=[directedBrief,assetBrief(assets,brand.logoAsset),mode==="edit"&&plan?plan.scenes.map(scene=>`${scene.headline} ${scene.detail} ${(scene.items||[]).join(" ")}`).join("\n"):""].join("\n");
           const parseDirected=(candidate:string)=>{
-            const parsed=parseMotionPlan(candidate,assets.map(asset=>asset.name));
+            const parsed=parseMotionPlan(candidate,assets.map(asset=>asset.name),expectedSceneCount);
             return mode==="create"||plan?.version===2?directMotionPlan(parsed,factualBrief,brand):parsed;
           };
           try {
@@ -722,9 +731,9 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
               credentials:planningCredentials,
               task: "planning",
               system: planSystemPrompt + referenceMemoryPrompt(userPrompt) + referenceGuard,
-              prompt: `Repair the candidate scene plan below into the exact JSON schema required by the system. Return JSON only. Keep the customer's supplied facts and wording; do not add claims, links, assets, or business details. Fix only schema, length, scene, and timing problems.\n\nValidation problem: ${validationError instanceof Error ? validationError.message : "Invalid scene plan"}\n\nCustomer brief and supplied facts:\n${factualBrief}\n\nCandidate plan:\n${response}`,
+              prompt: `Repair the candidate scene plan below into the exact JSON schema required by the system. Return JSON only${expectedSceneCount?` with exactly ${expectedSceneCount} scenes`:""}. Keep the customer's supplied facts and wording; do not add claims, links, assets, or business details. Fix only schema, length, scene, and timing problems.\n\nValidation problem: ${validationError instanceof Error ? validationError.message : "Invalid scene plan"}\n\nCustomer brief and supplied facts:\n${factualBrief}\n\nCandidate plan:\n${response}`,
               images: imageReferences,
-              maxTokens: 8000,
+              maxTokens: PLANNING_MAX_TOKENS,
               signal: controller.signal,
               onToken: (chunk) => setStreamed((prior) => prior + chunk),
             });
@@ -829,7 +838,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
           const message = thrown instanceof Error ? thrown.message : String(thrown);
           setError(message);
           const usageUnknown = /may still have processed|usage[^.\n]*unknown|did not report token usage|provider processing status is unknown/i.test(message);
-          const customerMessage = /video plan reached its output limit/i.test(message)
+          const customerMessage = /output limit/i.test(message)
             ? message
             : usageUnknown
             ? "The AI connection stopped before a complete answer arrived. Your prompt, any saved partial output and completed stages are still here. The provider did not confirm usage for this attempt, so check its usage page before retrying; I did not send a second request."
