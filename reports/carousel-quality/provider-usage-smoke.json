@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-24",
+  "purpose": "Verify the hosted stream accepts the usage option with a minimal synthetic request.",
+  "provider": "freemodel",
+  "model": "gpt-6.2-astra",
+  "requestId": "f6aedac9-514d-4c4a-ae5c-a52daf43fbdc",
+  "httpStatus": 200,
+  "textCharacters": 6,
+  "usageReported": true,
+  "totalTokens": 24,
+  "streamError": false,
+  "automaticRetryAttempted": false
+}

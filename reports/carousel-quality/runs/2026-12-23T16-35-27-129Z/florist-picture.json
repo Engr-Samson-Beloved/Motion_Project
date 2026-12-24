@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "type": "carousel",
+  "title": "From Bud to Bunch",
+  "brandName": "",
+  "mode": "picture",
+  "style": "minimal",
+  "format": "portrait",
+  "motif": "A narrow silhouette opens into a fan, then gathers at the neck of a vase. Across three portrait frames, #f4ecdc gives way to #382e26, then a pale tint of #b68449.",
+  "subject": "flower",
+  "cards": [
+    {
+      "id": "card-1",
+      "headline": "One bud",
+      "description": "The petals meet at a point.",
+      "eyebrow": "",
+      "role": "opening",
+      "layout": "poster",
+      "visualDescription": "One closed bud bends inward from the right margin, a sliver of light along its seam.",
+      "imagePrompt": "Frame a closed bud in profile beside a cream wall, lighting its folded seam from the side and leaving the left field empty.",
+      "icon": "none"
+    },
+    {
+      "id": "card-2",
+      "headline": "Petal by petal",
+      "description": "The outer petals curl back first.",
+      "eyebrow": "",
+      "role": "unfolding",
+      "layout": "split",
+      "visualDescription": "Seen from above, an opening flower spills past one corner of a deep brown field.",
+      "imagePrompt": "Crop an opening flower at the upper left against deep brown, looking down as soft light separates pale petals from the empty lower field.",
+      "icon": "none"
+    },
+    {
+      "id": "card-3",
+      "headline": "A small bunch",
+      "description": "Gather a few stems in a simple vase.",
+      "eyebrow": "",
+      "role": "invitation",
+      "layout": "caption",
+      "visualDescription": "A small bunch spreads above a simple vase, its rounded base fully in view.",
+      "imagePrompt": "Pull back to show a small bunch in a plain vase on pale ochre, with gentle lateral light and open space above the stems.",
+      "icon": "none"
+    }
+  ],
+  "creativeDirections": [
+    {
+      "id": "direction-1",
+      "name": "Studies in Outline",
+      "concept": "Let the flower’s changing outline carry the story, from a pointed tip to the spread of a few stems.",
+      "motif": "A fine rim of light traces each silhouette.",
+      "visualApproach": "product",
+      "scenes": [
+        {
+          "visualDescription": "One closed bud bends inward from the right margin, a sliver of light along its seam.",
+          "imagePrompt": "Frame a closed bud in profile beside a cream wall, lighting its folded seam from the side and leaving the left field empty."
+        },
+        {
+          "visualDescription": "Seen from above, an opening flower spills past one corner of a deep brown field.",
+          "imagePrompt": "Crop an opening flower at the upper left against deep brown, looking down as soft light separates pale petals from the empty lower field."
+        },
+        {
+          "visualDescription": "A small bunch spreads above a simple vase, its rounded base fully in view.",
+          "imagePrompt": "Pull back to show a small bunch in a plain vase on pale ochre, with gentle lateral light and open space above the stems."
+        }
+      ]
+    },
+    {
+      "id": "direction-2",
+      "name": "Paper in Pleats",
+      "concept": "Folded paper echoes the flowers, moving from a single crease to an open fan and finally an embrace.",
+      "motif": "One continuous paper edge changes shape.",
+      "visualApproach": "symbolic",
+      "scenes": [
+        {
+          "visualDescription": "A tall cream paper fold shelters one small bud in its narrow shadow.",
+          "imagePrompt": "View a single upright paper fold edgewise on cream, with one bud tucked alongside, soft raking light and generous blank space left."
+        },
+        {
+          "visualDescription": "A pale paper fan spreads across deep brown beside a smaller opening flower.",
+          "imagePrompt": "Look down on paper pleats fanning from an opening flower across a deep brown surface, with soft diagonal shadows and space below."
+        },
+        {
+          "visualDescription": "A low paper crescent curves around a small bunch in a simple vase.",
+          "imagePrompt": "View a broad cream paper crescent cupping a small bunch in a plain vase from above, with soft light and bare ochre tabletop beyond."
+        }
+      ]
+    },
+    {
+      "id": "direction-3",
+      "name": "Glasshouse Light",
+      "concept": "Move from the glasshouse panes to the shade beneath a shelf and out to a sunlit potting bench.",
+      "motif": "Window frames and shelf edges measure the scale of the flowers.",
+      "visualApproach": "environmental",
+      "scenes": [
+        {
+          "visualDescription": "Tall cream glasshouse panes dwarf a solitary bud rising just above the sill.",
+          "imagePrompt": "Frame tall glasshouse panes from sill height, one bud entering at lower right while diffused cream light fills the empty glass above."
+        },
+        {
+          "visualDescription": "Beneath a dark potting shelf, a ribbon of window light crosses one opening flower.",
+          "imagePrompt": "Sight along a deep brown potting shelf toward one opening flower in gentle window light, leaving the broad shadowed foreground bare."
+        },
+        {
+          "visualDescription": "Window shadows cross an ochre potting bench toward a small bunch in a simple vase.",
+          "imagePrompt": "View the long ochre bench diagonally from above, soft window shadows reaching a small bunch in a plain vase at the far end."
+        }
+      ]
+    }
+  ],
+  "selectedDirectionId": "direction-1"
+}

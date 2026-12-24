@@ -76,7 +76,7 @@ if (!["good", "better", "best"].includes(effort)) {
   console.error(`Unknown effort: ${effort}. Choose good, better, or best.`);
   process.exit(2);
 }
-const defaultTimeoutMs = { good: 110_000, better: 140_000, best: 170_000 }[effort];
+const defaultTimeoutMs = { good: 110_000, better: 210_000, best: 210_000 }[effort];
 const timeoutMs = Number(option("--timeout-ms", String(defaultTimeoutMs)));
 if (!Number.isFinite(timeoutMs) || timeoutMs < 5_000 || timeoutMs > 240_000) {
   console.error("Benchmark timeout must be between 5000 and 240000 milliseconds.");
@@ -99,6 +99,7 @@ const readEvents = async (body) => {
   let finishReason = null;
   let doneMarkerReceived = false;
   let error = "";
+  let errorCode = "";
   let streamInterruption = "";
   const consume = (line) => {
     if (!line.startsWith("data: ")) return;
@@ -110,7 +111,10 @@ const readEvents = async (body) => {
     }
     try {
       const event = JSON.parse(data);
-      if (event.error) error = String(event.error.message || "Provider stream returned an error.");
+      if (event.error) {
+        error = String(event.error.message || "Provider stream returned an error.");
+        errorCode = String(event.error.code || "");
+      }
       output += event.choices?.[0]?.delta?.content || "";
       if (event.choices?.[0]?.finish_reason)
         finishReason = event.choices[0].finish_reason;
@@ -136,6 +140,7 @@ const readEvents = async (body) => {
     output,
     usage,
     error,
+    errorCode,
     streamInterruption,
     complete: doneMarkerReceived && finishReason === "stop" && !error,
   };
@@ -193,6 +198,8 @@ for (const item of selectedCases) {
     requestedCardCount: item.count,
     requestedMode: item.mode,
     requestedStyle: style,
+    serverTimeoutMs: null,
+    requestId: null,
     usage: null,
     automaticRetryAttempted: false,
   };
@@ -210,7 +217,9 @@ for (const item of selectedCases) {
       signal: AbortSignal.timeout(timeoutMs),
     });
     report.httpStatus = response.status;
-    report.elapsedMs = Date.now() - startedAt;
+    report.responseHeadersMs = Date.now() - startedAt;
+    report.serverTimeoutMs = Number(response.headers.get("x-ai-timeout-ms")) || null;
+    report.requestId = response.headers.get("x-ai-request-id") || null;
     report.model = response.headers.get("x-ai-model") || null;
     report.fallbackProvider = response.headers.get("x-ai-fallback") || null;
     report.fallbackModel = response.headers.get("x-ai-fallback-model") || null;
@@ -229,12 +238,21 @@ for (const item of selectedCases) {
       report.completedOutputReceived = result.complete && Boolean(result.output.trim());
       report.providerProcessingStatus = report.completedOutputReceived ? "completed" : "unknown";
       if (result.output.trim()) {
-        const partialPath = `${outputDirectory}/${safeName(item.id)}-partial.txt`;
-        await writeFile(partialPath, result.output);
-        report.partialOutputPath = partialPath;
-        report.partialCharacters = result.output.length;
+        const outputPath = `${outputDirectory}/${safeName(item.id)}-${result.complete ? "response" : "partial"}.txt`;
+        await writeFile(outputPath, result.output);
+        if (result.complete) {
+          report.rawOutputPath = outputPath;
+          report.rawCharacters = result.output.length;
+        } else {
+          report.partialOutputPath = outputPath;
+          report.partialCharacters = result.output.length;
+        }
       }
-      if (result.error) throw new Error(result.error);
+      if (result.error) {
+        const error = new Error(result.error);
+        error.code = result.errorCode;
+        throw error;
+      }
       if (result.streamInterruption)
         throw new Error(`The response stream was interrupted: ${result.streamInterruption}`);
       if (!result.complete) throw new Error("The provider stream closed without a complete stop marker.");
@@ -300,6 +318,7 @@ for (const item of selectedCases) {
       report.previewPath = previewPath;
       report.validation = "passed";
     }
+    report.elapsedMs = Date.now() - startedAt;
   } catch (error) {
     report.elapsedMs = Date.now() - startedAt;
     report.validation = "failed";
@@ -309,9 +328,14 @@ for (const item of selectedCases) {
         ? "unknown"
         : "failed";
     const message = String(error?.message || "Unknown generation error");
+    report.serverTimedOut = error?.code === "upstream_timeout";
     report.clientTimedOut =
-      error?.name === "TimeoutError" || /aborted due to timeout/i.test(message);
-    report.error = report.clientTimedOut
+      !report.serverTimedOut &&
+      (error?.name === "TimeoutError" || /aborted due to timeout/i.test(message)) &&
+      report.elapsedMs >= timeoutMs - 2_000;
+    report.error = report.serverTimedOut
+      ? message.slice(0, 300)
+      : report.clientTimedOut
       ? `Benchmark client timed out after ${timeoutMs} ms before receiving a complete stream. Partial output, if any, is saved separately; provider usage remains unknown when no receipt was returned.`
       : message.slice(0, 300);
     failures += 1;

@@ -100,6 +100,8 @@ export type AiTask = "planning" | "concept" | "asset-review" | "visual-review" |
 
 export type GenerateOptions = {
   credentials: Credentials;
+  /** A saved response is being continued from its last character. */
+  continuation?: boolean;
   system: string;
   prompt: string;
   images?: {name: string; dataUrl: string; type: string}[];
@@ -128,8 +130,16 @@ const httpError = async (response: Response, provider: string) => {
       : response.status === 429
         ? " Rate limited — wait and try again."
         : "";
+  const model = response.headers.get("x-ai-model");
+  const fallbackModel = response.headers.get("x-ai-fallback-model");
+  const requestId = response.headers.get("x-ai-request-id");
+  const reference = [
+    model ? `model ${model}` : "",
+    fallbackModel ? `fallback ${fallbackModel}` : "",
+    requestId ? `reference ${requestId}` : "",
+  ].filter(Boolean).join(" · ");
   return new Error(
-    `${provider} returned ${response.status}. ${detail || "No detail."}${hint}`.trim(),
+    `${provider} returned ${response.status}. ${detail || "No detail."}${hint}${reference ? ` [${reference}]` : ""}`.trim(),
   );
 };
 
@@ -177,6 +187,9 @@ const generateAnthropic = async ({
     throw new Error(
       "The model declined this request. Rephrase it and try again.",
     );
+  }
+  if (message.stop_reason === "max_tokens") {
+    throw new Error("The model reached its output limit before finishing.");
   }
 
   return message.content
@@ -264,21 +277,34 @@ const readOpenAiStream = async (body: ReadableStream<Uint8Array>, onToken?: (chu
   }
   if (buffer.trim()) consume(buffer);
   if (finishReason && finishReason !== "stop") {
-    throw new Error(finishReason === "length" ? "The model reached its output limit. Try a shorter video or simpler prompt." : `The model stopped early (${finishReason}). Try again.`);
+    throw new Error(finishReason === "length" ? "The model reached its output limit before finishing." : `The model stopped early (${finishReason}). Try again.`);
   }
   if (!text.trim()) throw new Error("The model finished without returning any usable text. Your prompt is still here. No automatic second request was made, so you can retry when you’re ready.");
   return text;
 };
 
-const generateHosted = async ({credentials, system, prompt, images = [], task, maxTokens = MAX_TOKENS, signal, onToken, onUsage}: GenerateOptions) => {
+const generateHosted = async ({credentials, system, prompt, images = [], task, continuation, maxTokens = MAX_TOKENS, signal, onToken, onUsage}: GenerateOptions) => {
   const response = await fetch("/api/ai", {
     method: "POST",
     signal,
     headers: {"content-type": "application/json"},
-    body: JSON.stringify({system, prompt, images, task, effort:credentials.effort||"good", maxTokens}),
+    body: JSON.stringify({system, prompt, images, task, continuation, effort:credentials.effort||"good", maxTokens}),
   });
+  const model = response.headers.get("x-ai-model");
+  const fallbackModel = response.headers.get("x-ai-fallback-model");
+  const requestId = response.headers.get("x-ai-request-id");
+  const reference = [
+    model ? `model ${model}` : "",
+    fallbackModel ? `fallback ${fallbackModel}` : "",
+    requestId ? `reference ${requestId}` : "",
+  ].filter(Boolean).join(" · ");
   if (!response.ok || !response.body) throw await httpError(response, "Included AI");
-  return readOpenAiStream(response.body, onToken, onUsage, "hosted");
+  try {
+    return await readOpenAiStream(response.body, onToken, onUsage, "hosted", model || "");
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "The included AI response ended unexpectedly.";
+    throw new Error(reference ? `${message} [${reference}]` : message);
+  }
 };
 
 /** Gemini's generateContent, non-streaming — its stream format differs enough
@@ -290,6 +316,7 @@ const generateGoogle = async ({
   images = [],
   maxTokens = MAX_TOKENS,
   signal,
+  onToken,
   onUsage,
 }: GenerateOptions) => {
   const url =
@@ -318,7 +345,7 @@ const generateGoogle = async ({
   }
 
   const body = (await response.json()) as {
-    candidates?: { content?: { parts?: { text?: string }[] } }[];
+    candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[];
     usageMetadata?: {promptTokenCount?:number;candidatesTokenCount?:number;thoughtsTokenCount?:number;totalTokenCount?:number};
   };
   if(body.usageMetadata){const usage=body.usageMetadata;onUsage?.({provider:"google",model:credentials.model,inputTokens:usage.promptTokenCount??null,outputTokens:usage.candidatesTokenCount??null,thinkingTokens:usage.thoughtsTokenCount??null,totalTokens:usage.totalTokenCount??null});}
@@ -327,6 +354,10 @@ const generateGoogle = async ({
       ?.map((part) => part.text ?? "")
       .join("") ?? ""
   );
+  if (body.candidates?.[0]?.finishReason === "MAX_TOKENS") {
+    if (text) onToken?.(text);
+    throw new Error("The model reached its output limit before finishing.");
+  }
   if (!text.trim()) throw new Error("Gemini returned no design. Try again with a shorter request or choose another Gemini model.");
   return text;
 };

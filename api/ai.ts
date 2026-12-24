@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { randomUUID } from "node:crypto";
 
 const UPSTREAM = "https://openrouter.ai/api/v1/chat/completions";
 const FREEMODEL_UPSTREAM = "https://freemodel.in/v1/chat/completions";
@@ -9,7 +10,7 @@ const MAX_OUTPUT_TOKENS = 12000;
 const DEFAULT_MODEL = "openrouter/free";
 const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash";
 const DEFAULT_FREEMODEL_MODEL = "deepseek-v4.1-flash-1017";
-const FREEMODEL_TIMEOUT_BY_EFFORT = { good: 90_000, better: 120_000, best: 150_000 } as const;
+const FREEMODEL_TIMEOUT_BY_EFFORT = { good: 90_000, better: 180_000, best: 180_000 } as const;
 const WINDOW_MS = 60_000;
 const REQUESTS_PER_WINDOW = 8;
 const isCapacityResponse = (status: number | undefined) =>
@@ -93,6 +94,8 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
     return;
   }
   if (req.method !== "POST") return reply(res, 405, "Use POST to generate a video.");
+  const requestId = randomUUID();
+  res.setHeader("X-AI-Request-ID", requestId);
   if (!provider) return reply(res, 503, "Included AI is not configured. Add an included provider key to the server environment.");
   if (Number(req.headers["content-length"] || 0) > MAX_BODY_BYTES) return reply(res, 413, "Request is too large.");
   if (rateLimited(req)) return reply(res, 429, "Too many requests. Try again in a minute.");
@@ -120,7 +123,7 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
       const capacityModel = process.env.GEMINI_FALLBACK_MODEL || "gemini-3.1-flash-lite";
       let model = primaryModel;
       let upstream!: Response;
-      let result!: { error?: { message?: string }; candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[]; usageMetadata?: GeminiUsage };
+      let result!: { error?: { message?: string }; candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] }; finishReason?: string }[]; usageMetadata?: GeminiUsage };
       for(let attempt=0;attempt<2;attempt++){
       model=attempt===0?primaryModel:capacityModel;
       if(attempt>0)res.setHeader("X-AI-Fallback-Model",model);
@@ -135,7 +138,7 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
             { text: body.prompt },
             ...images.map((image) => ({ inline_data: { mime_type: image.image_url.url.match(/^data:(.*?);base64,/)?.[1] || "image/png", data: image.image_url.url.split(",", 2)[1] || "" } })),
           ] }],
-          generationConfig: { maxOutputTokens: maxTokens, ...(["planning","concept","asset-review","visual-review"].includes(String(body.task)) ? {responseMimeType:"application/json"} : {}) },
+          generationConfig: { maxOutputTokens: maxTokens, ...(body.continuation !== true && ["planning","concept","asset-review","visual-review"].includes(String(body.task)) ? {responseMimeType:"application/json"} : {}) },
         }),
       });
       result = await upstream.json() as typeof result;
@@ -156,6 +159,7 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
       // Provider-reported counts are authoritative. Keep prompts, assets and keys
       // out of logs; serverless logs are diagnostic, not a durable credit ledger.
       if (usage) console.info("ai_usage", JSON.stringify({
+        requestId,
         provider: "gemini", model,
         inputTokens: usage.promptTokenCount ?? null,
         outputTokens: usage.candidatesTokenCount ?? null,
@@ -164,13 +168,13 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
       }));
       const output = result.candidates?.[0]?.content?.parts?.filter(part=>!part.thought).map((part) => part.text || "").join("") || "";
       if (!output.trim()) {
-        console.warn("ai_failure", JSON.stringify({ provider: "gemini", model, status: 200, reason: "empty_response", usageReported: Boolean(usage) }));
+        console.warn("ai_failure", JSON.stringify({ requestId, provider: "gemini", model, status: 200, reason: "empty_response", usageReported: Boolean(usage) }));
         return reply(res, 502, `Gemini returned no answer. No automatic second request was made. ${usage ? "Provider usage was reported for this attempt." : "The provider did not report token usage, so billing for this attempt is unknown."} Your prompt and completed stages remain saved.`);
       }
       res.statusCode = 200;
       res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
       res.setHeader("Cache-Control", "no-cache, no-transform");
-      res.write(`data: ${JSON.stringify({ choices: [{ delta: { content: output }, finish_reason: "stop" }] })}\n\n`);
+      res.write(`data: ${JSON.stringify({ choices: [{ delta: { content: output }, finish_reason: result.candidates?.[0]?.finishReason === "MAX_TOKENS" ? "length" : "stop" }] })}\n\n`);
       if (usage) res.write(`data: ${JSON.stringify({ usage: {
         provider: "hosted", model,
         inputTokens: usage.promptTokenCount ?? null,
@@ -193,9 +197,12 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
       const task = typeof body.task === "string" ? body.task : "";
       const effort = body.effort === "best" ? "best" : body.effort === "better" ? "better" : "good";
       const timeoutMs = freemodelTimeoutForEffort(effort, configuredFreeModelTimeout);
+      res.setHeader("X-AI-Timeout-Ms", String(timeoutMs));
       const primary = effort === "best" ? (process.env.FREEMODEL_BEST_MODEL || "gpt-6.2-astra") : effort === "better" ? (process.env.FREEMODEL_BETTER_MODEL || "grok-4.7") : task === "refinement" ? (process.env.FREEMODEL_COPY_MODEL || "claude-haiku-5.5") : (process.env.FREEMODEL_MODEL || DEFAULT_FREEMODEL_MODEL);
-      const fallbacks = effort === "good" && task !== "refinement" ? [process.env.FREEMODEL_GOOD_FALLBACK_MODEL || "gpt-6-luna"] : effort === "better" ? [process.env.FREEMODEL_BETTER_FALLBACK_MODEL || "grok-4.6"] : [];
-      const structured = task === "planning" || task === "concept" || task === "asset-review" || task === "visual-review";
+      const fallbacks = effort === "good" && task !== "refinement" ? [process.env.FREEMODEL_GOOD_FALLBACK_MODEL || "gpt-6-luna"] : effort === "better" ? [process.env.FREEMODEL_BETTER_FALLBACK_MODEL || "grok-4.6"] : effort === "best" ? [process.env.FREEMODEL_BEST_FALLBACK_MODEL || "grok-4.7"] : [];
+      // A continuation may start inside a JSON string or object. Requiring a
+      // fresh JSON object would prevent the model from finishing the saved text.
+      const structured = body.continuation !== true && (task === "planning" || task === "concept" || task === "asset-review" || task === "visual-review");
       let model = primary;
       let upstream: Response | undefined;
       let result: { error?: { message?: string } } | undefined;
@@ -213,6 +220,7 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
               model,
               max_tokens: maxTokens,
               stream: true,
+              stream_options: { include_usage: true },
               ...(structured ? { response_format: { type: "json_object" } } : {}),
               messages: [
                 { role: "system", content: body.system },
@@ -246,7 +254,7 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
           return await runGemini(true);
         }
         const status = upstream?.status || 503;
-        console.warn("ai_failure", JSON.stringify({ provider: "freemodel", model, status, reason: result?.error?.message ? "provider_error" : transportError ? "transport_error" : "unavailable" }));
+        console.warn("ai_failure", JSON.stringify({ requestId, provider: "freemodel", model, status, reason: result?.error?.message ? "provider_error" : transportError ? "transport_error" : "unavailable" }));
         const detail = result?.error?.message || transportError;
         const guidance = status === 502
           ? " The provider did not return a complete answer. No extra retry was sent because usage for the failed attempt is unknown; your prompt and completed stages remain saved."
@@ -264,6 +272,7 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
       let buffer = "";
       let returnedText = false;
       let finishReason = "";
+      let streamError = "";
       let usage: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number; completion_tokens_details?: { reasoning_tokens?: number } } | undefined;
       const inspectLine = (line: string) => {
         const trimmed = line.trim();
@@ -271,8 +280,9 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
         const data = trimmed.slice(5).trim();
         if (!data || data === "[DONE]") return;
         try {
-          const event = JSON.parse(data) as { usage?: typeof usage; choices?: { delta?: { content?: string }; finish_reason?: string | null }[] };
+          const event = JSON.parse(data) as { error?: { message?: string }; usage?: typeof usage; choices?: { delta?: { content?: string }; finish_reason?: string | null }[] };
           if (event.usage) usage = event.usage;
+          if (event.error) streamError = event.error.message || "provider stream error";
           if (event.choices?.[0]?.delta?.content?.trim()) returnedText = true;
           if (event.choices?.[0]?.finish_reason) finishReason = event.choices[0].finish_reason || "";
         } catch {
@@ -292,6 +302,7 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
         if (buffer.trim()) inspectLine(buffer);
         if (usage)
           console.info("ai_usage", JSON.stringify({
+            requestId,
             provider: "freemodel",
             model,
             inputTokens: usage.prompt_tokens ?? null,
@@ -299,9 +310,11 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
             thinkingTokens: usage.completion_tokens_details?.reasoning_tokens ?? null,
             totalTokens: usage.total_tokens ?? null,
           }));
-        if (!returnedText) {
+        if (streamError)
+          console.warn("ai_failure", JSON.stringify({ requestId, provider: "freemodel", model, status: 200, reason: "provider_stream_error", usageReported: Boolean(usage) }));
+        if (!returnedText && !streamError) {
           const failure = "empty_stream";
-          console.warn("ai_failure", JSON.stringify({ provider: "freemodel", model, status: 200, reason: failure, finishReason: finishReason || null, usageReported: Boolean(usage) }));
+          console.warn("ai_failure", JSON.stringify({ requestId, provider: "freemodel", model, status: 200, reason: failure, finishReason: finishReason || null, usageReported: Boolean(usage) }));
           const usageNote = usage
             ? "Provider-reported usage was received for this attempt."
             : "The provider did not report token usage, so billing for this attempt is unknown.";
@@ -309,8 +322,16 @@ export const handleAi = async (req: RequestWithBody, res: ServerResponse, key = 
         }
       } catch (error) {
         if (!controller.signal.aborted && !res.writableEnded) {
-          const message = error instanceof Error ? error.message : "The AI stream ended unexpectedly.";
-          res.write(`data: ${JSON.stringify({ error: { message } })}\n\n`);
+          const timedOut = error instanceof Error && (error.name === "TimeoutError" || /aborted due to timeout/i.test(error.message));
+          const usageNote = usage
+            ? "Provider-reported usage was received for this attempt."
+            : "No usage receipt arrived; provider processing and billing are unknown.";
+          const message = timedOut
+            ? `FreeModel's ${model} stream timed out after ${Math.round(timeoutMs / 1000)} seconds before a complete answer arrived. ${usageNote} Any streamed text remains saved; no automatic retry was sent.`
+            : `${error instanceof Error ? error.message : "The AI stream ended unexpectedly."} ${usageNote} Any streamed text remains saved; no automatic retry was sent.`;
+          const code = timedOut ? "upstream_timeout" : "stream_error";
+          console.warn("ai_failure", JSON.stringify({ requestId, provider: "freemodel", model, status: 200, reason: code, usageReported: Boolean(usage) }));
+          res.write(`data: ${JSON.stringify({ error: { code, message } })}\n\n`);
           res.write("data: [DONE]\n\n");
         }
       }

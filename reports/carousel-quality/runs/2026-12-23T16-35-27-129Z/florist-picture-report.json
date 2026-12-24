@@ -1,0 +1,87 @@
+{
+  "id": "florist-picture",
+  "date": "2026-12-23T16:35:27.131Z",
+  "provider": "freemodel",
+  "configuredDefaultModel": "deepseek-v4.1-flash-1017",
+  "effort": "best",
+  "clientTimeoutMs": 210000,
+  "brief": "Make a quiet 3-card picture-led carousel for a florist: one bud, a flower opening, then a small bunch in a simple vase. No prices or claims.",
+  "requestedCardCount": 3,
+  "requestedMode": "picture",
+  "requestedStyle": "minimal",
+  "serverTimeoutMs": 180000,
+  "requestId": "98682265-0e68-40dd-9eac-0a1094569a63",
+  "usage": null,
+  "automaticRetryAttempted": false,
+  "httpStatus": 200,
+  "responseHeadersMs": 11587,
+  "elapsedMs": null,
+  "timingNote": "The original benchmark recorded time to response headers only; full completion time was not captured.",
+  "model": "gpt-6.2-astra",
+  "fallbackProvider": null,
+  "fallbackModel": null,
+  "usageReceiptReceived": false,
+  "completedOutputReceived": true,
+  "providerProcessingStatus": "completed",
+  "rawOutputPath": "reports/carousel-quality/runs/2026-12-23T16-35-27-129Z/florist-picture-response.txt",
+  "rawCharacters": 5035,
+  "schemaValidation": "passed",
+  "cardCount": 3,
+  "directionCount": 3,
+  "directionSceneCounts": [
+    3,
+    3,
+    3
+  ],
+  "directionFindings": [
+    {
+      "name": "Studies in Outline",
+      "approach": "product",
+      "style": "minimal",
+      "uniqueSceneDescriptions": 3,
+      "sceneDiversity": {
+        "maxTokenOverlap": 0.05,
+        "possibleNearDuplicatePairs": [],
+        "threshold": 0.68,
+        "note": "Lexical overlap is a review signal; it cannot judge visual composition or story quality by itself."
+      },
+      "distinctLayouts": 3,
+      "distinctBackgrounds": 3,
+      "overflowCards": []
+    },
+    {
+      "name": "Paper in Pleats",
+      "approach": "symbolic",
+      "style": "collage",
+      "uniqueSceneDescriptions": 3,
+      "sceneDiversity": {
+        "maxTokenOverlap": 0.11,
+        "possibleNearDuplicatePairs": [],
+        "threshold": 0.68,
+        "note": "Lexical overlap is a review signal; it cannot judge visual composition or story quality by itself."
+      },
+      "distinctLayouts": 3,
+      "distinctBackgrounds": 3,
+      "overflowCards": []
+    },
+    {
+      "name": "Glasshouse Light",
+      "approach": "environmental",
+      "style": "blueprint",
+      "uniqueSceneDescriptions": 3,
+      "sceneDiversity": {
+        "maxTokenOverlap": 0.1,
+        "possibleNearDuplicatePairs": [],
+        "threshold": 0.68,
+        "note": "Lexical overlap is a review signal; it cannot judge visual composition or story quality by itself."
+      },
+      "distinctLayouts": 3,
+      "distinctBackgrounds": 3,
+      "overflowCards": []
+    }
+  ],
+  "factualWarnings": [],
+  "planPath": "reports/carousel-quality/runs/2026-12-23T16-35-27-129Z/florist-picture.json",
+  "previewPath": "reports/carousel-quality/runs/2026-12-23T16-35-27-129Z/florist-picture-preview.svg",
+  "validation": "passed"
+}

@@ -296,42 +296,81 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
   const [usageRecords,setUsageRecords]=useState<AiUsage[]>([]);
   const generateWithUsage=useCallback(async(options:GenerateOptions)=>{
     if(options.signal?.aborted)throw new DOMException("Cancelled","AbortError");
-    const identity=JSON.stringify({version:1,task:options.task,system:options.system,prompt:options.prompt,images:options.images,maxTokens:options.maxTokens,provider:options.credentials.provider,model:options.credentials.model,baseUrl:options.credentials.baseUrl,effort:options.credentials.effort});
-    const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(identity));
-    const key=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
-    const completed=await loadGenerationCheckpoint(key);
+    const keyFor=async(effort:Credentials["effort"],maxTokens:number|undefined)=>{
+      // Keep the original identity order so drafts from earlier versions remain recoverable.
+      const identity=JSON.stringify({version:1,task:options.task,system:options.system,prompt:options.prompt,images:options.images,maxTokens,provider:options.credentials.provider,model:options.credentials.model,baseUrl:options.credentials.baseUrl,effort});
+      const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(identity));
+      return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+    };
+    const key=await keyFor(options.credentials.effort,options.maxTokens);
+    let completed=await loadGenerationCheckpoint(key);
+    const partialKey=key+"-partial";
+    let savedPartial=await loadGenerationCheckpoint(partialKey);
+    let priorPartialKey:string|null=null;
+    if(completed===null&&!savedPartial&&options.task==="planning"&&options.credentials.provider==="hosted"&&options.maxTokens===8000){
+      // Earlier video plans used 3,500 tokens and the default or explicit Good tier.
+      for(const effort of [undefined,"good"] as const){
+        const oldKey=await keyFor(effort,3500);
+        const oldComplete=await loadGenerationCheckpoint(oldKey);
+        if(oldComplete?.trim()){completed=oldComplete;break;}
+        const oldPartial=await loadGenerationCheckpoint(oldKey+"-partial");
+        if(oldPartial?.trim()){savedPartial=oldPartial;priorPartialKey=oldKey+"-partial";break;}
+      }
+    }
     if(options.signal?.aborted)throw new DOMException("Cancelled","AbortError");
     if(completed!==null){setSaveNotice("Resumed a completed AI stage on this device without another AI request.");return completed;}
-    const partialKey=`${key}-partial`;
-    const savedPartial=await loadGenerationCheckpoint(partialKey);
     const partial=typeof savedPartial==="string"?savedPartial:"";
     const resumed=Boolean(partial.trim());
     if(resumed)setSaveNotice("Continuing from saved partial output on this device.");
-    const prompt=resumed?`${options.prompt}\n\nContinue the response below from its exact last character. Return only the missing continuation. Do not repeat any saved text, add an introduction, or use markdown. Saved partial response:\n${partial}`:options.prompt;
+    const prompt=resumed?options.prompt+"\n\nContinue the response below from its exact last character. Return only the missing continuation. Do not repeat any saved text, add an introduction, or use markdown. Saved partial response:\n"+partial:options.prompt;
     let streamed="";
     let lastSaveAt=0;
     let pendingSave:Promise<unknown>=Promise.resolve();
-    const snapshot=()=>{
-      if(!resumed)return streamed;
-      const startsWithSaved=streamed.trimStart().startsWith(partial.trimStart());
-      return startsWithSaved?streamed:`${partial}${streamed}`;
+    const combine=(text:string)=>{
+      if(!resumed)return text;
+      if(text.trimStart().startsWith(partial.trimStart()))return text;
+      // Some models restart the entire plan instead of continuing the last field.
+      if(options.task==="planning"&&/^\s*\{\s*"(?:version|subject|title|thesis|format)"\s*:/.test(text))return text;
+      for(let n=Math.min(512,partial.length,text.length);n>=16;n--){
+        if(partial.endsWith(text.slice(0,n)))return partial+text.slice(n);
+      }
+      return partial+text;
+    };
+    const snapshot=()=>combine(streamed);
+    const saveComplete=async(output:string)=>{
+      const saved=await saveGenerationCheckpoint(key,output);
+      if(saved){
+        await saveGenerationCheckpoint(partialKey,"");
+        if(priorPartialKey)await saveGenerationCheckpoint(priorPartialKey,"");
+      }else setSaveNotice("This stage completed, but browser storage is unavailable; retry recovery cannot be guaranteed.");
     };
     try{
-      const output=await generateComposition({...options,prompt,onToken:(chunk)=>{
+      const system=resumed?options.system+"\nFor this continuation only, return the missing suffix of the saved response, even if it begins inside a JSON value. Do not start a new object.":options.system;
+      const output=await generateComposition({...options,system,prompt,continuation:resumed,onToken:(chunk)=>{
         streamed+=chunk;
         const now=Date.now();
         if(now-lastSaveAt>=500){lastSaveAt=now;const current=snapshot();pendingSave=pendingSave.then(()=>saveGenerationCheckpoint(partialKey,current));}
         options.onToken?.(chunk);
       },onUsage:(usage)=>{setUsageRecords((prior)=>[...prior,usage]);options.onUsage?.(usage);}});
       await pendingSave;
-      const completedOutput=resumed&&!output.trimStart().startsWith(partial.trimStart())?`${partial}${output}`:output;
-      if(completedOutput.trim()&&!options.signal?.aborted){const saved=await saveGenerationCheckpoint(key,completedOutput);await saveGenerationCheckpoint(partialKey,"");if(!saved)setSaveNotice("This stage completed, but browser storage is unavailable; retry recovery cannot be guaranteed.");}
+      const completedOutput=combine(output);
+      if(completedOutput.trim()&&!options.signal?.aborted)await saveComplete(completedOutput);
       return completedOutput;
     }catch(error){
-      if(streamed.trim()){
-        await pendingSave;
-        const saved=await saveGenerationCheckpoint(partialKey,snapshot());
-        if(!saved)setSaveNotice("Some partial output could not be saved in this browser. Your prompt is still here.");
+      await pendingSave;
+      if(options.task==="planning"&&error instanceof Error&&/output limit/i.test(error.message)){
+        const candidate=snapshot();
+        // A length finish can occur immediately after the closing JSON brace.
+        // Let the normal plan validator check a complete object before spending again.
+        try{
+          const value=JSON.parse(candidate) as {scenes?:unknown};
+          if(Array.isArray(value.scenes)&&!options.signal?.aborted){await saveComplete(candidate);return candidate;}
+        }catch{/* The plan is incomplete. */}
+      }
+      const saved=streamed.trim()?await saveGenerationCheckpoint(partialKey,snapshot()):Boolean(resumed);
+      if(!saved&&streamed.trim())setSaveNotice("Some partial output could not be saved in this browser. Your prompt is still here.");
+      if(options.task==="planning"&&error instanceof Error&&/output limit/i.test(error.message)){
+        throw new Error(saved?"The video plan reached its output limit. Progress is saved on this device; select the video button again to continue.":"The video plan reached its output limit before scene text could be saved. Your brief is still here.");
       }
       throw error;
     }
@@ -653,13 +692,15 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
         const directedBrief=(sampleChosen&&plan?`${userPrompt}\nSelected starting structure: ${plan.thesis}. Adapt its progression to this business; all placeholder words are examples, not customer facts.`:userPrompt)+pageReferences.context;
         setCreationStage("designing");
         if (authoringMode === "planned") {
+          // Use the stronger planner by default; an explicitly chosen effort is respected.
+          const planningCredentials=credentials.provider==="hosted"&&!credentials.effort?{...credentials,effort:"best" as const}:credentials;
           const response = await generateWithUsage({
-            credentials,
+            credentials:planningCredentials,
             task:"planning",
             system: planSystemPrompt + referenceMemoryPrompt(userPrompt) + referenceGuard,
             prompt: planPrompt(concept ? `${directedBrief}\n\nCustomer selected this visual direction: ${concept.name}. Visual thesis: ${concept.idea}. Opening: ${concept.opening}. Scene arc: ${concept.sceneArc}. Text motion: ${concept.textTreatment}. Use the ${concept.grammar} grammar and vary the scene layouts. These are creative instructions, not additional factual claims.` : directedBrief, direction.bpm, assets.map((asset) => asset.name), brand, mode === "edit" ? plan ?? undefined : undefined,assetBrief(assets,brand.logoAsset)),
             images: imageReferences,
-            maxTokens: 3500,
+            maxTokens: 8000,
             signal: controller.signal,
             onToken: (chunk) => setStreamed((prior) => prior + chunk),
           });
@@ -678,12 +719,12 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
             setCreationStage("designing");
             setStreamed("");
             const repair = await generateWithUsage({
-              credentials,
+              credentials:planningCredentials,
               task: "planning",
               system: planSystemPrompt + referenceMemoryPrompt(userPrompt) + referenceGuard,
               prompt: `Repair the candidate scene plan below into the exact JSON schema required by the system. Return JSON only. Keep the customer's supplied facts and wording; do not add claims, links, assets, or business details. Fix only schema, length, scene, and timing problems.\n\nValidation problem: ${validationError instanceof Error ? validationError.message : "Invalid scene plan"}\n\nCustomer brief and supplied facts:\n${factualBrief}\n\nCandidate plan:\n${response}`,
               images: imageReferences,
-              maxTokens: 3500,
+              maxTokens: 8000,
               signal: controller.signal,
               onToken: (chunk) => setStreamed((prior) => prior + chunk),
             });
@@ -788,7 +829,9 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
           const message = thrown instanceof Error ? thrown.message : String(thrown);
           setError(message);
           const usageUnknown = /may still have processed|usage[^.\n]*unknown|did not report token usage|provider processing status is unknown/i.test(message);
-          const customerMessage = usageUnknown
+          const customerMessage = /video plan reached its output limit/i.test(message)
+            ? message
+            : usageUnknown
             ? "The AI connection stopped before a complete answer arrived. Your prompt, any saved partial output and completed stages are still here. The provider did not confirm usage for this attempt, so check its usage page before retrying; I did not send a second request."
             : /\b(?:429|503|temporarily unavailable|too many requests)\b/i.test(message)
               ? "The included AI is busy or temporarily unavailable. Your idea is still here—please try again in a moment."
@@ -1228,7 +1271,7 @@ export const Studio: FC<{ onBack: () => void }> = ({ onBack }) => {
       <div className="studio-body">
         <aside className="composer">
           <div className="chat-intro"><span className="sample-eyebrow">{sampleChosen?"Inspired by this video":"Create together"}</span><h2>{sampleChosen?"Make this video yours":"Tell us your idea"}</h2><p>{sampleChosen?"Add your logo if you have one, then tell us what your business does and what the video should say.":source?"Tell us what to change. Your draft will update here.":"Tell us about your business and the video you want. We’ll make a first draft together."}</p><button type="button" className="ghost" onClick={()=>{const options=document.querySelector<HTMLDetailsElement>(".studio-options");const kit=document.querySelector<HTMLDetailsElement>(".brand-editor");if(options)options.open=true;if(kit)kit.open=true;kit?.scrollIntoView({behavior:"smooth",block:"start"});}}>Review or edit my brand kit →</button></div>
-          {credentials.provider==="hosted"&&<label className="field"><span>Creative effort</span><select value={credentials.effort||"good"} disabled={Boolean(busy)} onChange={(event)=>setCredentials((prior)=>({...prior,effort:event.target.value as "good"|"better"|"best"}))}><option value="good">Good · Everyday creation</option><option value="better">Better · Explore more</option><option value="best">Best · Highest effort</option></select><small>Chooses the configured AI for your request and image review. Higher levels may use more tokens or take longer. These levels are experimental; visual quality also depends on the scene engine.</small></label>}
+          {credentials.provider==="hosted"&&<label className="field"><span>Creative effort</span><select value={credentials.effort||"auto"} disabled={Boolean(busy)} onChange={(event)=>setCredentials((prior)=>({...prior,effort:event.target.value==="auto"?undefined:event.target.value as "good"|"better"|"best"}))}><option value="auto">Automatic · Recommended</option><option value="good">Good · Everyday creation</option><option value="better">Better · Explore more</option><option value="best">Best · Highest effort</option></select><small>Automatic uses a stronger model for video plans and the everyday model for quick steps. Higher levels may use more tokens or take longer.</small></label>}
           <div className="chat-thread" aria-live="polite">{messages.length?messages.map((message,index)=><div key={index} className={`chat-message ${message.role}`}>{message.text}</div>):<div className="chat-message assistant">What are you making? Tell me about your business and the video you have in mind.</div>}{busy&&<div className="chat-message assistant">Working on your video…</div>}</div>
           {assetReviewRequest&&<section className="asset-review" aria-label="Review images before making your video"><span className="sample-eyebrow">Before we build your video</span><h3>How should we use these images?</h3><p>{assetReviewBusy?"Looking at your images and suggesting where they fit…":"Check these suggestions. You can change anything before the video is made."}</p>{assets.filter((asset)=>asset.name!==brand.logoAsset).map((asset)=><div className="asset-review-item" key={asset.name}><img src={asset.dataUrl} alt=""/><div><strong>{asset.name}</strong><label>What is this?<select value={asset.role||""} onChange={(event)=>setAssets((prior)=>prior.map((item)=>item.name===asset.name?{...item,role:event.target.value as AssetRole,reviewed:true}:item))}><option value="">Choose a type</option>{ASSET_ROLES.map((role)=><option key={role.id} value={role.id}>{role.label}</option>)}</select></label><label>What should we show?<input value={asset.subject||""} maxLength={120} placeholder="e.g. the checkout screen or bottle label" onChange={(event)=>setAssets((prior)=>prior.map((item)=>item.name===asset.name?{...item,subject:event.target.value,reviewed:true}:item))}/></label>{asset.useHint&&<small>Suggested scene: {asset.useHint}</small>}</div></div>)}<div className="asset-review-actions"><button type="button" className="primary" disabled={assetReviewBusy||assets.some((asset)=>asset.name!==brand.logoAsset&&!asset.role)} onClick={()=>{setAssets((prior)=>prior.map((asset)=>({...asset,reviewed:true})));setAssetReviewRequest(null);setResumeAfterAssetReview(assetReviewRequest);}}>Continue to video ideas →</button><button type="button" className="ghost" onClick={()=>setAssetReviewRequest(null)}>Back to my message</button></div>{!assetReviewBusy&&<small>Want a different crop or cleanup first? Use “Refine photo” in Reference images below, then come back here.</small>}</section>}
           {pendingBrief && <section className="brief-question" aria-label="A quick question before making your video"><span className="sample-eyebrow">Optional detail</span><h3>{pendingBrief.questions[pendingBrief.index].title}</h3><p>{pendingBrief.questions[pendingBrief.index].hint||"One short answer helps us shape your video."}</p>{pendingBrief.questions[pendingBrief.index].options?.map((option)=><button key={option} type="button" className={option===pendingBrief.questions[pendingBrief.index].recommended?"recommended":"ghost"} onClick={()=>answerBrief(option)}>{option}{option===pendingBrief.questions[pendingBrief.index].recommended?" · Recommended":""}</button>)}<div className="brief-custom"><input aria-label="Your own answer" value={briefAnswer} onChange={(event)=>setBriefAnswer(event.target.value)} onKeyDown={(event)=>{if(event.key==="Enter")answerBrief(briefAnswer);}} placeholder={pendingBrief.questions[pendingBrief.index].id==="offer"?"E.g. fresh meals delivered to offices":pendingBrief.questions[pendingBrief.index].id==="destination"?"Enter your business link or contact":"Or write your own answer"}/><button type="button" className="primary" disabled={!briefAnswer.trim()} onClick={()=>answerBrief(briefAnswer)}>Continue</button></div>{briefFeedback&&<small role="alert">{briefFeedback}</small>}<button type="button" className="primary" onClick={()=>{const brief=pendingBrief;setPendingBrief(null);setBriefAnswer("");setBriefFeedback("");void prepareCreation(brief.request,brief.mode,true);}}>Skip and make my video</button><button type="button" className="brief-cancel" onClick={()=>setPendingBrief(null)}>Go back to my message</button></section>}
